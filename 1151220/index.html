@@ -1,0 +1,2988 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="showroom">
+  <title>多項式除法原理與一次／二次函數｜自適應推理測驗系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Showroom Style Tokens */
+      --background: #fbfbfd;
+      --surface-container-low: #f5f5f7;
+      --surface-container: #e8e8ed;
+      --surface-container-high: #dcdce1;
+      --surface-white: #ffffff;
+
+      --on-surface: #1d1d1f;
+      --on-surface-variant: #6e6e73;
+
+      --outline: #d2d2d7;
+      --outline-variant: #e5e5ea;
+
+      --primary: #006bd6;
+      --primary-hover: #0058b0;
+      --on-primary: #ffffff;
+      --primary-container: #e8f1fd;
+      --on-primary-container: #0058b0;
+      --secondary: #bf4800;
+      --secondary-container: #fff2eb;
+      --tertiary: #1d1d1f;
+      --error: #d70015;
+      --error-container: #fdebec;
+      --on-error: #ffffff;
+
+      /* Semantic Tokens */
+      --positive: #248a3d;
+      --positive-container: #eaf6ed;
+      --warning: #b25000;
+      --warning-container: #fff4e5;
+      --focus: #006bd6;
+
+      /* Data Series */
+      --data-1: #006bd6;
+      --data-2: #bf4800;
+      --data-3: #248a3d;
+      --data-4: #8944ab;
+      --data-context: #aeaeb2;
+
+      /* Typography */
+      --font-headline: 'Noto Sans TC', 'Inter Tight', sans-serif;
+      --font-body: 'Noto Sans TC', 'Inter', sans-serif;
+      --font-label: 'Noto Sans TC', 'Inter', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* Type Scale (Tool / Focused Explorer) */
+      --display-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.5rem);
+      --headline-size: clamp(1.25rem, 1.08rem + 0.55vw, 1.55rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.02rem);
+      --label-size: 0.78rem;
+
+      /* Shape */
+      --rounded: 9999px;
+      --rounded-md: 0.875rem;
+      --rounded-lg: 1.25rem;
+      --rounded-full: 9999px;
+
+      /* Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Effects */
+      --headline-tracking: -0.025em;
+      --figure-tracking: -0.03em;
+      --tile-shadow-hover: 0 8px 28px rgb(0 0 0 / 0.08);
+      --focus-ring: 0 0 0 3px color-mix(in srgb, var(--focus) 28%, transparent);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      color: var(--secondary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .page-grid {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg) var(--space-2xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Views */
+    .view-section { display: none; }
+    .view-section.active {
+      display: block;
+      animation: fadeRise var(--dur-long) var(--ease-out);
+    }
+
+    @keyframes fadeRise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Showroom Centered Headline Stack */
+    .headline-stack {
+      text-align: center;
+      padding-block: var(--space-xl) var(--space-lg);
+      max-width: 52rem;
+      margin: 0 auto;
+    }
+    .headline-stack h1 {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--headline-tracking);
+      line-height: 1.15;
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface);
+    }
+    .headline-stack .lede {
+      color: var(--on-surface-variant);
+      max-width: 56ch;
+      margin: var(--space-md) auto 0;
+      font-size: var(--subhead-size);
+    }
+
+    /* Borderless Rounded Tiles */
+    .tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: 0;
+      transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .tile-white {
+      background: var(--surface-white);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .tile.interactive:hover {
+      box-shadow: var(--tile-shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    /* Grids */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+
+    .quiz-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .stat-tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      text-align: center;
+    }
+    .stat-tile .stat-label {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .stat-tile .stat-value {
+      font-family: var(--font-mono);
+      font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+      font-weight: 700;
+      letter-spacing: var(--figure-tracking);
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+      font-variant-numeric: tabular-nums;
+    }
+    .stat-tile .stat-caption {
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      margin-top: var(--space-xs);
+    }
+
+    /* Buttons & Pills */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      border: 0;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      white-space: nowrap;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover:not(:disabled) { background: var(--surface-container-high); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) { background: var(--primary-container); }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    /* Segmented Controls */
+    .segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      padding: var(--space-xs);
+      border-radius: var(--rounded-lg);
+    }
+    .seg-btn {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border: 0;
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn.active {
+      background: var(--surface-white);
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+
+    /* Chips & Badges */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) 0.75rem;
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .chip-orange {
+      background: var(--secondary-container);
+      color: var(--secondary);
+    }
+    .chip-green {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .chip-red {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .chip-neutral {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+
+    /* Progress & Difficulty Bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+
+    .lv-ladder {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+    .lv-step {
+      padding: var(--space-xs) var(--space-xs);
+      border-radius: var(--rounded-md);
+      text-align: center;
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+    }
+    .lv-step.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+    }
+
+    /* Question Card */
+    .question-tile {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .question-tile.state-correct {
+      background: var(--positive-container);
+    }
+    .question-tile.state-warning {
+      background: var(--warning-container);
+    }
+    .question-tile.state-error {
+      background: var(--error-container);
+    }
+
+    .q-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .q-stem {
+      font-size: clamp(1.06rem, 1rem + 0.35vw, 1.25rem);
+      font-weight: 500;
+      line-height: 1.7;
+      color: var(--on-surface);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Options Grid */
+    .options-list {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+
+    .option-btn {
+      width: 100%;
+      min-height: 54px;
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded-md);
+      border: 0;
+      background: var(--surface-white);
+      color: var(--on-surface);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .option-btn:hover:not(:disabled) {
+      background: var(--primary-container);
+      box-shadow: var(--tile-shadow-hover);
+    }
+    .option-btn.selected {
+      background: var(--primary-container);
+      box-shadow: inset 0 0 0 2px var(--primary);
+    }
+    .option-btn.is-correct {
+      background: var(--positive-container);
+      box-shadow: inset 0 0 0 2px var(--positive);
+    }
+    .option-btn.is-wrong {
+      background: var(--error-container);
+      box-shadow: inset 0 0 0 2px var(--error);
+    }
+    .option-btn:disabled { cursor: default; }
+
+    .opt-key {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .option-btn.selected .opt-key {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .option-btn.is-correct .opt-key {
+      background: var(--positive);
+      color: var(--on-primary);
+    }
+    .option-btn.is-wrong .opt-key {
+      background: var(--error);
+      color: var(--on-error);
+    }
+
+    .q-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-top: var(--space-lg);
+    }
+
+    /* Feedback Panel */
+    .feedback-box {
+      margin-top: var(--space-lg);
+      padding: var(--space-lg);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-white);
+      animation: fadeRise var(--dur-short) var(--ease-out);
+    }
+    .feedback-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      margin: 0 0 var(--space-sm);
+    }
+    .feedback-subpanel {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      border-radius: var(--rounded-md);
+      background: var(--surface-container-low);
+    }
+    .feedback-subpanel-title {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Two-stage Hints */
+    .hints-block {
+      margin-top: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .hint-card {
+      background: var(--surface-white);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+    }
+    .hint-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .hint-body {
+      margin-top: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+      font-size: 0.94rem;
+    }
+
+    /* Sidebar */
+    .sidebar-stack {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .coverage-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+    .coverage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-md);
+      background: var(--surface-white);
+      font-size: 0.875rem;
+    }
+
+    .mistake-list {
+      display: grid;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .mistake-pill {
+      padding: var(--space-sm);
+      border-radius: var(--rounded-md);
+      background: var(--surface-white);
+      font-size: 0.82rem;
+    }
+
+    /* Summary Report */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+
+    .bar-row {
+      display: grid;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+    .bar-track {
+      height: 10px;
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: var(--rounded);
+      background: var(--data-1);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .bar-fill.s2 { background: var(--data-2); }
+    .bar-fill.s3 { background: var(--data-3); }
+
+    .review-card {
+      background: var(--surface-container-low);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .review-cell {
+      background: var(--surface-white);
+      border-radius: var(--rounded-md);
+      padding: var(--space-md);
+    }
+
+    .badge-rack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      justify-content: center;
+      margin-top: var(--space-md);
+    }
+
+    /* Form Controls */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+    .timer-pill {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 0.85rem;
+      padding: var(--space-xs) 0.75rem;
+      border-radius: var(--rounded);
+      background: var(--surface-white);
+      color: var(--on-surface);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .timer-pill.fast-warn {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    /* Inline SVG parabola preview inside hints/feedback */
+    .svg-box {
+      width: 100%;
+      max-width: 320px;
+      margin: var(--space-sm) auto 0;
+      display: block;
+    }
+
+    .inline-notice {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded-md);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 0.88rem;
+      margin-top: var(--space-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .quiz-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar, .page-grid {
+        padding-inline: var(--space-md);
+      }
+      .question-tile {
+        padding: var(--space-lg) var(--space-md);
+      }
+      .q-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .btn { width: 100%; }
+      .topbar-controls .btn { width: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="eyebrow">
+          <i data-lucide="compass" width="16" height="16"></i>
+          高中數學自適應推理測驗｜單元 8–9
+        </span>
+      </div>
+      <div class="topbar-controls">
+        <button type="button" id="btn-sound-toggle" class="btn btn-secondary btn-sm" onclick="toggleSound()">
+          <i data-lucide="volume-2" width="16" height="16"></i>
+          <span id="sound-label">音效：開啟</span>
+        </button>
+        <button type="button" id="btn-reset-all" class="btn btn-secondary btn-sm" onclick="handleResetClick(this)">
+          <i data-lucide="rotate-ccw" width="16" height="16"></i>
+          <span>重新開始</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="page-grid">
+      <!-- VIEW 1: SETUP / LOBBY -->
+      <section id="view-setup" class="view-section active" aria-label="測驗設定">
+        <div class="headline-stack">
+          <span class="eyebrow">獎勵推理與修正錯誤 · 不鼓勵盲猜與刷題</span>
+          <h1>多項式除法與函數推理挑戰</h1>
+          <p class="lede">
+            涵蓋「3-1 多項式除法原理」、「3-2 一次函數與線型模型」、「3-3 二次函數基礎」。系統依你的思考時間、錯誤類型與修正表現動態調整難度（Lv.1–Lv.5），並為每題提供兩階段引導與解法對照。
+          </p>
+        </div>
+
+        <div id="resume-banner" class="tile" style="display: none; margin-bottom: var(--space-lg);">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-md);">
+            <div>
+              <strong id="resume-title">偵測到上次的作答紀錄</strong>
+              <p id="resume-desc" style="margin: var(--space-xs) 0 0; color: var(--on-surface-variant); font-size: 0.92rem;"></p>
+            </div>
+            <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" onclick="resumeSession()">繼續作答</button>
+              <button type="button" class="btn btn-secondary" onclick="discardSavedSession()">清除紀錄重來</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-grid">
+          <div class="tile">
+            <h2 style="font-family: var(--font-headline); font-size: var(--headline-size); margin: 0 0 var(--space-sm);">1. 選擇評量模式</h2>
+            <p style="color: var(--on-surface-variant); margin: 0 0 var(--space-md); font-size: 0.92rem;">
+              自適應模式依精通度在 8–15 題間動態收斂；段考模擬採固定 12 題均衡配分。
+            </p>
+            <div class="field-group">
+              <span class="field-label">測驗模式</span>
+              <div class="segmented" role="group" aria-label="測驗模式">
+                <button type="button" class="seg-btn active" id="mode-adaptive" onclick="setQuizMode('adaptive')">自適應精通模式（8–15 題）</button>
+                <button type="button" class="seg-btn" id="mode-exam" onclick="setQuizMode('exam')">段考模擬固定配分（12 題）</button>
+              </div>
+            </div>
+
+            <div class="field-group" style="margin-top: var(--space-lg);">
+              <span class="field-label">起始難度與前測設定（預設 Lv.2–3）</span>
+              <div class="segmented" role="group" aria-label="起始等級">
+                <button type="button" class="seg-btn" id="start-lv-1" onclick="setStartLevel(1)">Lv.1 暖身</button>
+                <button type="button" class="seg-btn active" id="start-lv-2" onclick="setStartLevel(2)">Lv.2 基礎公式</button>
+                <button type="button" class="seg-btn" id="start-lv-3" onclick="setStartLevel(3)">Lv.3 例題變形</button>
+                <button type="button" class="seg-btn" id="start-lv-pre" onclick="setStartLevel('pretest')">3 題前測定位</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tile">
+            <h2 style="font-family: var(--font-headline); font-size: var(--headline-size); margin: 0 0 var(--space-sm);">2. 測驗核心機制</h2>
+            <div style="display: grid; gap: var(--space-sm); font-size: 0.92rem;">
+              <div class="coverage-item">
+                <span><strong>分級答錯保護</strong>：計算失誤給 1 次免費重試（扣 20% 該題基礎分，不扣連擊）；觀念誤區先亮提示卡再判對錯。</span>
+              </div>
+              <div class="coverage-item">
+                <span><strong>5 秒防盲猜機制</strong>：少於 5 秒且答錯不計入有效嘗試、不扣分，提醒先列式畫圖再送出。</span>
+              </div>
+              <div class="coverage-item">
+                <span><strong>滑動視窗調級</strong>：連 2 題首次答對升 1 級；連 2 題答錯降 1 級並補出同子單元基礎題。</span>
+              </div>
+              <div class="coverage-item">
+                <span><strong>保底覆蓋與兩階段提示</strong>：確保 3-1、3-2、3-3 皆有作答，每題附觀念引導與步驟指引。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tile" style="margin-top: var(--space-lg);">
+          <h2 style="font-family: var(--font-headline); font-size: var(--subhead-size); margin: 0 0 var(--space-md);">單元覆蓋範圍與題庫藍圖（Lv.1–Lv.5）</h2>
+          <div class="stats-strip">
+            <div class="stat-tile" style="background: var(--surface-white);">
+              <div class="stat-label">子單元 3-1</div>
+              <div class="stat-value" style="font-size: 1.25rem;">多項式除法原理</div>
+              <div class="stat-caption">綜合除法 · $f(x)=g(x)Q(x)+r(x)$ · 整除與倍式係數</div>
+            </div>
+            <div class="stat-tile" style="background: var(--surface-white);">
+              <div class="stat-label">子單元 3-2</div>
+              <div class="stat-value" style="font-size: 1.25rem;">一次函數與函數概念</div>
+              <div class="stat-caption">對應唯一性 · 斜率與線型調分 · 坐標面積</div>
+            </div>
+            <div class="stat-tile" style="background: var(--surface-white);">
+              <div class="stat-label">子單元 3-3</div>
+              <div class="stat-value" style="font-size: 1.25rem;">二次函數基礎</div>
+              <div class="stat-caption">開口與頂點式 · 對稱軸與極值 · 判別式交點</div>
+            </div>
+          </div>
+          <div style="text-align: center; margin-top: var(--space-xl);">
+            <button type="button" class="btn btn-primary" style="min-width: 240px; font-size: 1rem;" onclick="startQuiz()">
+              <span>開始自適應推理測驗</span>
+              <i data-lucide="arrow-right" width="18" height="18"></i>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: ACTIVE QUIZ -->
+      <section id="view-quiz" class="view-section" aria-label="測驗進行中">
+        <div class="stats-strip" style="margin-bottom: var(--space-lg);">
+          <div class="stat-tile">
+            <div class="stat-label">目前題號 / 動態目標</div>
+            <div class="stat-value" id="hud-qcount">1 / 10</div>
+            <div class="stat-caption" id="hud-mode-label">自適應精通模式</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">目前難度階梯</div>
+            <div class="stat-value" id="hud-level">Lv.2</div>
+            <div class="stat-caption" id="hud-level-name">單一公式應用</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">推理連擊 / 榮譽加權</div>
+            <div class="stat-value" id="hud-streak">0 連擊</div>
+            <div class="stat-caption" id="hud-badge-pts">徽章積點：0</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">預估精通度</div>
+            <div class="stat-value" id="hud-mastery">0%</div>
+            <div class="stat-caption" id="hud-score-caption">正規化總分計算中</div>
+          </div>
+        </div>
+
+        <div class="quiz-layout">
+          <!-- Main Question Area -->
+          <div>
+            <div id="question-card" class="question-tile">
+              <div class="q-meta-row">
+                <div style="display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap;">
+                  <span class="chip" id="q-unit-chip">3-1 多項式除法原理</span>
+                  <span class="chip chip-orange" id="q-lv-chip">Lv.2 單一公式</span>
+                  <span class="chip chip-neutral" id="q-pretest-chip" style="display: none;">前測定位題</span>
+                </div>
+                <div class="timer-pill" id="q-timer-pill">
+                  <i data-lucide="clock" width="14" height="14"></i>
+                  <span id="q-timer-text">00:00</span>
+                </div>
+              </div>
+
+              <div id="q-stem" class="q-stem"></div>
+
+              <div id="q-options" class="options-list" role="radiogroup" aria-label="選項列表"></div>
+
+              <div id="q-anti-spam-notice" class="inline-notice" style="display: none; background: var(--warning-container); color: var(--warning);"></div>
+
+              <div class="q-actions">
+                <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap;">
+                  <button type="button" id="btn-submit" class="btn btn-primary" onclick="submitAnswer()">送出推理結果</button>
+                  <button type="button" id="btn-next" class="btn btn-primary" style="display: none;" onclick="nextQuestion()">前往下一題</button>
+                  <button type="button" id="btn-finish-early" class="btn btn-secondary" style="display: none;" onclick="finishQuiz()">完成並查看診斷報告</button>
+                </div>
+                <span id="q-status-note" style="font-size: var(--label-size); color: var(--on-surface-variant);"></span>
+              </div>
+
+              <!-- Dynamic Feedback Area -->
+              <div id="feedback-box" class="feedback-box" style="display: none;"></div>
+            </div>
+
+            <!-- Two-stage Hints (Never reveals answer) -->
+            <div class="hints-block">
+              <div class="hint-card">
+                <div class="hint-header">
+                  <div>
+                    <span class="eyebrow">第一階段提示</span>
+                    <strong style="display: block; font-size: 0.95rem;">觀念引導（不列算式，協助確認切入定理）</strong>
+                  </div>
+                  <button type="button" id="btn-hint-1" class="btn btn-secondary btn-sm" onclick="revealHint(1)">展開觀念引導</button>
+                </div>
+                <div id="hint-1-body" class="hint-body" style="display: none;"></div>
+              </div>
+
+              <div class="hint-card">
+                <div class="hint-header">
+                  <div>
+                    <span class="eyebrow">第二階段提示</span>
+                    <strong style="display: block; font-size: 0.95rem;">引導式步驟指引（提示關鍵拆解步驟，由你親自算出數值）</strong>
+                  </div>
+                  <button type="button" id="btn-hint-2" class="btn btn-secondary btn-sm" onclick="revealHint(2)">展開步驟指引</button>
+                </div>
+                <div id="hint-2-body" class="hint-body" style="display: none;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Adaptive Telemetry Sidebar -->
+          <aside class="sidebar-stack">
+            <div class="tile">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-xs);">
+                <strong style="font-size: 0.95rem;">進度與難度視窗</strong>
+                <span id="sidebar-progress-pct" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--primary);">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="sidebar-progress-bar" style="width: 0%;"></div>
+              </div>
+              <div class="lv-ladder" id="lv-ladder">
+                <div class="lv-step" data-lv="1">Lv.1</div>
+                <div class="lv-step" data-lv="2">Lv.2</div>
+                <div class="lv-step" data-lv="3">Lv.3</div>
+                <div class="lv-step" data-lv="4">Lv.4</div>
+                <div class="lv-step" data-lv="5">Lv.5</div>
+              </div>
+              <p id="window-status-text" style="font-size: 0.82rem; color: var(--on-surface-variant); margin: var(--space-sm) 0 0;">
+                滑動視窗觀察近 2 題表現：連對 2 題升階，連錯 2 題降階補強。
+              </p>
+            </div>
+
+            <div class="tile">
+              <strong style="font-size: 0.95rem;">子單元保底覆蓋檢查</strong>
+              <div class="coverage-list" id="coverage-list">
+                <div class="coverage-item">
+                  <span>3-1 多項式除法原理</span>
+                  <span class="chip chip-neutral" id="cov-3-1">0 題</span>
+                </div>
+                <div class="coverage-item">
+                  <span>3-2 一次函數概念</span>
+                  <span class="chip chip-neutral" id="cov-3-2">0 題</span>
+                </div>
+                <div class="coverage-item">
+                  <span>3-3 二次函數基礎</span>
+                  <span class="chip chip-neutral" id="cov-3-3">0 題</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="tile">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <strong style="font-size: 0.95rem;">即時錯題本標籤</strong>
+                <span class="chip chip-red" id="mistake-count-chip">0 筆</span>
+              </div>
+              <div class="mistake-list" id="sidebar-mistake-list">
+                <div style="font-size: 0.82rem; color: var(--on-surface-variant); padding-top: var(--space-xs);">
+                  目前尚無觀念錯題。遇到卡關時先看引導提示再送出！
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- VIEW 3: DIAGNOSTIC REPORT -->
+      <section id="view-report" class="view-section" aria-label="測驗診斷報告">
+        <div class="headline-stack" style="padding-block: var(--space-lg);">
+          <span class="eyebrow" id="report-mode-eyebrow">自適應測驗診斷完成</span>
+          <h1 id="report-rank-title">幾何與代數推導診斷報告</h1>
+          <p class="lede" id="report-rank-lede"></p>
+          <div class="badge-rack" id="report-badges"></div>
+        </div>
+
+        <div class="stats-strip">
+          <div class="stat-tile">
+            <div class="stat-label">正規化總分（滿分 100）</div>
+            <div class="stat-value" id="rep-score">0</div>
+            <div class="stat-caption" id="rep-score-sub">含重試折算與權重</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">整體觀念精通度</div>
+            <div class="stat-value" id="rep-mastery">0%</div>
+            <div class="stat-caption">綜合首次正確與難度係數</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">最高達成難度</div>
+            <div class="stat-value" id="rep-max-lv">Lv.1</div>
+            <div class="stat-caption" id="rep-high-bonus">高階題首次答對：0 題</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-label">作答題數 / 平均耗時</div>
+            <div class="stat-value" id="rep-time">0 題</div>
+            <div class="stat-caption" id="rep-avg-sec">平均每題 0 秒</div>
+          </div>
+        </div>
+
+        <div class="report-grid">
+          <div class="tile">
+            <h2 style="font-family: var(--font-headline); font-size: var(--headline-size); margin: 0 0 var(--space-md);">各章節答對率分析</h2>
+            <div id="rep-unit-bars"></div>
+          </div>
+          <div class="tile">
+            <h2 style="font-family: var(--font-headline); font-size: var(--headline-size); margin: 0 0 var(--space-md);">各難度階梯答對率（Lv.1–Lv.5）</h2>
+            <div id="rep-lv-bars"></div>
+          </div>
+        </div>
+
+        <div class="tile" style="margin-top: var(--space-lg);">
+          <h2 style="font-family: var(--font-headline); font-size: var(--headline-size); margin: 0 0 var(--space-sm);">具體學習回饋與觀念建議</h2>
+          <div id="rep-advice-list" style="display: grid; gap: var(--space-sm); margin-top: var(--space-md);"></div>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-md); margin-top: var(--space-xl); margin-bottom: var(--space-md);">
+          <div>
+            <h2 style="font-family: var(--font-headline); font-size: var(--headline-size); margin: 0;">逐題檢視與完整詳解</h2>
+            <p style="margin: var(--space-xs) 0 0; color: var(--on-surface-variant); font-size: 0.9rem;">對照你的作答、正確答案、錯題標籤與解法對照</p>
+          </div>
+          <div style="display: flex; gap: var(--space-sm); flex-wrap: wrap; align-items: center;">
+            <div class="segmented" role="group" aria-label="篩選檢視題目">
+              <button type="button" class="seg-btn active" id="filter-all" onclick="filterReview('all')">全部題目</button>
+              <button type="button" class="seg-btn" id="filter-mistakes" onclick="filterReview('mistakes')">只看錯題本</button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportReportCSV()">
+              <i data-lucide="download" width="16" height="16"></i>
+              <span>匯出診斷 CSV</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="restartToSetup()">再次挑戰</button>
+          </div>
+        </div>
+
+        <div id="rep-review-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // 1. QUESTION BANK (Grounded in Unit 8 Polynomial Division & Unit 9 Linear/Quadratic Functions)
+    // =========================================================================
+    const UNIT_NAMES = {
+      '3-1': `3-1 多項式除法原理`,
+      '3-2': `3-2 一次函數與函數概念`,
+      '3-3': `3-3 二次函數基礎`
+    };
+
+    const LEVEL_NAMES = {
+      1: `定義暖身`,
+      2: `單一公式`,
+      3: `課本例題變形`,
+      4: `跨觀念整合`,
+      5: `統測素養綜合`
+    };
+
+    const POSITIVE_PRAISES = [
+      `觀念命中！邏輯推導非常清晰`,
+      `代數化簡漂亮！準確掌握核心結構`,
+      `切入點精準！這正是解題最關鍵的一步`,
+      `對稱與餘式關係掌握極佳！`,
+      `推理穩健！沒有落入常見符號陷阱`
+    ];
+
+    const QUESTION_BANK = [
+      // ==================== 3-1 多項式除法原理 ====================
+      {
+        id: `p31_lv1_1`,
+        unit: `3-1`,
+        level: 1,
+        angle: `多項式定義與基本判斷`,
+        stem: `依據 $x$ 的多項式定義，下列何者為 $x$ 的多項式？`,
+        options: [
+          `$\\dfrac{2}{x} + 3x - 1$`,
+          `$3x^2 - \\sqrt{2}x + \\dfrac{1}{5}$`,
+          `$|x - 2| + 4$`,
+          `$5\\sqrt{x} - 3x + 2$`
+        ],
+        correct: 1,
+        errorTypes: {
+          0: { type: `concept`, tag: `3-1 變數在分母非多項式`, suspect: `分母出現未知數 $x$`, hintCard: `多項式的變數 $x$ 不能出現在分母（相當於負次方），係數可以是根號或分數喔！` },
+          2: { type: `concept`, tag: `3-1 變數在絕對值內`, suspect: `出現絕對值符號 $|x-2|$`, hintCard: `只要未知數 $x$ 被包在絕對值、根號或分母裡，就不屬於多項式。係數帶根號 $\\sqrt{2}$ 是合法的實係數。` },
+          3: { type: `concept`, tag: `3-1 變數在根號內非多項式`, suspect: `變數 $x$ 位於根號內`, hintCard: `分辨「係數帶根號」與「變數在根號內」：$x$ 的次方必須是非負整數 $0, 1, 2, \\dots$。` }
+        },
+        hint1: `回想課本定義：$x$ 的多項式只能包含 $x$ 的非負整數次方與常數係數；$x$ 絕對不能在分母、根號內或絕對值內。`,
+        hint2: `逐一檢查四個選項中的變數 $x$ 所在位置：找出「只有係數含有分數或根號，但 $x$ 本身只做整數次乘冪」的式子。`,
+        theorem: `實係數多項式形如 $a_n x^n + \\dots + a_1 x + a_0$，係數可為任意實數（含根號、分數），但變數 $x$ 的指數必須為非負整數。`,
+        altMethod: `快速排除法：看見 $x$ 在分母、$\\sqrt{x}$ 或 $|x|$ 立即劃掉，不用展開即可秒判。`,
+        fullSolution: `多項式要求變數 $x$ 不得出現於分母、根號與絕對值中。表達式 $3x^2 - \\sqrt{2}x + \\frac{1}{5}$ 中的 $\\sqrt{2}$ 與 $\\frac{1}{5}$ 皆為常數係數，$x$ 的次方為 $2, 1, 0$，故為 $x$ 的二次多項式；其餘三項的 $x$ 分別位於分母、絕對值中與根號中，皆非多項式。`
+      },
+      {
+        id: `p31_lv1_2`,
+        unit: `3-1`,
+        level: 1,
+        angle: `除法原理餘式次數限制`,
+        stem: `已知多項式 $f(x) = (x - 2)(x^5 + 2x - 1) + (x + 1)$，請問 $f(x)$ 除以 $(x - 2)$ 的餘式為何？`,
+        options: [
+          `$3$`,
+          `$x + 1$`,
+          `$x - 2$`,
+          `$2$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-1 忽略餘式次數須小於除式`, suspect: `直接把式子後方的 $(x+1)$ 當成餘式`, hintCard: `除式 $(x-2)$ 是一次式，餘式的次數必須「嚴格小於」除式次數（即必須是常數），$(x+1)$ 還能繼續被 $(x-2)$ 除喔！` },
+          2: { type: `concept`, tag: `3-1 誤把除式當餘式`, suspect: `混淆除式與餘式位置`, hintCard: `依除法原理，把 $(x+1)$ 再除以 $(x-2)$ 看看剩下的常數是多少。` },
+          3: { type: `calc`, tag: `3-1 代入數值計算失誤`, suspect: `將 $x=2$ 代入 $(x+1)$ 時算錯`, hintCard: `再檢查一次 $x=2$ 代入 $x+1$ 的數值！` }
+        },
+        hint1: `檢查除式 $(x - 2)$ 是幾次多項式？根據除法原理，真正的餘式次數必須小於除式的次數。`,
+        hint2: `先把後面的 $(x+1)$ 寫成 $1\\cdot(x-2) + c$，與前面的 $(x-2)(x^5+2x-1)$ 合併提出 $(x-2)$，看看最後剩下的常數 $c$ 是多少？`,
+        theorem: `除法原理 $f(x) = g(x)Q(x) + r(x)$ 中，必須滿足 $r(x)=0$ 或 $\\deg r(x) < \\deg g(x)$。`,
+        altMethod: `餘式定理速算：除式為 $x-2$，直接令 $x=2$ 代入原式得 $f(2) = 0 + (2+1) = 3$。`,
+        fullSolution: `因為除式 $x-2$ 為一次式，餘式必為常數（零次或零多項式）。將 $(x+1)$ 改寫為 $(x-2)+3$，原式變成 $(x-2)(x^5+2x) + 3$，因此商式為 $x^5+2x$，真正的餘式為 $3$（或代 $x=2$ 得 $f(2)=3$）。`
+      },
+      {
+        id: `p31_lv2_1`,
+        unit: `3-1`,
+        level: 2,
+        angle: `綜合除法求商與餘式`,
+        stem: `利用綜合除法求 $2x^4 - 5x^3 + x - 3$ 除以 $x + 2$ 所得的餘式為何？`,
+        options: [
+          `$67$`,
+          `$-35$`,
+          `$3$`,
+          `$-77$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-1 商式末項與餘式混淆`, suspect: `讀取綜合除法結果時取到常數項商`, hintCard: `綜合除法最右邊一欄才是餘式，左邊四項則是三次商式的係數喔！` },
+          2: { type: `calc`, tag: `3-1 綜合除法缺項未補零或變號失誤`, suspect: `可能忘記補 $x^2$ 項係數 $0$，或右方乘數誤用 $+2$`, hintCard: `檢查被除式係數是否寫成「$2, -5, 0, 1, -3$」（缺 $x^2$ 要補 $0$），且除式 $x+2=0$ 對應的右方乘數是 $-2$。` },
+          3: { type: `calc`, tag: `3-1 綜合除法加減符號失誤`, suspect: `每一步乘上 $-2$ 後與上列相加時正負號出錯`, hintCard: `綜合除法由上往下是「相加」不是相減：$2 \\to (-5)+(-4)=-9 \\to 0+18=18 \\to 1+(-36)=-35 \\to -3+70$。` }
+        },
+        hint1: `使用綜合除法時有兩大基本守則：缺項係數要補 $0$，且除式為 $x - c$ 時右邊放 $c$。`,
+        hint2: `將係數列為 $2, -5, 0, 1, -3$，右方放 $-2$，依「降下首項 $\\to$ 乘 $-2$ $\\to$ 上下相加」逐步算到最後一格。`,
+        theorem: `多項式除以 $x+a$ 的綜合除法中，缺項務必補 $0$，運算規則為上列與乘積「相加」，最末位即為餘式 $f(-a)$。`,
+        altMethod: `若題目只問餘式而不問商式，可直接用餘式定理代 $x=-2$：$2(16) - 5(-8) + (-2) - 3 = 32 + 40 - 5 = 67$。`,
+        fullSolution: `依綜合除法列係數（$x^2$ 項補 $0$）：$2, -5, 0, 1, -3$，以 $-2$ 運算：第一項降 $2$；$2\\times(-2)=-4$，$-5-4=-9$；$(-9)\\times(-2)=18$，$0+18=18$；$18\\times(-2)=-36$，$1-36=-35$；$(-35)\\times(-2)=70$，$-3+70=67$。故商式為 $2x^3-9x^2+18x-35$，餘式為 $67$。`
+      },
+      {
+        id: `p31_lv2_2`,
+        unit: `3-1`,
+        level: 2,
+        angle: `乘法指定次項係數`,
+        stem: `求兩多項式 $(2x^3 + x^2 - 3x - 2)(x^3 + 2x^2 + 3x + 1)$ 展開後，$x^4$ 項的係數為何？`,
+        options: [
+          `$5$`,
+          `$7$`,
+          `$-1$`,
+          `$3$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `calc`, tag: `3-1 漏配對或常數正負誤算`, suspect: `配對 $x^4$ 項時某組乘積算錯符號`, hintCard: `列出所有相乘能湊出 $x^4$ 的組合：$(3次\\times 1次)$、$(2次\\times 2次)$、$(1次\\times 3次)$，再逐項核對係數。` },
+          2: { type: `calc`, tag: `3-1 漏算負號導致係數相減錯誤`, suspect: `$-3x$ 與 $x^3$ 相乘時正負號弄反或漏算一組`, hintCard: `檢查三組乘積：$2\\cdot 3$、$1\\cdot 2$、$(-3)\\cdot 1$ 的代數和。` },
+          3: { type: `concept`, tag: `3-1 誤以為只需乘最高次項`, suspect: `未把所有總次數為 4 的項加總`, hintCard: `兩個三次式相乘時，只要左右兩邊次數相加等於 $4$，都會貢獻 $x^4$ 的係數！` }
+        },
+        hint1: `求展開後特定次項係數，不需要全部展開！只需找出左右兩括號內「次數相加等於 4」的所有配對。`,
+        hint2: `配對分別為：左 $x^3$ 配右 $x^1$、左 $x^2$ 配右 $x^2$、左 $x^1$ 配右 $x^3$。把這三組的係數乘積相加即可。`,
+        theorem: `多項式乘積中 $x^k$ 項係數等於所有滿足 $i+j=k$ 的係數乘積 $\\sum a_i b_j$。`,
+        altMethod: `直覺配對法：寫下左係數 $(2, 1, -3, -2)$ 與右係數倒序搭配，只算指數和為 $4$ 的三組：$2(3) + 1(2) + (-3)(1) = 6 + 2 - 3 = 5$。`,
+        fullSolution: `欲得 $x^4$ 項，僅需考慮以下三組乘積：$(2x^3)(3x) = 6x^4$、$(x^2)(2x^2) = 2x^4$、$(-3x)(x^3) = -3x^4$。合併係數為 $6 + 2 - 3 = 5$。`
+      },
+      {
+        id: `p31_lv3_1`,
+        unit: `3-1`,
+        level: 3,
+        angle: `除法原理商餘縮放關係`,
+        stem: `設多項式 $f(x)$ 除以 $x + 1$ 得商式為 $Q(x)$，餘式為 $r$；則 $f(x)$ 除以 $3x + 3$ 所得的商式與餘式依序為何？`,
+        options: [
+          `商式為 $\\dfrac{1}{3}Q(x)$，餘式為 $r$`,
+          `商式為 $3Q(x)$，餘式為 $r$`,
+          `商式為 $\\dfrac{1}{3}Q(x)$，餘式為 $\\dfrac{1}{3}r$`,
+          `商式為 $Q(x)$，餘式為 $3r$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-1 除式放大時商式應縮小而非放大`, suspect: `把除式乘 3 誤以為商式也乘 3`, hintCard: `被除式 $f(x)$ 沒有改變，若除式從 $(x+1)$ 變成 $3$ 倍的 $(3x+3)$，為了維持乘積不變，商式該變大還是縮小？` },
+          2: { type: `concept`, tag: `3-1 誤以為餘式隨除式同除 3`, suspect: `連餘式 $r$ 也一起除以 3`, hintCard: `寫出恆等式：$f(x) = (x+1)Q(x) + r = (3x+3)\\cdot [?] + r$。右邊加號後面的 $r$ 需要變動嗎？` },
+          3: { type: `concept`, tag: `3-1 除法原理恆等式變形混淆`, suspect: `商式與餘式的變化角色互換`, hintCard: `把恆等式寫出來配對：除以 $3x+3$ 就是把 $(x+1)$ 提出 $3$ 倍去乘前面，後面單獨加上的餘式 $r$ 不受影響。` }
+        },
+        hint1: `先寫出原本的除法原理式子：$f(x) = (x+1)Q(x) + r$，目標是把 $(x+1)$ 改寫成 $(3x+3)$ 且整個式子維持相等。`,
+        hint2: `觀察 $(x+1)Q(x) = (3x+3) \\cdot \\left(\\text{新商式}\\right)$，括號裡該填多少才能與左式相等？而最後的 $+r$ 有需要動嗎？`,
+        theorem: `除式乘以非零常數 $k$（即 $ax+b$ 變為 $k(ax+b)$），被除式不變時，商式變為原本的 $\\frac{1}{k}$ 倍，餘式不變。`,
+        altMethod: `數字類比法：就像 $10 \\div 3 = 3 \\dots 1$，改成 $10 \\div (3\\times 2) = 10 \\div 6$（注意商小於整數概念在多項式可寫分數 $\\frac{3}{2}$），餘式仍維持 $1$，即 $10 = 6\\cdot\\frac{3}{2} + 1$。`,
+        fullSolution: `由除法原理知 $f(x) = (x+1)Q(x) + r$。將除式調整為 $3x+3 = 3(x+1)$，則 $f(x) = (3x+3)\\cdot\\left(\\frac{1}{3}Q(x)\\right) + r$。因常數 $r$ 次數小於一次除式 $3x+3$，故商式為 $\\frac{1}{3}Q(x)$，餘式仍為 $r$。`
+      },
+      {
+        id: `p31_lv3_2`,
+        unit: `3-1`,
+        level: 3,
+        angle: `除法原理反推未知係數`,
+        stem: `已知 $2x^3 + x^2 + ax + 7$ 除以 $x^2 - 2x + b$ 的商式為 $2x + 5$，餘式為 $5x + 2$，則數對 $(a, b)$ 為何？`,
+        options: [
+          `$(-3, 1)$`,
+          `$(3, -1)$`,
+          `$(-5, 2)$`,
+          `$(5, 1)$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `calc`, tag: `3-1 移項或係數比較符號出錯`, suspect: `展開比較係數時常數或一次項正負號弄反`, hintCard: `先用常數項比對：$7 = 5b + 2$，解出 $b$ 後再比較一次項 $x$ 的係數！` },
+          2: { type: `calc`, tag: `3-1 忘記加上餘式 5x+2`, suspect: `直接讓被除式等於除式乘商式，漏加餘式`, hintCard: `別忘了完整的除法原理是「被除式 $=$ 除式 $\\times$ 商式 $+$ 餘式」，$5x+2$ 也要算進去！` },
+          3: { type: `calc`, tag: `3-1 x 項交叉相乘漏項`, suspect: `計算 $x$ 項係數時漏掉其中一項乘積`, hintCard: `檢查右式展開中所有的 $x$ 項：來自 $(x^2 - 2x + b)(2x + 5)$ 的 $-10x + 2bx$，加上餘式的 $+5x$。` }
+        },
+        hint1: `不要硬做長除法！直接套用除法原理恆等式：「被除式 $=$ 除式 $\\times$ 商式 $+$ 餘式」，左右兩邊比較同次項係數。`,
+        hint2: `寫出 $2x^3+x^2+ax+7 = (x^2-2x+b)(2x+5) + (5x+2)$。先比較常數項 $7 = 5b+2$ 求出 $b$，再比較一次項係數求出 $a$。`,
+        theorem: `多項式恆等式 $f(x) = g(x)Q(x) + r(x)$ 中，兩多項式相等的充要條件為各對應次項係數完全相等。`,
+        altMethod: `利用代入法檢驗：也可先移項寫成 $(2x^3+x^2+ax+7)-(5x+2) = (x^2-2x+b)(2x+5)$，因右式有因式 $(2x+5)$，代 $x=-\\frac{5}{2}$ 也能先直接求出 $a$！`,
+        fullSolution: `依除法原理：$2x^3 + x^2 + ax + 7 = (x^2 - 2x + b)(2x + 5) + 5x + 2$。比較常數項：$7 = 5b + 2 \\implies b = 1$；再比較 $x$ 項係數：$a = (-2)(5) + b(2) + 5 = -10 + 2(1) + 5 = -3$。故數對 $(a,b) = (-3, 1)$。`
+      },
+      {
+        id: `p31_lv4_1`,
+        unit: `3-1`,
+        level: 4,
+        angle: `乘上一次式後的除法原理轉換`,
+        stem: `若 $(x + 1)f(x)$ 除以 $x^2 + x + 1$ 的餘式為 $3x + 11$，則 $f(x)$ 除以 $x^2 + x + 1$ 的餘式為何？`,
+        options: [
+          `$3x + 11$`,
+          `$8x - 3$`,
+          `$-8x + 3$`,
+          `$-5x + 8$`
+        ],
+        correct: 2,
+        errorTypes: {
+          0: { type: `concept`, tag: `3-1 忽略乘上 (x+1) 會改變餘式`, suspect: `誤以為兩者餘式相同`, hintCard: `設 $f(x) = (x^2+x+1)Q(x) + (ax+b)$，兩邊同乘 $(x+1)$ 後，右邊出現 $(x+1)(ax+b)$，這是二次式，還能繼續除以 $x^2+x+1$！` },
+          1: { type: `calc`, tag: `3-1 聯立方程求解 a, b 正負號失誤`, suspect: `由 $b=3$ 與 $b-a=11$ 解 $a$ 時弄反正負`, hintCard: `注意 $b = 3$ 且 $b - a = 11$，移項計算得 $a = 3 - 11 = -8$ 喔！` },
+          3: { type: `calc`, tag: `3-1 展開比較係數時符號失誤`, suspect: `比較 $(x+1)(ax+b)$ 除以 $x^2+x+1$ 的餘式時常數正負錯`, hintCard: `將 $ax^2+(a+b)x+b$ 減去 $a(x^2+x+1)$ 後，剩下 $bx + (b-a)$，再令它等於 $3x+11$。` }
+        },
+        hint1: `除式 $x^2+x+1$ 為二次式，因此可先假設 $f(x)$ 除以 $x^2+x+1$ 的餘式為一次式 $ax+b$。`,
+        hint2: `寫出 $f(x) = (x^2+x+1)Q(x) + (ax+b)$，兩邊同乘 $(x+1)$，把 $(x+1)(ax+b)$ 展開再除以 $(x^2+x+1)$，使其餘式等於 $3x+11$。`,
+        theorem: `高次除式無法直接代實數根時，可先假設餘式 $r(x)=ax+b$，代入運算條件後與除式做降次比較係數。`,
+        altMethod: `同餘觀點：令 $x^2+x+1 \\equiv 0$（即 $x^2 \\equiv -x-1$），展開 $(x+1)(ax+b) = ax^2 + (a+b)x + b \\equiv a(-x-1) + (a+b)x + b = bx + (b-a)$，直接比較 $3x+11$ 得 $b=3, 3-a=11 \\implies a=-8$，故餘式為 $-8x+3$！`,
+        fullSolution: `設 $f(x) = (x^2+x+1)Q(x) + (ax+b)$。兩邊同乘 $(x+1)$：$(x+1)f(x) = (x^2+x+1)(x+1)Q(x) + ax^2 + (a+b)x + b$。將 $ax^2 + (a+b)x + b$ 除以 $x^2+x+1$，商為 $a$，餘式為 $(a+b-a)x + (b-a) = bx + (b-a)$。與題意餘式 $3x+11$ 比較：得 $b = 3$ 且 $b - a = 11 \\implies a = -8$。故餘式為 $-8x + 3$。`
+      },
+      {
+        id: `p31_lv4_2`,
+        unit: `3-1`,
+        level: 4,
+        angle: `五次多項式整除未知係數`,
+        stem: `設 $a, b$ 為實數，若多項式 $x^4 - 3x^3 + ax^2 + bx + 6$ 可被 $x^2 + x + 3$ 整除，則數對 $(a, b)$ 為何？`,
+        options: [
+          `$(1, -10)$`,
+          `$(-1, 10)$`,
+          `$(2, -8)$`,
+          `$(1, 10)$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `calc`, tag: `3-1 分離係數長除法正負號出錯`, suspect: `首項相減時變號錯誤`, hintCard: `可用「待定係數法」驗證：因常數項為 $6$ 且首項係數為 $1$，商式必為 $(x^2 + kx + 2)$！比較 $x^3$ 項即可快速求出 $k$。` },
+          2: { type: `calc`, tag: `3-1 x^2 或 x 項係數乘錯`, suspect: `求 $a$ 與 $b$ 時漏算交叉項`, hintCard: `展開 $(x^2+x+3)(x^2 - 4x + 2)$，逐一核對 $x^2$ 與 $x$ 項係數。` },
+          3: { type: `calc`, tag: `3-1 商式一次項 k 值正負號錯`, suspect: `由 $-3 = k+1$ 算錯 $k$ 值`, hintCard: `比較 $x^3$ 項：$1\\cdot k + 1\\cdot 1 = -3$，所以 $k = -4$。再代回求 $a, b$。` }
+        },
+        hint1: `整除代表餘式為 $0$，因此被除式 $=$ 除式 $\\times$ 商式。觀察四次首一多項式除以二次首一多項式，商式一定是二次式 $x^2 + kx + c$。`,
+        hint2: `由常數項 $6 = 3c$ 先定出 $c = 2$；再比較 $x^3$ 項係數 $-3 = k + 1$ 求出 $k$，最後展開比較 $a$ 與 $b$。`,
+        theorem: `整除即餘式為零，首項係數與常數項皆已知時，採用待定係數法比長除法更快且不易出錯。`,
+        altMethod: `待定係數法僅需 3 行：設商為 $x^2+kx+2$，比 $x^3$ 項得 $1+k=-3 \\implies k=-4$；比 $x^2$ 項得 $a = 2 - 4 + 3 = 1$；比 $x$ 項得 $b = 2 - 12 = -10$。`,
+        fullSolution: `因被除式可被 $x^2+x+3$ 整除，觀察首項與常數項，設商式為 $x^2 + kx + 2$，則 $x^4 - 3x^3 + ax^2 + bx + 6 = (x^2+x+3)(x^2+kx+2)$。比較 $x^3$ 項：$k + 1 = -3 \\implies k = -4$。再比較 $x^2$ 項：$a = 2 + k + 3 = 2 - 4 + 3 = 1$；比較 $x$ 項：$b = 2 + 3k = 2 - 12 = -10$。故 $(a, b) = (1, -10)$。`
+      },
+      {
+        id: `p31_lv5_1`,
+        unit: `3-1`,
+        level: 5,
+        angle: `素養題：多項式降冪與泰勒展開密碼`,
+        stem: `【素養題】某資安系統將多項式 $f(x) = x^3 + 2x^2 + 3x + 4$ 改寫成以 $(x-n)$ 為基底的形式：$f(x) = a(x-n)^3 + b(x-n)^2 + c(x-n) + d$，並取各係數之個位數組成四位數密碼 $abcd$（若係數為兩位數則取個位數字）。當金鑰 $n = 2$ 時，請問系統產生的四位數密碼為何？`,
+        options: [
+          `$1836$`,
+          `$1638$`,
+          `$1826$`,
+          `$1426$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-1 連續綜合除法係數讀序顛倒`, suspect: `把 $a, b, c, d$ 順序讀反了`, hintCard: `連續綜合除法「由下往上（最後的商到最先的餘式）」才是從最高次 $a$ 到常數項 $d$ 喔！` },
+          2: { type: `calc`, tag: `3-1 第二層綜合除法加算失誤`, suspect: `第二次除以 $(x-2)$ 時加法出錯`, hintCard: `第一層餘式 $d=26$，商為 $1, 4, 11$；第二層以 $2$ 除 $(1, 4, 11)$ 時，餘式 $c$ 是 $11 + 12 = 23$（個位數為 $3$）。` },
+          3: { type: `calc`, tag: `3-1 第一層綜合除法失誤`, suspect: `首次代入 $2$ 計算餘式 $d$ 時算錯`, hintCard: `檢查第一層：$1, 2, 3, 4$ 用 $+2$ 做綜合除法，降下 $1 \\to 2+2=4 \\to 3+8=11 \\to 4+22=26$。` }
+        },
+        hint1: `要將多項式改寫為 $(x-2)$ 的冪次組合，最有效率的工具是對 $f(x)$ 連續除以 $(x-2)$（連續綜合除法）。`,
+        hint2: `依序將係數 $1, 2, 3, 4$ 用 $2$ 做三次綜合除法：第一次所得餘式為 $d$，第二次餘式為 $c$，第三次餘式為 $b$，最後的商為 $a$。取個位數字排成 $abcd$。`,
+        theorem: `多項式以 $(x-n)$ 展成泰勒形式 $a(x-n)^3 + b(x-n)^2 + c(x-n) + d$，可由連續綜合除法依次求得 $d, c, b, a$。`,
+        altMethod: `第一、二項驗證：因為是首一三次式，$a=1$；展開 $(x-2)^3 = x^3 - 6x^2 + \\dots$，欲湊回 $+2x^2$ 必有 $b=8$；再由 $d=f(2)=8+8+6+4=26$（個位 $6$），不需做完三層即可秒殺鎖定 $18\\_6$！`,
+        fullSolution: `以 $2$ 連續做綜合除法：第一層係數 $(1, 2, 3, 4)$ 得商 $(1, 4, 11)$、餘式 $d = 26$；第二層 $(1, 4, 11)$ 得商 $(1, 6)$、餘式 $c = 23$；第三層 $(1, 6)$ 得商 $a = 1$、餘式 $b = 8$。因此 $f(x) = 1(x-2)^3 + 8(x-2)^2 + 23(x-2) + 26$，各係數個位數為 $1, 8, 3, 6$，密碼為 $1836$。`
+      },
+      {
+        id: `p31_lv5_2`,
+        unit: `3-1`,
+        level: 5,
+        angle: `素養題：股票本益比與多項式整除模型`,
+        stem: `【素養題】某上市公司近年結算市盈率（本益比 $=$ 每股市價 $\\div$ 每股盈餘）時，每股市價吻合 $x^3 - 2x^2 - x + 2$ 元，每股盈餘吻合 $x - 1$ 元，其中 $x$ 為該年總營收（單位：兆元，$x > 2$）。若該次結算總營收為 $4$ 兆元，請問當時該股票的本益比為何？`,
+        options: [
+          `$10$`,
+          `$12$`,
+          `$8$`,
+          `$14$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `calc`, tag: `3-1 代入化簡或減法失誤`, suspect: `計算分子 $4^3 - 2(4^2) - 4 + 2$ 或除以 $3$ 時算錯`, hintCard: `先將 $x^3-2x^2-x+2$ 除以 $(x-1)$ 化簡成二次式 $(x^2-x-2)$，再代入 $x=4$ 會簡單非常多！` },
+          2: { type: `calc`, tag: `3-1 商式一次項符號錯`, suspect: `化簡商式時誤寫為 $x^2+x-2$`, hintCard: `用綜合除法驗證：$1, -2, -1, 2$ 除以 $x-1$（右放 $1$），第二項是 $-2+1 = -1$ 喔！` },
+          3: { type: `calc`, tag: `3-1 忘記扣掉常數項 2`, suspect: `計算 $x^2-x-2$ 代 $4$ 時運算失誤`, hintCard: `重新代入 $x=4$ 到化簡後的本益比函數 $Q(x) = x^2 - x - 2$ 中計算：$16 - 4 - 2$。` }
+        },
+        hint1: `本益比定義為「每股市價 $\\div$ 每股盈餘」，題目要求的是多項式相除的結果再代入 $x=4$。`,
+        hint2: `先用綜合除法或因式分解化簡 $\\dfrac{x^3-2x^2-x+2}{x-1}$，得到整除後的二次多項式 $Q(x)$，最後將 $x=4$ 代入 $Q(4)$。`,
+        theorem: `在數學模型中，若分子可被分母整除，先透過多項式除法或因式分解降次化簡，能大幅降低數值代入的計算錯誤。`,
+        altMethod: `分組因式分解法：$x^3-2x^2-x+2 = x^2(x-2)-(x-2) = (x^2-1)(x-2) = (x-1)(x+1)(x-2)$。約去 $(x-1)$ 後本益比即為 $(x+1)(x-2)$，代 $x=4$ 得 $5\\times 2 = 10$！`,
+        fullSolution: `本益比 $= \\frac{x^3-2x^2-x+2}{x-1}$。將分子因式分解得 $(x-1)(x+1)(x-2)$，與分母 $(x-1)$ 約分後得 $Q(x) = (x+1)(x-2) = x^2 - x - 2$。代入 $x = 4$ 得本益比為 $(4+1)(4-2) = 5 \\times 2 = 10$。`
+      },
+
+      // ==================== 3-2 一次函數與函數概念 ====================
+      {
+        id: `p32_lv1_1`,
+        unit: `3-2`,
+        level: 1,
+        angle: `函數定義判斷（圖表對應）`,
+        stem: `設 $x$ 與 $y$ 為兩變數，下列關於「$y$ 是 $x$ 的函數」的敘述何者正確？`,
+        options: [
+          `每給定一個 $x$ 值，都恰有唯一一個 $y$ 值與之對應（可多對一，不可一對多）`,
+          `每給定一個 $y$ 值，只能有唯一一個 $x$ 值與之對應`,
+          `同一個 $x$ 值可以對應到兩個不同的 $y$ 值`,
+          `坐標平面上任意鉛直線都必須與函數圖形交於兩點`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-2 混淆函數「不可多對一」`, suspect: `誤以為不同 $x$ 不能對應到同一個 $y$`, hintCard: `想想常數函數 $y=5$ 或二次函數 $y=x^2$（$x=2$ 與 $x=-2$ 都對應到 $4$），函數是允許「多對一」的！` },
+          2: { type: `concept`, tag: `3-2 誤許一對多對應`, suspect: `認為一對多也是函數`, hintCard: `就像自動販賣機按一個按鈕（$x$）只能掉出一種飲料（$y$），如果按一次掉出兩種矛盾結果（一對多）就不是函數！` },
+          3: { type: `concept`, tag: `3-2 鉛直線檢驗法方向搞反`, suspect: `錯記鉛直線交點數條件`, hintCard: `「鉛直線檢驗法」中，對定義域內任一 $x$ 畫鉛直線，與函數圖形「最多只能有一個交點」。` }
+        },
+        hint1: `從自變數 $x$ 出發思考：函數代表「輸入 $x$ 後，輸出 $y$ 必須唯一確定」。`,
+        hint2: `對照「一對一、多對一、一對多」三種對應，找出哪些符合「給定 $x$，只有唯一一個 $y$」。`,
+        theorem: `函數定義：對每個允許的輸入 $x$，都有唯一確定的輸出 $y=f(x)$。允許「多對一」與「一對一」，絕不允許「一對多」或「一對無」。`,
+        altMethod: `圖形口訣：「鉛直線切過去，不能同時切到兩點」；一刀兩點就是一對多，立刻淘汰。`,
+        fullSolution: `依函數定義，當自變數 $x$ 值給定時，應變數 $y$ 必須隨之唯一確定。因此函數允許「一對一」或「多對一」，但絕對不可「一對多」；在圖形上即為任一鉛直線與圖形至多交於一點。`
+      },
+      {
+        id: `p32_lv2_1`,
+        unit: `3-2`,
+        level: 2,
+        angle: `一次函數求值`,
+        stem: `水桶原本存水 $10$ 公升，以每分鐘 $2$ 公升的速率排水，設排水時間 $x$ 分鐘（$0 \\le x \\le 5$）與剩餘水量 $y$ 公升呈一次函數關係 $y = f(x)$。請問排水 $3.5$ 分鐘後桶內剩餘水量為多少公升？`,
+        options: [
+          `$3$ 公升`,
+          `$7$ 公升`,
+          `$4$ 公升`,
+          `$6.5$ 公升`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-2 誤把排出水量當成剩餘水量`, suspect: `只算出排出了 $2 \\times 3.5 = 7$ 公升`, hintCard: `題目問的是「剩餘水量 $y$」而不是「已排出的水量」，記得用原本的 $10$ 公升扣掉！` },
+          2: { type: `calc`, tag: `3-2 小數乘法運算失誤`, suspect: `計算 $10 - 2\\times 3.5$ 時發生誤差`, hintCard: `檢查 $2 \\times 3.5 = 7$，再用 $10 - 7$。` },
+          3: { type: `concept`, tag: `3-2 速率係數誤用成減 1 倍`, suspect: `未將速率 $2$ 公升/分乘以時間 $x$`, hintCard: `每分鐘排 $2$ 公升，經過 $x$ 分鐘共排出 $2x$ 公升，因此模型為 $f(x) = 10 - 2x$。` }
+        },
+        hint1: `先建立剩餘水量 $y$ 與時間 $x$ 的關係式：「剩餘水量 $=$ 初始水量 $-$ 排出速率 $\\times$ 時間」。`,
+        hint2: `列出線型函數 $f(x) = 10 - 2x$，再將 $x = 3.5$ 代入計算 $f(3.5)$。`,
+        theorem: `固定速率增減的情境必為一次函數 $f(x) = ax + b$，其中 $a$ 為變化率（斜率），$b$ 為初始值（$y$ 截距）。`,
+        altMethod: `比例心算：總共需 $5$ 分鐘排完 $10$ 公升，$3.5$ 分鐘後還剩 $1.5$ 分鐘的水量，即 $1.5 \\times 2 = 3$ 公升。`,
+        fullSolution: `依題意，排水函數為 $y = f(x) = 10 - 2x$（$0 \\le x \\le 5$）。將 $x = 3.5$ 代入，得 $f(3.5) = 10 - 2(3.5) = 10 - 7 = 3$（公升）。`
+      },
+      {
+        id: `p32_lv3_1`,
+        unit: `3-2`,
+        level: 3,
+        angle: `線型函數分數調整（經典課本應用）`,
+        stem: `期末考試班上最高分為 $45$ 分、最低分為 $15$ 分。老師決定用一個線型函數 $f(x) = ax + b$ 來加分，使 $45$ 分者變成 $100$ 分，$15$ 分者變成 $60$ 分。已知甲同學原考 $21$ 分，請問調整後甲同學為幾分？`,
+        options: [
+          `$68$ 分`,
+          `$72$ 分`,
+          `$66$ 分`,
+          `$70$ 分`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `calc`, tag: `3-2 線型調分斜率分數計算失誤`, suspect: `斜率或截距計算差一點`, hintCard: `檢查比例：原分數從 $15$ 到 $45$ 相差 $30$ 分，對應調分從 $60$ 到 $100$ 相差 $40$ 分，因此斜率是 $\\frac{40}{30} = \\frac{4}{3}$！` },
+          2: { type: `calc`, tag: `3-2 代入 $x=21$ 時乘法錯誤`, suspect: `計算 $\\frac{4}{3}(21-15) + 60$ 時失誤`, hintCard: `原分 $21$ 比最低分 $15$ 多出 $6$ 分，多出的分數乘上 $\\frac{4}{3}$ 是 $8$ 分，加回 $60$ 分是多少？` },
+          3: { type: `concept`, tag: `3-2 誤用等比例直接放大而非線型平移`, suspect: `直接用 $21 \\times \\frac{100}{45}$ 算`, hintCard: `線型調分 $f(x)=ax+b$ 同時包含倍率 $a$ 與平移量 $b$，不能直接乘 $\\frac{100}{45}$，因為最低分 $15$ 也要變成 $60$！` }
+        },
+        hint1: `線型函數 $f(x) = ax + b$ 通過 $(45, 100)$ 與 $(15, 60)$ 兩點，利用兩點即可唯一決定直線的斜率 $a$ 與常數 $b$。`,
+        hint2: `列聯立方程 $45a + b = 100$、$15a + b = 60$ 相減求出 $a = \\frac{4}{3}$，再代回求出 $b$，最後算 $f(21)$。`,
+        theorem: `一次函數 $f(x)=ax+b$ 圖形為直線，斜率 $a = \\frac{f(x_2)-f(x_1)}{x_2-x_1}$ 代表每增加 $1$ 單位 $x$ 時 $y$ 的固定變化量。`,
+        altMethod: `內插比例秒殺法：原分數差距 $45-15=30$，甲考 $21$ 分距 $15$ 分為 $6$ 分，佔總距 $\\frac{6}{30}=\\frac{1}{5}$。新分數總距 $100-60=40$，故新分數為 $60 + 40\\times\\frac{1}{5} = 68$ 分，完全免解聯立！`,
+        fullSolution: `設 $f(x) = ax + b$，由題意得 $45a + b = 100$ 且 $15a + b = 60$。兩式相減得 $30a = 40 \\implies a = \\frac{4}{3}$，代回得 $b = 60 - 15(\\frac{4}{3}) = 40$。故 $f(x) = \\frac{4}{3}x + 40$，代入 $x=21$ 得 $f(21) = \\frac{4}{3}(21) + 40 = 28 + 40 = 68$（分）。`
+      },
+      {
+        id: `p32_lv3_2`,
+        unit: `3-2`,
+        level: 3,
+        angle: `大數字等距斜率內插（綜合習題）`,
+        stem: `已知一次函數 $f(x) = ax + b$ 滿足 $f(1010) = 22$，$f(1012) = 88$，請問 $f(1011)$ 之值為何？`,
+        options: [
+          `$55$`,
+          `$44$`,
+          `$66$`,
+          `$33$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `calc`, tag: `3-2 中點平均數運算失誤`, suspect: `計算 $\\frac{22+88}{2}$ 時出錯`, hintCard: `再檢查一次 $22 + 88 = 110$，除以 $2$ 是多少？` },
+          2: { type: `calc`, tag: `3-2 斜率倍數弄錯`, suspect: `誤把斜率當作其他數值加減`, hintCard: `$x$ 從 $1010$ 走到 $1011$ 剛好走到 $1012$ 的正中間，因為一次函數是直線，中間點的 $y$ 值就是兩端 $y$ 值的平均！` },
+          3: { type: `concept`, tag: `3-2 誤以為這是指數型態而非一次函數`, suspect: `使用幾何平均或錯誤比例估算`, hintCard: `題目明確說明是「一次函數 $f(x)=ax+b$」，因此 $x$ 每增加 $1$，$y$ 必增加固定常數 $a$。` }
+        },
+        hint1: `不要真的去解 $1010a+b=22$ 的超大數字！觀察輸入值 $1010, 1011, 1012$ 之間的間隔關係。`,
+        hint2: `$1011$ 剛好是 $1010$ 與 $1012$ 的算術平均數（中點），一次函數的直線性質保證對應函數值也是中點。計算 $\\frac{f(1010)+f(1012)}{2}$。`,
+        theorem: `一次函數具備「等距輸入必得等差輸出」的線性性質：若 $x_2 = \\frac{x_1+x_3}{2}$，則 $f(x_2) = \\frac{f(x_1)+f(x_3)}{2}$。`,
+        altMethod: `兩端相差 $88 - 22 = 66$（走了兩步），每步增加 $\\frac{66}{2} = 33$，所以 $f(1011) = 22 + 33 = 55$。`,
+        fullSolution: `因為 $f(x)=ax+b$ 為一直線，由斜率相等知 $\\frac{f(1011)-22}{1011-1010} = \\frac{88-f(1011)}{1012-1011}$，即 $f(1011)$ 為 $22$ 與 $88$ 的中點：$\\frac{22+88}{2} = 55$。`
+      },
+      {
+        id: `p32_lv4_1`,
+        unit: `3-2`,
+        level: 4,
+        angle: `一次函數與坐標軸圍成三角形面積`,
+        stem: `設 $a > 0$，已知兩直線 $L_1: 4x + 3y = 4a$ 與 $L_2: 3x + 2y = 3a$ 分別與兩坐標軸圍成直角三角形，若 $L_2$ 所圍三角形面積比 $L_1$ 所圍三角形面積多 $3$ 平方單位，則 $a$ 值為何？`,
+        options: [
+          `$6$`,
+          `$3$`,
+          `$\\sqrt{6}$`,
+          `$12$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `calc`, tag: `3-2 面積開根號漏算或除錯`, suspect: `由 $\\frac{1}{12}a^2 = 3$ 解出 $a^2=36$ 後忘記開根號或算錯`, hintCard: `確認一下面積差：$\\frac{3}{4}a^2 - \\frac{2}{3}a^2 = \\frac{1}{12}a^2 = 3$，兩邊乘以 $12$ 得 $a^2=36$，開根號取正數是多少？` },
+          2: { type: `calc`, tag: `3-2 忘記三角形面積要乘 1/2`, suspect: `直接用兩軸截距相乘而忘記除以 2`, hintCard: `直角三角形面積是「$\\frac{1}{2} \\times \\text{底} \\times \\text{高}$」，別漏掉 $\\frac{1}{2}$！` },
+          3: { type: `calc`, tag: `3-2 求 y 軸截距時係數倒數放反`, suspect: `把 $L_1$ 的 $y$ 截距誤算為 $\\frac{3}{4}a$`, hintCard: `求與 $y$ 軸交點是令 $x=0$：$3y = 4a \\implies y = \\frac{4}{3}a$，分子分母要看仔細喔。` }
+        },
+        hint1: `先分別令 $x=0$ 與 $y=0$，找出 $L_1$ 與 $L_2$ 在兩坐標軸上的截距（以 $a$ 表示）。`,
+        hint2: `$L_1$ 交兩軸於 $(a, 0)$ 與 $(0, \\frac{4}{3}a)$；$L_2$ 交兩軸於 $(a, 0)$ 與 $(0, \\frac{3}{2}a)$。分別列出兩三角形面積再相減等於 $3$。`,
+        theorem: `直線 $px + qy = k$ 與兩坐標軸圍成直角三角形面積為 $\\frac{1}{2} \\left|\\frac{k}{p}\\right| \\left|\\frac{k}{q}\\right| = \\frac{k^2}{2|pq|}$。`,
+        altMethod: `共底邊思維：$L_1$ 與 $L_2$ 竟然都交 $x$ 軸於同一個點 $(a, 0)$！所以面積差就是 $\\frac{1}{2} \\times a \\times (\\frac{3}{2}a - \\frac{4}{3}a) = \\frac{1}{2}a \\cdot \\frac{1}{6}a = \\frac{1}{12}a^2 = 3$，立刻得 $a^2=36 \\implies a=6$！`,
+        fullSolution: `$L_1$ 與兩軸交點為 $(a, 0)$ 及 $(0, \\frac{4}{3}a)$，面積為 $\\frac{1}{2}\\cdot a \\cdot \\frac{4}{3}a = \\frac{2}{3}a^2$；$L_2$ 與兩軸交點為 $(a, 0)$ 及 $(0, \\frac{3}{2}a)$，面積為 $\\frac{1}{2}\\cdot a \\cdot \\frac{3}{2}a = \\frac{3}{4}a^2$。由面積差 $\\frac{3}{4}a^2 - \\frac{2}{3}a^2 = \\frac{1}{12}a^2 = 3$，解得 $a^2 = 36$，因 $a > 0$，故 $a = 6$。`
+      },
+      {
+        id: `p32_lv5_1`,
+        unit: `3-2`,
+        level: 5,
+        angle: `含參數直線恆過定點與長方形交點`,
+        stem: `【素養整合】坐標平面上有一長方形 $OABC$，頂點為 $O(0,0)$、$A(10,0)$、$B(10,6)$、$C(0,6)$。考慮動直線 $L: 5y + (2k - 4)x - 10k = 0$（其中 $k$ 為實數），請問不論 $k$ 為何值，直線 $L$ 恆通過長方形上的哪一個定點？`,
+        options: [
+          `$(5, 4)$`,
+          `$(2, 5)$`,
+          `$(5, 2)$`,
+          `$(10, 4)$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `calc`, tag: `3-2 參數分離時 x, y 坐標讀反`, suspect: `整理出 $x=5, y=4$ 卻選成 $(2,5)$ 或反置`, hintCard: `將含有 $k$ 的項合併為 $k(2x - 10)$，令 $2x - 10 = 0$ 解出 $x$，再代回沒有 $k$ 的那一半求出 $y$！` },
+          2: { type: `calc`, tag: `3-2 常數項移項或除法失誤`, suspect: `由 $5y - 4x = 0$ 算錯 $y$ 值`, hintCard: `當 $x=5$ 時，$5y - 4(5) = 0 \\implies 5y = 20$，所以 $y$ 是多少？` },
+          3: { type: `concept`, tag: `3-2 忘記對參數 k 整理合併同類項`, suspect: `隨便代一個 $k$ 值只找到一個點而不是定點`, hintCard: `「不論 $k$ 為何值皆成立」表示要把方程式改寫成 $k(\\text{式1}) + (\\text{式2}) = 0$，並令兩括號同時為 $0$！` }
+        },
+        hint1: `遇到「不論參數 $k$ 為何值，直線恆過某定點」的問題，標準策略是「對 $k$ 整理合併」，讓含 $k$ 的係數歸零。`,
+        hint2: `把 $5y + 2kx - 4x - 10k = 0$ 重新分組為 $k(2x - 10) + (5y - 4x) = 0$，再同時令 $2x - 10 = 0$ 與 $5y - 4x = 0$。`,
+        theorem: `含單參數的直線族 $k A(x,y) + B(x,y) = 0$，不論 $k$ 為何實數，必恆過兩直線 $A=0$ 與 $B=0$ 的交點。`,
+        altMethod: `特值交點法：取兩個最簡單的 $k$ 值（例如 $k=0$ 得 $5y-4x=0$；$k=2$ 得 $5y-20=0 \\implies y=4$），立即解出兩線交點為 $(5, 4)$！`,
+        fullSolution: `將直線方程式對 $k$ 整理：$k(2x - 10) + (5y - 4x) = 0$。欲使不論 $k$ 為何實數皆成立，須滿足 $2x - 10 = 0$ 且 $5y - 4x = 0$。解得 $x = 5$，代入得 $5y = 20 \\implies y = 4$。故恆過定點 $(5, 4)$，恰位於長方形內部。`
+      },
+
+      // ==================== 3-3 二次函數基礎（國中程度為主，延伸高中判別式與應用） ====================
+      {
+        id: `p33_lv1_1`,
+        unit: `3-3`,
+        level: 1,
+        angle: `拋物線開口方向與大小比較`,
+        stem: `關於四個二次函數圖形：① $y = 3x^2$、② $y = \\dfrac{1}{2}x^2$、③ $y = -2x^2$、④ $y = -\\dfrac{1}{4}x^2$，下列敘述何者正確？`,
+        options: [
+          `① 與 ② 開口向上，且 ① 的開口比 ② 小（較窄）`,
+          `③ 與 ④ 開口向下，且 ④ 的開口比 ③ 小（較窄）`,
+          `① 的開口比 ③ 大（較寬）`,
+          `當 $a > 0$ 時，$a$ 值愈大拋物線開口愈大`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-3 開口向下時 |a| 與開口寬窄混淆`, suspect: `誤以為係數 $-\\frac{1}{4} > -2$ 所以 ④ 開口較窄`, hintCard: `開口大小看的是二次項係數的「絕對值 $|a|$」！$|-2| = 2 > |-\\frac{1}{4}|$，所以誰比較窄呢？` },
+          2: { type: `concept`, tag: `3-3 未比較絕對值大小`, suspect: `看到正負不同卻誤判寬窄`, hintCard: `比較開口寬窄只看 $|a|$ 的大小：$|3|=3 > |-2|=2$，所以 ① 比 ③ 更窄！` },
+          3: { type: `concept`, tag: `3-3 混淆 $a$ 與開口大小反比關係`, suspect: `以為 $a$ 愈大開口愈大`, hintCard: `想想 $y=10x^2$，只要 $x=1$ 函數值就衝到 $10$，圖形爬升超陡峭，所以開口其實愈「小（窄）」！` }
+        },
+        hint1: `二次函數 $y = ax^2$ 中，$a$ 的正負決定「開口方向」（$a>0$ 向上，$a<0$ 向下），$|a|$ 的大小決定「開口寬窄」。`,
+        hint2: `記住：$|a|$ 愈大，拋物線兩翼升（降）得愈快，開口就愈「窄（小）」。以此比較 ①～④ 的 $|a|$。`,
+        theorem: `對於 $y = ax^2 + bx + c$（$a\\ne 0$）：$a > 0$ 開口向上，$a < 0$ 開口向下；$|a|$ 愈大，開口愈小（越陡峭）。`,
+        altMethod: `代點秒檢法：直接代 $x=1$ 看 $|y|$ 高度！高度越高的點越靠近 $y$ 軸，代表開口越窄：$3 > 2 > \\frac{1}{2} > \\frac{1}{4}$。`,
+        fullSolution: `$a > 0$ 時開口向上（①、②），$a < 0$ 時開口向下（③、④）。開口大小由 $|a|$ 決定，$|a|$ 愈大開口愈小。因為 $3 > \\frac{1}{2}$，所以 ① 的開口比 ② 小（較窄）。`
+      },
+      {
+        id: `p33_lv2_1`,
+        unit: `3-3`,
+        level: 2,
+        angle: `頂點式讀取頂點、對稱軸與平移`,
+        stem: `將二次函數 $y = 2x^2$ 的圖形向右平移 $3$ 個單位，再向下平移 $5$ 個單位，所得新拋物線的頂點坐標與對稱軸方程式為何？`,
+        options: [
+          `頂點 $(3, -5)$，對稱軸 $x = 3$`,
+          `頂點 $(-3, -5)$，對稱軸 $x = -3$`,
+          `頂點 $(3, 5)$，對稱軸 $x = 3$`,
+          `頂點 $(-3, 5)$，對稱軸 $x = -3$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-3 左右平移對頂點符號記反`, suspect: `誤把向右平移 3 寫成頂點 x 坐標為 -3`, hintCard: `原本頂點在 $(0, 0)$，整個圖形「向右移 3 格、向下移 5 格」，頂點的新位置直接在原坐標加減就好！只有寫進 $(x - h)^2$ 括號裡時才會變成減號。` },
+          2: { type: `calc`, tag: `3-3 向下平移正負號失誤`, suspect: `把向下平移 5 記成 $+5$`, hintCard: `向下平移表示 $y$ 坐標減少 $5$，從 $0$ 減 $5$ 是 $-5$。` },
+          3: { type: `concept`, tag: `3-3 平移方向正負雙雙反置`, suspect: `左右與上下符號同時弄反`, hintCard: `直接想像點的移動：$(0,0) \\xrightarrow{\\text{右}3} (3,0) \\xrightarrow{\\text{下}5} (3,-5)$。` }
+        },
+        hint1: `先追蹤「頂點」就好！原本 $y = 2x^2$ 的頂點是 $(0, 0)$，平移圖形就是把頂點做相同的水平與垂直移動。`,
+        hint2: `頂點 $(h, k)$ 確定後，對稱軸就是通過頂點的鉛直線 $x = h$。`,
+        theorem: `$y = a(x-h)^2 + k$ 的頂點為 $(h, k)$，對稱軸為 $x = h$；將 $y=ax^2$ 向右移 $h$、向上移 $k$ 即可得到。`,
+        altMethod: `寫出平移後方程式 $y = 2(x-3)^2 - 5$，令平方式內部 $x-3=0$ 得對稱軸 $x=3$，此時 $y=-5$，故頂點 $(3,-5)$。`,
+        fullSolution: `$y = 2x^2$ 原頂點為 $(0, 0)$。向右平移 $3$ 單位使 $x$ 坐標加 $3$，向下平移 $5$ 單位使 $y$ 坐標減 $5$，新頂點為 $(3, -5)$，方程式為 $y = 2(x-3)^2 - 5$，對稱軸為 $x = 3$。`
+      },
+      {
+        id: `p33_lv2_2`,
+        unit: `3-3`,
+        level: 2,
+        angle: `配方法求頂點與極值（國中核心）`,
+        stem: `已知二次函數 $y = x^2 - 6x + 5$，利用配方法化為頂點式後，請問當 $x$ 為何值時，$y$ 有最小值？最小值是多少？`,
+        options: [
+          `當 $x = 3$ 時，最小值為 $-4$`,
+          `當 $x = -3$ 時，最小值為 $-4$`,
+          `當 $x = 3$ 時，最小值為 $14$`,
+          `當 $x = 6$ 時，最小值為 $5$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-3 頂點式 (x-3)^2 的 x 坐標變號失誤`, suspect: `由 $(x-3)^2$ 誤讀頂點 $x=-3$`, hintCard: `問自己：要讓平方式 $(x-3)^2$ 變成 $0$，$x$ 應該代 $+3$ 還是 $-3$？` },
+          2: { type: `calc`, tag: `3-3 配方法常數補加忘記減回`, suspect: `為了配成完全平方加上 $9$，卻又加到外面變成 $5+9=14$`, hintCard: `在等號同一邊配方時，「加上一次項係數一半的平方 ($+9$)」之後，後面必須「減回 $9$」才能維持總值不變！` },
+          3: { type: `concept`, tag: `3-3 忘記先配方直接讀一次項係數`, suspect: `直接拿 $-6$ 或 $5$ 當極值點`, hintCard: `一般式 $ax^2+bx+c$ 無法直接看出頂點，要先配方成 $a(x-h)^2+k$，或用對稱軸公式 $x = -\\frac{b}{2a}$。` }
+        },
+        hint1: `把 $x^2 - 6x$ 配成完全平方式：一次項係數 $-6$ 的一半是 $-3$，平方是 $9$。`,
+        hint2: `寫成 $y = (x^2 - 6x + 9) + 5 - 9 = (x - 3)^2 - 4$。因為 $(x-3)^2 \\ge 0$，最小就是 $0$，觀察此時 $x$ 與 $y$ 的值。`,
+        theorem: `透過配方法將 $y = x^2 + bx + c$ 化為 $(x + \\frac{b}{2})^2 + (c - \\frac{b^2}{4})$，因平方式恆非負，故頂點即為極值發生處。`,
+        altMethod: `對稱軸公式速算：$x = -\\frac{b}{2a} = -\\frac{-6}{2(1)} = 3$，直接代回原式得最小值 $y = 3^2 - 6(3) + 5 = 9 - 18 + 5 = -4$！`,
+        fullSolution: `利用配方法：$y = (x^2 - 6x + 9) + 5 - 9 = (x - 3)^2 - 4$。由於開口向上且 $(x-3)^2 \\ge 0$，當 $x = 3$ 時有最小值 $y = -4$。`
+      },
+      {
+        id: `p33_lv3_1`,
+        unit: `3-3`,
+        level: 3,
+        angle: `限制區間上的二次函數極值`,
+        stem: `已知當 $0 \\le x \\le 10$ 時，二次函數 $f(x) = ax^2 + bx + c$ 的最小值為 $4$，且在 $x = 2$ 處有最大值 $8$，則 $f(6)$ 之值為何？`,
+        options: [
+          `$7$`,
+          `$6$`,
+          `$\\dfrac{31}{4}$`,
+          `$\\dfrac{119}{16}$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `calc`, tag: `3-3 頂點端點代入求 a 時計算誤差`, suspect: `將邊界點代入頂點式求 $a$ 時算錯`, hintCard: `思考一下：頂點在 $x=2$（最大值 $8$），那麼在區間 $[0, 10]$ 裡，哪一個端點離對稱軸 $x=2$ 最遠、函數值最小呢？是 $x=0$ 還是 $x=10$？` },
+          2: { type: `calc`, tag: `3-3 a 的分母平方忘記算成 64`, suspect: `計算 $(10-2)^2$ 時出錯`, hintCard: `代 $x=10$ 到 $a(x-2)^2+8=4$，注意 $(10-2)^2 = 8^2 = 64$，所以 $64a = -4 \\implies a = -\\frac{1}{16}$！` },
+          3: { type: `calc`, tag: `3-3 代回 x=6 時平方項失誤`, suspect: `計算 $-\\frac{1}{16}(6-2)^2+8$ 時出錯`, hintCard: `檢查最後一步：$(6-2)^2 = 16$，所以 $-\\frac{1}{16} \\times 16 + 8 = -1 + 8$。` }
+        },
+        hint1: `函數在區間內部點 $x = 2$ 取得「最大值」$8$，表示開口必須向下（$a<0$），且對稱軸與頂點就是 $(2, 8)$！`,
+        hint2: `設 $f(x) = a(x-2)^2 + 8$（$a<0$）。開口向下時，離頂點 $x=2$ 愈遠的點函數值愈小，比較 $x=0$ 與 $x=10$ 誰較遠，代入最小值 $4$ 求出 $a$，再算 $f(6)$。`,
+        theorem: `在閉區間 $[p, q]$ 上，二次函數的最大/最小值只可能發生在「頂點」或「距離頂點較遠的端點」。`,
+        altMethod: `對稱與比例特性：$x=10$ 距頂點 $8$ 單位時下降了 $8-4=4$；而 $x=6$ 距頂點 $4$ 單位（是 $8$ 的一半 $\\frac{1}{2}$），拋物線下降量與距離平方成正比，故只下降 $4 \\times (\\frac{1}{2})^2 = 1$，因此 $f(6) = 8 - 1 = 7$！`,
+        fullSolution: `因在區間內部 $x=2$ 有最大值 $8$，可知拋物線開口向下且頂點為 $(2, 8)$，設 $f(x) = a(x-2)^2 + 8$（$a<0$）。比較端點與頂點距離：$|10-2|=8 > |0-2|=2$，故最小值發生在 $x=10$ 處，得 $f(10) = a(8)^2 + 8 = 4 \\implies 64a = -4 \\implies a = -\\frac{1}{16}$。代入 $x=6$ 得 $f(6) = -\\frac{1}{16}(6-2)^2 + 8 = -1 + 8 = 7$。`
+      },
+      {
+        id: `p33_lv3_2`,
+        unit: `3-3`,
+        level: 3,
+        angle: `對稱軸與區間雙最大值判斷`,
+        stem: `已知二次函數 $f(x) = x^2 - 6x + k$（$k$ 為實數），若在閉區間 $m \\le x \\le n$ 中恰好有 $2$ 個不同的 $x$ 值都能使 $f(x)$ 得到最大值，則 $m + n$ 之值為何？`,
+        options: [
+          `$6$`,
+          `$3$`,
+          `$12$`,
+          `$8$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-3 混淆對稱軸 x=3 與 m+n=2×對稱軸`, suspect: `直接回答對稱軸 $3$ 而忘記兩端點平均值才是對稱軸`, hintCard: `兩個端點 $m$ 與 $n$ 必須對稱於對稱軸 $x=3$，也就是 $\\frac{m+n}{2} = 3$，所以 $m+n$ 應該是多少？` },
+          2: { type: `calc`, tag: `3-3 對稱軸公式符號算錯`, suspect: `將 $x^2-6x+k$ 的對稱軸誤算為 $x=6$`, hintCard: `配方成 $(x-3)^2 + (k-9)$，對稱軸是 $x=3$（不是 $6$），因此中點 $\\frac{m+n}{2}=3$。` },
+          3: { type: `calc`, tag: `3-3 配方或對稱中點倍數失誤`, suspect: `對稱軸與端點關係混亂`, hintCard: `先確定對稱軸位置 $x=3$，因為左右端點等高所以 $\\frac{m+n}{2} = 3$。` }
+        },
+        hint1: `$f(x) = x^2 - 6x + k$ 開口向上，在閉區間 $[m, n]$ 上，兩個端點 $f(m)$ 與 $f(n)$ 要同時拿到最大值，代表兩端點必須等高！`,
+        hint2: `先找出拋物線的對稱軸 $x = h$。當 $f(m)=f(n)$ 且 $m\\ne n$ 時，區間中點 $\\frac{m+n}{2}$ 必等於對稱軸 $h$。`,
+        theorem: `拋物線上高度相同的兩相異點必對稱於對稱軸，即若 $f(m) = f(n)$（$m \\ne n$），則對稱軸為 $x = \\frac{m+n}{2}$。`,
+        altMethod: `特例測試法：既然只要保證對稱，$[0, 6]$ 兩端代入 $f(0)=k, f(6)=36-36+k=k$ 皆為最大值，立刻得 $m+n = 0+6 = 6$！`,
+        fullSolution: `$f(x) = (x-3)^2 + k - 9$ 為開口向上、對稱軸 $x = 3$ 的拋物線。在 $[m, n]$ 中有 $2$ 個 $x$ 值同時取得最大值，代表這兩點必為左右端點且 $f(m) = f(n)$，因此兩端點以對稱軸為中點，即 $\\frac{m+n}{2} = 3 \\implies m+n = 6$。`
+      },
+      {
+        id: `p33_lv4_1`,
+        unit: `3-3`,
+        level: 4,
+        angle: `二次函數與直線恆在上方（判別式應用）`,
+        stem: `已知二次函數 $y = ax^2 + 2x + 3$ 的圖形恆在直線 $y = 1$ 的上方，請問實數 $a$ 的範圍為何？`,
+        options: [
+          `$a > \\dfrac{1}{2}$`,
+          `$a > 0$`,
+          `$a > \\dfrac{1}{3}$`,
+          `$0 < a < \\dfrac{1}{2}$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-3 僅考慮開口向上忘記判別式 D<0`, suspect: `只寫 $a>0$ 而未檢查是否碰觸直線 $y=1$`, hintCard: `開口向上（$a>0$）只保證不會無限往下，但頂點有可能掉到 $y=1$ 以下喔！還必須讓兩圖形「無交點」，也就是判別式 $D < 0$！` },
+          2: { type: `calc`, tag: `3-3 忘記先將 y=1 移項化為恆正`, suspect: `直接用 $y=ax^2+2x+3$ 算判別式 $4 - 12a < 0$`, hintCard: `「恆在 $y=1$ 上方」代表 $ax^2 + 2x + 3 > 1$，把 $1$ 移項過去變成 $ax^2 + 2x + 2 > 0$，常數項是 $2$ 不是 $3$！` },
+          3: { type: `concept`, tag: `3-3 判別式不等號方向顛倒`, suspect: `無交點應為 $D<0$ 卻寫成 $D>0$`, hintCard: `圖形完全在上方沒有交點，代表方程式無實數解，判別式應該是 $D < 0$（不是 $D > 0$）。` }
+        },
+        hint1: `「函數圖形恆在直線 $y=1$ 的上方」翻譯成不等式就是：對任意實數 $x$，$ax^2 + 2x + 3 > 1$ 恆成立。`,
+        hint2: `移項整理成「恆正」條件：$ax^2 + 2x + 2 > 0$ 恆成立。拋物線恆在 $x$ 軸上方須同時滿足「開口向上 $a>0$」且「與 $x$ 軸無交點 $D = b^2 - 4ac < 0$」。`,
+        theorem: `二次函數 $ax^2+bx+c > 0$ 對所有實數 $x$ 恆成立的充要條件為：$a > 0$ 且判別式 $D = b^2 - 4ac < 0$。`,
+        altMethod: `頂點高度法（國中觀念）：只要開口向上 ($a>0$) 且頂點 $y$ 坐標大於 $1$ 即可！配方法得頂點 $y = 3 - \\frac{1}{a} > 1 \\implies \\frac{1}{a} < 2 \\implies a > \\frac{1}{2}$！`,
+        fullSolution: `依題意，對任意實數 $x$ 皆有 $ax^2 + 2x + 3 > 1$，即 $ax^2 + 2x + 2 > 0$ 恆成立。由二次函數恆正條件：需開口向上 $a > 0$，且判別式 $D = 2^2 - 4(a)(2) = 4 - 8a < 0 \\implies a > \\frac{1}{2}$。綜合得 $a > \\frac{1}{2}$。`
+      },
+      {
+        id: `p33_lv4_2`,
+        unit: `3-3`,
+        level: 4,
+        angle: `幾何內接矩形最大面積（國中/高中連結）`,
+        stem: `直角三角形 $ABC$ 中，$\\angle B = 90^\\circ$，股長 $AB = 5$，$BC = 12$。點 $P$ 在斜邊 $AC$ 上，並作長方形 $PQBR$（$Q$ 在 $AB$ 上、$R$ 在 $BC$ 上）。請問長方形 $PQBR$ 的最大面積為何？`,
+        options: [
+          `$15$`,
+          `$30$`,
+          `$12$`,
+          `$\\dfrac{25}{2}$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `concept`, tag: `3-3 誤答整個三角形面積`, suspect: `將 $\\triangle ABC$ 的面積 $\\frac{1}{2}\\times 5 \\times 12 = 30$ 當作答案`, hintCard: `內接長方形的面積一定比整個直角三角形 $30$ 小！事實上最多只能佔直角三角形面積的一半。` },
+          2: { type: `calc`, tag: `3-3 相似三角形比例設定或配方失誤`, suspect: `利用相似形列式後計算極值出錯`, hintCard: `設 $QB = x$，由相似形得 $\\frac{5-x}{5} = \\frac{y}{12}$，所以長方形面積為 $x \\cdot \\frac{12}{5}(5-x)$，檢查看看對稱軸 $x=\\frac{5}{2}$ 代入是多少？` },
+          3: { type: `calc`, tag: `3-3 取邊長平均數卻忘記除以 2`, suspect: `代入錯誤長度比例`, hintCard: `把 $x = \\frac{5}{2}$（即 $AB$ 的一半）與 $y = 6$（即 $BC$ 的一半）相乘試試看！` }
+        },
+        hint1: `把長方形的長與寬設為變數（例如設 $QB = x$，$BR = y$），利用平行線截出相似直角三角形找出 $x$ 與 $y$ 的關係。`,
+        hint2: `由 $\\triangle AQP \\sim \\triangle ABC$ 得 $\\frac{5-x}{5} = \\frac{y}{12}$，即 $y = \\frac{12}{5}(5-x)$。面積函數 $A(x) = \\frac{12}{5}x(5-x)$ 為開口向下的二次函數，求其頂點值！`,
+        theorem: `直角三角形內接一角重合的矩形，當矩形兩邊分別取兩股長的一半時，面積達到最大，恰好為該直角三角形面積的 $\\frac{1}{2}$。`,
+        altMethod: `均值不等式／坐標對稱秒殺法：由截距式 $\\frac{x}{5} + \\frac{y}{12} = 1$，兩正數和為定值 $1$ 時乘積 $\\frac{x}{5}\\cdot\\frac{y}{12}$ 最大值發生在兩者皆為 $\\frac{1}{2}$ 時，故面積最大值 $= \\frac{1}{4}(5\\times 12) = 15$！`,
+        fullSolution: `設 $QB = x$、$BR = y$（$0 < x < 5$），由 $\\triangle AQP \\sim \\triangle ABC$ 得 $\\frac{5-x}{5} = \\frac{y}{12} \\implies y = \\frac{12}{5}(5-x)$。長方形面積 $S(x) = xy = -\\frac{12}{5}x^2 + 12x = -\\frac{12}{5}(x - \\frac{5}{2})^2 + 15$。故當 $x = \\frac{5}{2}$ 時，最大面積為 $15$。`
+      },
+      {
+        id: `p33_lv5_1`,
+        unit: `3-3`,
+        level: 5,
+        angle: `素養題：二次函數斜交線段與未知係數`,
+        stem: `【素養整合】坐標平面上，二次函數 $y = ax^2$（$a>0$）與一次函數 $y = \\dfrac{1}{3}x + b$ 相交於 $P, Q$ 兩點。已知 $P$ 點的 $x$ 坐標為 $-3$，且兩交點距離 $\\overline{PQ} = \\dfrac{13}{6}\\sqrt{10}$，請問 $a$ 值為何？`,
+        options: [
+          `$\\dfrac{2}{3}$`,
+          `$\\dfrac{1}{2}$`,
+          `$1$`,
+          `$\\dfrac{3}{2}$`
+        ],
+        correct: 0,
+        errorTypes: {
+          1: { type: `calc`, tag: `3-3 兩點距離與直線斜率比例換算失誤`, suspect: `將 $\\overline{PQ}$ 轉成水平距離 $|x_Q - x_P|$ 時錯用比例`, hintCard: `直線斜率是 $\\frac{1}{3}$，代表「水平走 $3$、鉛直走 $1$」，斜邊長就是 $\\sqrt{3^2+1^2} = \\sqrt{10}$！所以 $\\overline{PQ} = \\frac{13}{6}\\sqrt{10}$ 對應水平距離是 $\\frac{13}{6} \\times 3 = \\frac{13}{2}$！` },
+          2: { type: `calc`, tag: `3-3 根與係數之和對比失誤`, suspect: `求出 $x_Q$ 後比較 $ax^2 - \\frac{1}{3}x - b = 0$ 的兩根和時正負號弄錯`, hintCard: `方程 $ax^2 - \\frac{1}{3}x - b = 0$ 的兩根之和為 $-\\frac{-1/3}{a} = \\frac{1}{3a}$。由 $x_P=-3$ 與 $x_Q = -3 + \\frac{13}{2} = \\frac{7}{2}$，算出兩根之和為 $\\frac{1}{2}$！` },
+          3: { type: `calc`, tag: `3-3 解 1/(3a) = 1/2 倒數出錯`, suspect: `最後求解 $a$ 時把分子分母弄反`, hintCard: `確認 $\\frac{1}{3a} = \\frac{1}{2} \\implies 3a = 2$，所以 $a$ 是多少？` }
+        },
+        hint1: `不要急著把 $P(-3, 9a)$ 與 $Q$ 硬代進兩點距離公式開根號！善用直線斜率 $m = \\frac{1}{3}$ 的直角三角形比例（水平 $3$：鉛直 $1$：斜邊 $\\sqrt{10}$）。`,
+        hint2: `算出水平距離 $\\Delta x = \\frac{13}{2}$ 後得出 $Q$ 的 $x$ 坐標；接著聯立 $ax^2 = \\frac{1}{3}x + b$，利用二次方程式「兩根之和等於 $\\frac{1}{3a}$」即可立刻解出 $a$！`,
+        theorem: `斜率為 $m$ 的直線上兩點距離 $\\overline{PQ} = |x_Q - x_P|\\sqrt{1+m^2}$；配合二次方程根與係數關係 $x_1+x_2 = -\\frac{B}{A}$，能跳過繁雜的座標代換。`,
+        altMethod: `斜率三角形 $+$ 根與係數組合技：$\\Delta x = \\frac{13}{6}\\sqrt{10} \\div \\sqrt{1 + (\\frac{1}{3})^2} = \\frac{13}{2}$，故 $x_Q = -3 + \\frac{13}{2} = \\frac{7}{2}$。因 $x_P + x_Q = \\frac{1}{3a}$，得 $-3 + \\frac{7}{2} = \\frac{1}{2} = \\frac{1}{3a} \\implies a = \\frac{2}{3}$！`,
+        fullSolution: `因 $P, Q$ 在斜率 $m = \\frac{1}{3}$ 的直線上，弦長 $\\overline{PQ} = |x_Q - x_P|\\sqrt{1 + (\\frac{1}{3})^2} = |x_Q - x_P|\\frac{\\sqrt{10}}{3} = \\frac{13}{6}\\sqrt{10}$，得水平距 $x_Q - (-3) = \\frac{13}{2}$，故 $x_Q = \\frac{7}{2}$。聯立 $ax^2 - \\frac{1}{3}x - b = 0$，兩根和 $x_P + x_Q = \\frac{1}{3a} \\implies -3 + \\frac{7}{2} = \\frac{1}{2} = \\frac{1}{3a} \\implies a = \\frac{2}{3}$。`
+      }
+    ];
+
+    // Deterministic option permutation so correct answers distribute evenly across A, B, C, D
+    (function distributeCorrectOptions() {
+      const perms = [
+        [0, 1, 2, 3],
+        [1, 0, 2, 3],
+        [2, 3, 0, 1],
+        [3, 2, 1, 0],
+        [1, 2, 0, 3],
+        [2, 0, 3, 1]
+      ];
+      QUESTION_BANK.forEach(function (q, qIndex) {
+        const perm = perms[qIndex % perms.length];
+        const newOptions = perm.map(function (oldIdx) { return q.options[oldIdx]; });
+        const newErrorTypes = {};
+        let newCorrect = 0;
+        perm.forEach(function (oldIdx, newIdx) {
+          if (oldIdx === q.correct) {
+            newCorrect = newIdx;
+          } else if (q.errorTypes && q.errorTypes[oldIdx]) {
+            newErrorTypes[newIdx] = q.errorTypes[oldIdx];
+          }
+        });
+        q.options = newOptions;
+        q.correct = newCorrect;
+        q.errorTypes = newErrorTypes;
+      });
+    })();
+
+    // =========================================================================
+    // 2. AUDIO SYNTHESIZER (Zero external audio files; Web Audio API)
+    // =========================================================================
+    let audioCtx = null;
+    function playFeedbackTone(kind) {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (kind === 'correct') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now); // C5
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.09); // E5
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (kind === 'retry') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(392.0, now); // G4
+          osc.frequency.exponentialRampToValueAtTime(349.23, now + 0.12); // F4
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (kind === 'wrong') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(196, now + 0.16);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {
+        // Ignore audio errors on restricted devices
+      }
+    }
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT & PERSISTENCE (notebookAppApi)
+    // =========================================================================
+    const DEFAULT_STATE = {
+      screen: 'setup', // setup | quiz | report
+      mode: 'adaptive', // adaptive | exam
+      startLevelSetting: 2, // 1 | 2 | 3 | 'pretest'
+      soundEnabled: true,
+
+      // Quiz runtime state
+      currentLevel: 2,
+      maxLevelReached: 2,
+      streak: 0,
+      badgePoints: 0,
+      targetTotal: 10,
+      isPretestActive: false,
+      pretestIndex: 0,
+      pretestCorrectCount: 0,
+
+      usedIds: [],
+      history: [], // { qId, unit, level, selectedIdx, firstSelectedIdx, correctIdx, firstTryCorrect, usedRetry, isCorrectFinal, elapsedSec, scoreEarned, maxPossible, hint1Used, hint2Used, errorTag }
+      mistakeNotebook: [], // { qId, unit, level, tag }
+      recentWindow: [], // last 2 valid completed items: { firstTryCorrect, isCorrectFinal, elapsedSec, usedRetry }
+      prioritySubUnit: null, // set when 2 consecutive wrong to reinforce same unit at Lv.1-2
+
+      // Current question interaction state
+      activeQuestionId: null,
+      selectedOption: null,
+      attemptStage: 'initial', // initial | retry_calc | hint_concept | resolved
+      firstSelectedIdx: null,
+      hint1Revealed: false,
+      hint2Revealed: false,
+      elapsedBeforeReload: 0,
+      reviewFilter: 'all'
+    };
+
+    let appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let timerInterval = null;
+    let questionStartTs = Date.now();
+    let currentElapsedSec = 0;
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          const snapshot = JSON.parse(JSON.stringify(appState));
+          snapshot.elapsedBeforeReload = currentElapsedSec;
+          await window.notebookAppApi.setAppState(snapshot);
+        }
+      } catch (e) {
+        // Fallback silently if shim unavailable
+      }
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = Object.assign({}, DEFAULT_STATE, saved);
+          }
+        }
+      } catch (e) {
+        appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      updateSoundButtonUI();
+      applySetupSelectionsUI();
+
+      if (appState.screen === 'quiz' && appState.activeQuestionId) {
+        // Show resume banner on setup OR jump back seamlessly
+        const banner = document.getElementById('resume-banner');
+        const title = document.getElementById('resume-title');
+        const desc = document.getElementById('resume-desc');
+        if (banner && title && desc) {
+          banner.style.display = 'block';
+          title.textContent = `偵測到進行中的測驗（已作答 ${appState.history.length} 題，目前 Lv.${appState.currentLevel}）`;
+          desc.textContent = `模式：${appState.mode === 'adaptive' ? '自適應精通模式' : '段考模擬固定配分'} · 連擊 ${appState.streak} · 錯題 ${appState.mistakeNotebook.length} 筆`;
+        }
+        switchScreen('setup');
+      } else if (appState.screen === 'report' && appState.history.length > 0) {
+        renderReportView();
+        switchScreen('report');
+      } else {
+        switchScreen('setup');
+      }
+
+      renderMathInElementSafe(document.body);
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    function renderMathInElementSafe(rootEl) {
+      if (!rootEl || typeof window.renderMathInElement !== 'function') return;
+      try {
+        window.renderMathInElement(rootEl, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `$`, right: `$`, display: false }
+          ],
+          throwOnError: false
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 4. SETUP HANDLERS
+    // =========================================================================
+    function setQuizMode(mode) {
+      appState.mode = mode;
+      applySetupSelectionsUI();
+      persistState();
+    }
+
+    function setStartLevel(val) {
+      appState.startLevelSetting = val;
+      applySetupSelectionsUI();
+      persistState();
+    }
+
+    function applySetupSelectionsUI() {
+      const mAdp = document.getElementById('mode-adaptive');
+      const mExm = document.getElementById('mode-exam');
+      if (mAdp) mAdp.classList.toggle('active', appState.mode === 'adaptive');
+      if (mExm) mExm.classList.toggle('active', appState.mode === 'exam');
+
+      const mapIds = { 1: 'start-lv-1', 2: 'start-lv-2', 3: 'start-lv-3', 'pretest': 'start-lv-pre' };
+      Object.keys(mapIds).forEach(function (k) {
+        const el = document.getElementById(mapIds[k]);
+        if (el) el.classList.toggle('active', String(appState.startLevelSetting) === String(k));
+      });
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      updateSoundButtonUI();
+      persistState();
+    }
+
+    function updateSoundButtonUI() {
+      const label = document.getElementById('sound-label');
+      if (label) label.textContent = appState.soundEnabled ? `音效：開啟` : `音效：靜音`;
+    }
+
+    function handleResetClick(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        const span = btn.querySelector('span');
+        if (span) span.textContent = `再點一次確認重置`;
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            if (span) span.textContent = `重新開始`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      const span = btn.querySelector('span');
+      if (span) span.textContent = `重新開始`;
+      discardSavedSession();
+    }
+
+    function discardSavedSession() {
+      stopQuestionTimer();
+      const soundPref = appState.soundEnabled;
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      appState.soundEnabled = soundPref;
+      const banner = document.getElementById('resume-banner');
+      if (banner) banner.style.display = 'none';
+      applySetupSelectionsUI();
+      switchScreen('setup');
+      persistState();
+    }
+
+    function restartToSetup() {
+      discardSavedSession();
+    }
+
+    function resumeSession() {
+      switchScreen('quiz');
+      loadQuestionById(appState.activeQuestionId, true);
+    }
+
+    function switchScreen(name) {
+      appState.screen = name;
+      ['setup', 'quiz', 'report'].forEach(function (sec) {
+        const el = document.getElementById(`view-${sec}`);
+        if (el) el.classList.toggle('active', sec === name);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. ADAPTIVE ENGINE & COVERAGE LOGIC
+    // =========================================================================
+    function startQuiz() {
+      const mode = appState.mode;
+      const startOpt = appState.startLevelSetting;
+      const soundPref = appState.soundEnabled;
+
+      appState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      appState.mode = mode;
+      appState.startLevelSetting = startOpt;
+      appState.soundEnabled = soundPref;
+      appState.screen = 'quiz';
+
+      if (startOpt === 'pretest') {
+        appState.isPretestActive = true;
+        appState.currentLevel = 2;
+        appState.maxLevelReached = 2;
+      } else {
+        appState.isPretestActive = false;
+        appState.currentLevel = Number(startOpt) || 2;
+        appState.maxLevelReached = appState.currentLevel;
+      }
+
+      appState.targetTotal = (mode === 'exam') ? 12 : 10;
+
+      const banner = document.getElementById('resume-banner');
+      if (banner) banner.style.display = 'none';
+
+      switchScreen('quiz');
+      const nextQ = selectNextQuestion();
+      if (nextQ) {
+        loadQuestionById(nextQ.id, false);
+      }
+      persistState();
+    }
+
+    function getUnitCounts() {
+      const counts = { '3-1': 0, '3-2': 0, '3-3': 0 };
+      appState.history.forEach(function (item) {
+        if (counts[item.unit] !== undefined) counts[item.unit]++;
+      });
+      return counts;
+    }
+
+    function selectNextQuestion() {
+      const unused = QUESTION_BANK.filter(function (q) {
+        return appState.usedIds.indexOf(q.id) === -1;
+      });
+      if (unused.length === 0) return null;
+
+      // 1. Pretest mode: 3-question diagnostic across 3-1 (Lv.2), 3-2 (Lv.3), 3-3 (Lv.2)
+      if (appState.isPretestActive && appState.pretestIndex < 3) {
+        const prePlan = [
+          { unit: `3-1`, lv: 2 },
+          { unit: `3-2`, lv: 3 },
+          { unit: `3-3`, lv: 2 }
+        ];
+        const target = prePlan[appState.pretestIndex];
+        const match = unused.find(function (q) { return q.unit === target.unit && q.level === target.lv; }) ||
+                      unused.find(function (q) { return q.unit === target.unit; });
+        if (match) return match;
+      }
+
+      // 2. Priority reinforcement if 2 consecutive wrong triggered downgrade
+      if (appState.prioritySubUnit) {
+        const reinforceUnit = appState.prioritySubUnit;
+        appState.prioritySubUnit = null;
+        const found = unused.find(function (q) {
+          return q.unit === reinforceUnit && q.level <= Math.min(2, appState.currentLevel);
+        }) || unused.find(function (q) {
+          return q.unit === reinforceUnit;
+        });
+        if (found) return found;
+      }
+
+      // 3. Sub-unit coverage guarantee (3-1, 3-2, 3-3 each >= 1)
+      const unitCounts = getUnitCounts();
+      const missingUnits = ['3-1', '3-2', '3-3'].filter(function (u) { return unitCounts[u] === 0; });
+      const remainingSlots = appState.targetTotal - appState.history.length;
+
+      let candidatePool = unused;
+      if (missingUnits.length > 0 && remainingSlots <= missingUnits.length + 1) {
+        // Force selecting from uncovered sub-units
+        const forcedPool = unused.filter(function (q) { return missingUnits.indexOf(q.unit) !== -1; });
+        if (forcedPool.length > 0) candidatePool = forcedPool;
+      } else if (appState.mode === 'exam') {
+        // Balanced distribution across 3-1, 3-2, 3-3
+        const minCount = Math.min(unitCounts['3-1'], unitCounts['3-2'], unitCounts['3-3']);
+        const lowUnits = ['3-1', '3-2', '3-3'].filter(function (u) { return unitCounts[u] === minCount; });
+        const balancedPool = unused.filter(function (q) { return lowUnits.indexOf(q.unit) !== -1; });
+        if (balancedPool.length > 0) candidatePool = balancedPool;
+      } else {
+        // Adaptive: avoid repeating exact same unit + angle back-to-back if possible
+        const lastHist = appState.history[appState.history.length - 1];
+        if (lastHist) {
+          const varied = candidatePool.filter(function (q) { return q.unit !== lastHist.unit; });
+          if (varied.length > 0) candidatePool = varied;
+        }
+      }
+
+      // 4. Match target level (exact first, then closest distance)
+      const targetLv = (appState.mode === 'exam')
+        ? ([2, 2, 3, 3, 4, 3, 2, 4, 3, 4, 5, 5][appState.history.length] || 3)
+        : appState.currentLevel;
+
+      candidatePool.sort(function (a, b) {
+        const diffA = Math.abs(a.level - targetLv);
+        const diffB = Math.abs(b.level - targetLv);
+        if (diffA !== diffB) return diffA - diffB;
+        return Math.random() - 0.5;
+      });
+
+      return candidatePool[0];
+    }
+
+    function applyAdaptiveWindow(entry) {
+      // Exam mode uses fixed progression; adaptive mode updates level via sliding window of last 2
+      if (appState.isPretestActive) {
+        appState.pretestIndex++;
+        if (entry.firstTryCorrect) appState.pretestCorrectCount++;
+        if (appState.pretestIndex >= 3) {
+          appState.isPretestActive = false;
+          if (appState.pretestCorrectCount === 3) appState.currentLevel = 4;
+          else if (appState.pretestCorrectCount === 2) appState.currentLevel = 3;
+          else if (appState.pretestCorrectCount === 1) appState.currentLevel = 2;
+          else appState.currentLevel = 1;
+          appState.maxLevelReached = Math.max(appState.maxLevelReached, appState.currentLevel);
+          appState.recentWindow = [];
+        }
+        return `前測定位第 ${appState.pretestIndex} / 3 題完成${!appState.isPretestActive ? `，已定級為 Lv.${appState.currentLevel}` : ``}。`;
+      }
+
+      if (appState.mode === 'exam') {
+        return `段考模擬配分模式：依固定藍圖推進題組。`;
+      }
+
+      appState.recentWindow.push({
+        firstTryCorrect: entry.firstTryCorrect,
+        isCorrectFinal: entry.isCorrectFinal,
+        elapsedSec: entry.elapsedSec,
+        usedRetry: entry.usedRetry,
+        unit: entry.unit
+      });
+      if (appState.recentWindow.length > 2) {
+        appState.recentWindow.shift();
+      }
+
+      // Dynamic target total adjustment between 8 and 15
+      const masteryNow = computeMasteryPct();
+      const unitCounts = getUnitCounts();
+      const allCovered = unitCounts['3-1'] > 0 && unitCounts['3-2'] > 0 && unitCounts['3-3'] > 0;
+      if (appState.history.length >= 6) {
+        if (allCovered && masteryNow >= 82 && appState.streak >= 3) {
+          appState.targetTotal = Math.max(8, Math.min(appState.targetTotal, 9));
+        } else if (!entry.isCorrectFinal || entry.usedRetry) {
+          appState.targetTotal = Math.min(15, Math.max(appState.targetTotal, appState.history.length + 3));
+        }
+      }
+
+      if (appState.recentWindow.length < 2) {
+        return `已記錄第 1 題表現，下題完成後啟動 2 題滑動視窗調級。`;
+      }
+
+      const w0 = appState.recentWindow[0];
+      const w1 = appState.recentWindow[1];
+
+      // Rule: Consecutive 2 first-try correct & reasonable time (>= 5s) -> Level +1 (max 5)
+      if (w0.firstTryCorrect && w1.firstTryCorrect && w0.elapsedSec >= 5 && w1.elapsedSec >= 5) {
+        const oldLv = appState.currentLevel;
+        appState.currentLevel = Math.min(5, appState.currentLevel + 1);
+        appState.maxLevelReached = Math.max(appState.maxLevelReached, appState.currentLevel);
+        appState.recentWindow = []; // Reset window after level shift
+        return oldLv < 5
+          ? `近 2 題皆首次答對且思考紮實 → 難度升級至 Lv.${appState.currentLevel}！`
+          : `維持最高難度 Lv.5 挑戰統測素養題！`;
+      }
+
+      // Rule: Consecutive 2 wrong (including exhausted retry) -> Level -1 (min 1) & reinforce same sub-unit
+      if (!w0.isCorrectFinal && !w1.isCorrectFinal) {
+        appState.currentLevel = Math.max(1, appState.currentLevel - 1);
+        appState.prioritySubUnit = entry.unit;
+        appState.recentWindow = [];
+        return `近 2 題皆卡關 → 難度調降至 Lv.${appState.currentLevel}，下題優先出「${UNIT_NAMES[entry.unit]}」基礎題補強。`;
+      }
+
+      // Rule: 1 right 1 wrong, or correct only after retry -> hold level, switch angle
+      return `維持 Lv.${appState.currentLevel} 穩固觀念，下題切換不同題型切角！`;
+    }
+
+    // =========================================================================
+    // 6. QUESTION RENDERING & INTERACTION
+    // =========================================================================
+    function loadQuestionById(qId, isResuming) {
+      const q = QUESTION_BANK.find(function (item) { return item.id === qId; });
+      if (!q) return;
+
+      appState.activeQuestionId = q.id;
+      if (!isResuming) {
+        appState.selectedOption = null;
+        appState.attemptStage = 'initial';
+        appState.firstSelectedIdx = null;
+        appState.hint1Revealed = false;
+        appState.hint2Revealed = false;
+        appState.elapsedBeforeReload = 0;
+      }
+
+      const card = document.getElementById('question-card');
+      if (card) card.className = 'question-tile';
+
+      const unitChip = document.getElementById('q-unit-chip');
+      const lvChip = document.getElementById('q-lv-chip');
+      const preChip = document.getElementById('q-pretest-chip');
+      if (unitChip) unitChip.textContent = UNIT_NAMES[q.unit];
+      if (lvChip) lvChip.textContent = `Lv.${q.level} ${LEVEL_NAMES[q.level]}`;
+      if (preChip) preChip.style.display = appState.isPretestActive ? 'inline-flex' : 'none';
+
+      const stemEl = document.getElementById('q-stem');
+      if (stemEl) stemEl.innerHTML = q.stem;
+
+      const optList = document.getElementById('q-options');
+      const keys = ['A', 'B', 'C', 'D'];
+      if (optList) {
+        optList.innerHTML = '';
+        q.options.forEach(function (optText, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'option-btn';
+          btn.dataset.idx = String(idx);
+          btn.onclick = function () { selectOption(idx); };
+          btn.innerHTML = `<span class="opt-key">${keys[idx]}</span><span class="opt-text">${optText}</span>`;
+          if (appState.selectedOption === idx) btn.classList.add('selected');
+          optList.appendChild(btn);
+        });
+      }
+
+      // Reset hints & feedback UI
+      const h1Body = document.getElementById('hint-1-body');
+      const h2Body = document.getElementById('hint-2-body');
+      const btnH1 = document.getElementById('btn-hint-1');
+      const btnH2 = document.getElementById('btn-hint-2');
+      if (h1Body) {
+        h1Body.innerHTML = q.hint1;
+        h1Body.style.display = appState.hint1Revealed ? 'block' : 'none';
+      }
+      if (h2Body) {
+        h2Body.innerHTML = q.hint2;
+        h2Body.style.display = appState.hint2Revealed ? 'block' : 'none';
+      }
+      if (btnH1) btnH1.textContent = appState.hint1Revealed ? `已展開觀念引導` : `展開觀念引導`;
+      if (btnH2) btnH2.textContent = appState.hint2Revealed ? `已展開步驟指引` : `展開步驟指引`;
+
+      const antiSpam = document.getElementById('q-anti-spam-notice');
+      if (antiSpam) antiSpam.style.display = 'none';
+
+      const fbBox = document.getElementById('feedback-box');
+      if (fbBox) {
+        fbBox.style.display = 'none';
+        fbBox.innerHTML = '';
+      }
+
+      const btnSubmit = document.getElementById('btn-submit');
+      const btnNext = document.getElementById('btn-next');
+      const btnFinish = document.getElementById('btn-finish-early');
+      const noteEl = document.getElementById('q-status-note');
+
+      if (appState.attemptStage === 'resolved') {
+        if (btnSubmit) btnSubmit.style.display = 'none';
+        if (btnNext) btnNext.style.display = 'inline-flex';
+      } else {
+        if (btnSubmit) {
+          btnSubmit.style.display = 'inline-flex';
+          btnSubmit.disabled = (appState.selectedOption === null);
+          btnSubmit.textContent = (appState.attemptStage === 'initial') ? `送出推理結果` : `送出修正後答案`;
+        }
+        if (btnNext) btnNext.style.display = 'none';
+      }
+
+      // Allow early completion if >= 8 questions done AND all 3 units covered in adaptive mode
+      const unitCounts = getUnitCounts();
+      const allCovered = unitCounts['3-1'] > 0 && unitCounts['3-2'] > 0 && unitCounts['3-3'] > 0;
+      if (btnFinish) {
+        btnFinish.style.display = (appState.mode === 'adaptive' && appState.history.length >= 8 && allCovered)
+          ? 'inline-flex'
+          : 'none';
+      }
+
+      if (noteEl) {
+        noteEl.textContent = appState.attemptStage === 'retry_calc'
+          ? `免費重試機會：本題基礎分降 20%，連擊數保留`
+          : (appState.attemptStage === 'hint_concept' ? `請參考提示卡再思考一次` : `請先在草稿紙列式或畫圖後作答`);
+      }
+
+      updateQuizHUD();
+      renderMathInElementSafe(document.getElementById('view-quiz'));
+      startQuestionTimer(isResuming ? appState.elapsedBeforeReload : 0);
+    }
+
+    function selectOption(idx) {
+      if (appState.attemptStage === 'resolved') return;
+      appState.selectedOption = idx;
+      const btns = document.querySelectorAll('#q-options .option-btn');
+      btns.forEach(function (b) {
+        b.classList.toggle('selected', Number(b.dataset.idx) === idx);
+      });
+      const btnSubmit = document.getElementById('btn-submit');
+      if (btnSubmit) btnSubmit.disabled = false;
+    }
+
+    function revealHint(stage) {
+      const body = document.getElementById(`hint-${stage}-body`);
+      const btn = document.getElementById(`btn-hint-${stage}`);
+      if (stage === 1) appState.hint1Revealed = true;
+      if (stage === 2) appState.hint2Revealed = true;
+      if (body) {
+        body.style.display = 'block';
+        renderMathInElementSafe(body);
+      }
+      if (btn) btn.textContent = stage === 1 ? `已展開觀念引導` : `已展開步驟指引`;
+      persistState();
+    }
+
+    function startQuestionTimer(initialOffset) {
+      stopQuestionTimer();
+      const baseSec = Number(initialOffset) || 0;
+      questionStartTs = Date.now() - (baseSec * 1000);
+      updateTimerDisplay();
+      timerInterval = setInterval(updateTimerDisplay, 500);
+    }
+
+    function stopQuestionTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      currentElapsedSec = Math.floor((Date.now() - questionStartTs) / 1000);
+      const mins = String(Math.floor(currentElapsedSec / 60)).padStart(2, '0');
+      const secs = String(currentElapsedSec % 60).padStart(2, '0');
+      const textEl = document.getElementById('q-timer-text');
+      const pillEl = document.getElementById('q-timer-pill');
+      if (textEl) textEl.textContent = `${mins}:${secs}`;
+      if (pillEl) {
+        pillEl.classList.toggle('fast-warn', currentElapsedSec < 5 && appState.attemptStage !== 'resolved');
+      }
+    }
+
+    // =========================================================================
+    // 7. GRADING, ERROR CLASSIFICATION & ANTI-SPAM LOGIC
+    // =========================================================================
+    function submitAnswer() {
+      if (appState.selectedOption === null || appState.attemptStage === 'resolved') return;
+      const q = QUESTION_BANK.find(function (item) { return item.id === appState.activeQuestionId; });
+      if (!q) return;
+
+      const selected = appState.selectedOption;
+      const isCorrect = (selected === q.correct);
+      const elapsed = Math.floor((Date.now() - questionStartTs) / 1000);
+      const antiSpamEl = document.getElementById('q-anti-spam-notice');
+
+      // RULE 3: Anti-spam / Anti-guess (< 5 seconds and wrong)
+      if (!isCorrect && elapsed < 5) {
+        playFeedbackTone('retry');
+        if (antiSpamEl) {
+          antiSpamEl.style.display = 'flex';
+          antiSpamEl.innerHTML = `<span><strong>防盲猜提醒（作答僅 ${elapsed} 秒）</strong>：先畫圖或列式再送出！本次不計入有效嘗試、不扣分，請靜下心思考後重新選擇。</span>`;
+        }
+        // Reset selection and timer so student thoughtfully attempts
+        appState.selectedOption = null;
+        document.querySelectorAll('#q-options .option-btn').forEach(function (b) { b.classList.remove('selected'); });
+        const btnSubmit = document.getElementById('btn-submit');
+        if (btnSubmit) btnSubmit.disabled = true;
+        startQuestionTimer(0);
+        return;
+      }
+
+      if (antiSpamEl) antiSpamEl.style.display = 'none';
+
+      // Case A: Answered Correctly
+      if (isCorrect) {
+        stopQuestionTimer();
+        playFeedbackTone('correct');
+        const firstTry = (appState.attemptStage === 'initial');
+        const usedRetry = !firstTry;
+        if (firstTry) {
+          appState.streak += 1;
+          if (q.level >= 4) appState.badgePoints += (q.level === 5 ? 30 : 20);
+          else appState.badgePoints += 10;
+        } else {
+          // Rule 2: calc retry preserves streak; concept retry doesn't increment streak
+          if (appState.attemptStage === 'retry_calc') {
+            appState.badgePoints += 8;
+          } else {
+            appState.streak = 0;
+            appState.badgePoints += 5;
+          }
+        }
+
+        const baseMax = (appState.mode === 'exam') ? 100 / appState.targetTotal : (60 + q.level * 10);
+        const multiplier = firstTry ? 1.0 : 0.8; // -20% base score on retry
+        const scoreEarned = baseMax * multiplier;
+
+        const entry = {
+          qId: q.id,
+          unit: q.unit,
+          level: q.level,
+          selectedIdx: selected,
+          firstSelectedIdx: firstTry ? selected : appState.firstSelectedIdx,
+          correctIdx: q.correct,
+          firstTryCorrect: firstTry,
+          usedRetry: usedRetry,
+          isCorrectFinal: true,
+          elapsedSec: elapsed,
+          scoreEarned: scoreEarned,
+          maxPossible: baseMax,
+          hint1Used: appState.hint1Revealed,
+          hint2Used: appState.hint2Revealed,
+          errorTag: null
+        };
+
+        finalizeQuestion(q, entry, true);
+        return;
+      }
+
+      // Case B: Answered Wrong
+      const errMeta = (q.errorTypes && q.errorTypes[selected]) || {
+        type: 'concept',
+        tag: `${q.unit} 觀念推導誤區`,
+        suspect: `推理過程出現偏差`,
+        hintCard: `請再次核對本題核心定義或公式條件。`
+      };
+
+      // First wrong attempt -> Graded feedback (Rule 2)
+      if (appState.attemptStage === 'initial') {
+        appState.firstSelectedIdx = selected;
+        playFeedbackTone('retry');
+
+        if (errMeta.type === 'calc') {
+          appState.attemptStage = 'retry_calc';
+          showIntermediateFeedback(q, selected, `calc`, errMeta);
+        } else {
+          appState.attemptStage = 'hint_concept';
+          showIntermediateFeedback(q, selected, `concept`, errMeta);
+        }
+        persistState();
+        return;
+      }
+
+      // Second wrong attempt (exhausted retry) -> Full breakdown & auto-tag mistake notebook
+      stopQuestionTimer();
+      playFeedbackTone('wrong');
+      appState.streak = 0;
+
+      const baseMax = (appState.mode === 'exam') ? 100 / appState.targetTotal : (60 + q.level * 10);
+      const entry = {
+        qId: q.id,
+        unit: q.unit,
+        level: q.level,
+        selectedIdx: selected,
+        firstSelectedIdx: appState.firstSelectedIdx,
+        correctIdx: q.correct,
+        firstTryCorrect: false,
+        usedRetry: true,
+        isCorrectFinal: false,
+        elapsedSec: elapsed,
+        scoreEarned: 0,
+        maxPossible: baseMax,
+        hint1Used: appState.hint1Revealed,
+        hint2Used: appState.hint2Revealed,
+        errorTag: errMeta.tag
+      };
+
+      appState.mistakeNotebook.push({
+        qId: q.id,
+        unit: q.unit,
+        level: q.level,
+        tag: errMeta.tag
+      });
+
+      finalizeQuestion(q, entry, false);
+    }
+
+    function showIntermediateFeedback(q, wrongIdx, kind, errMeta) {
+      const card = document.getElementById('question-card');
+      const fbBox = document.getElementById('feedback-box');
+      const noteEl = document.getElementById('q-status-note');
+      const btnSubmit = document.getElementById('btn-submit');
+
+      if (card) card.className = 'question-tile state-warning';
+
+      // Mark selected wrong option temporarily and clear selection for retry
+      document.querySelectorAll('#q-options .option-btn').forEach(function (b) {
+        const i = Number(b.dataset.idx);
+        b.classList.remove('selected');
+        if (i === wrongIdx) {
+          b.classList.add('is-wrong');
+          b.disabled = true;
+        }
+      });
+
+      appState.selectedOption = null;
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = `送出修正後答案`;
+      }
+
+      if (kind === 'calc') {
+        if (noteEl) noteEl.textContent = `計算／符號失誤保護：獲得 1 次免費重試（不扣連擊，本題基礎分降 20%）`;
+        if (fbBox) {
+          fbBox.style.display = 'block';
+          fbBox.innerHTML = `
+            <div class="feedback-title" style="color: var(--warning);">
+              <i data-lucide="alert-triangle" width="20" height="20"></i>
+              <span>計算／符號失誤 — 免費重試 1 次（不扣連擊）</span>
+            </div>
+            <p style="margin: 0;">你的大方向觀念正確，但計算或正負號可能在這一步卡住了！系統為你保留連擊，並提供 1 次免費重試機會（該題基礎分調整為 80%）。</p>
+            <div class="feedback-subpanel">
+              <div class="feedback-subpanel-title"><i data-lucide="search" width="14" height="14"></i>疑似卡關點</div>
+              <div><strong>${errMeta.suspect}</strong>：${errMeta.hintCard}</div>
+            </div>
+          `;
+        }
+      } else {
+        if (noteEl) noteEl.textContent = `觀念誤區提示卡已展開：先不顯示算式，請再推理一次`;
+        if (fbBox) {
+          fbBox.style.display = 'block';
+          fbBox.innerHTML = `
+            <div class="feedback-title" style="color: var(--secondary);">
+              <i data-lucide="lightbulb" width="20" height="20"></i>
+              <span>觀念誤區提示卡 — 請再重新檢視一次條件</span>
+            </div>
+            <p style="margin: 0;">先別急著放棄！以下只揭示關鍵性質（不給算式），請利用這個線索重新選出正確答案；若再次答錯才會顯示完整拆解並收錄錯題本。</p>
+            <div class="feedback-subpanel">
+              <div class="feedback-subpanel-title"><i data-lucide="key" width="14" height="14"></i>關鍵性質提示卡（不含算式）</div>
+              <div>${errMeta.hintCard}</div>
+            </div>
+          `;
+        }
+      }
+
+      renderMathInElementSafe(fbBox);
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    function finalizeQuestion(q, entry, isCorrect) {
+      appState.attemptStage = 'resolved';
+      if (appState.usedIds.indexOf(q.id) === -1) appState.usedIds.push(q.id);
+      appState.history.push(entry);
+
+      const windowMsg = applyAdaptiveWindow(entry);
+
+      const card = document.getElementById('question-card');
+      const fbBox = document.getElementById('feedback-box');
+      const btnSubmit = document.getElementById('btn-submit');
+      const btnNext = document.getElementById('btn-next');
+      const noteEl = document.getElementById('q-status-note');
+
+      if (btnSubmit) btnSubmit.style.display = 'none';
+      if (btnNext) {
+        btnNext.style.display = 'inline-flex';
+        const isDone = (appState.history.length >= appState.targetTotal) || (appState.usedIds.length >= QUESTION_BANK.length);
+        btnNext.textContent = isDone ? `查看完整診斷報告` : `前往下一題`;
+      }
+
+      document.querySelectorAll('#q-options .option-btn').forEach(function (b) {
+        const i = Number(b.dataset.idx);
+        b.disabled = true;
+        b.classList.remove('selected');
+        if (i === q.correct) b.classList.add('is-correct');
+        else if (i === entry.selectedIdx && !isCorrect) b.classList.add('is-wrong');
+      });
+
+      if (isCorrect) {
+        if (card) card.className = 'question-tile state-correct';
+        const praise = entry.firstTryCorrect
+          ? POSITIVE_PRAISES[appState.history.length % POSITIVE_PRAISES.length]
+          : `修正成功！從錯誤中校準方向也是核心能力`;
+        if (noteEl) noteEl.textContent = windowMsg;
+        if (fbBox) {
+          fbBox.style.display = 'block';
+          fbBox.innerHTML = `
+            <div class="feedback-title" style="color: var(--positive);">
+              <i data-lucide="check-circle-2" width="20" height="20"></i>
+              <span>${praise}</span>
+            </div>
+            <div style="display: flex; gap: var(--space-xs); flex-wrap: wrap; margin-bottom: var(--space-sm);">
+              <span class="chip chip-green">${entry.firstTryCorrect ? `首次推理命中（100% 權重）` : `修正後答對（基礎分 80%）`}</span>
+              <span class="chip chip-neutral">耗時 ${entry.elapsedSec} 秒</span>
+            </div>
+            <div class="feedback-subpanel">
+              <div class="feedback-subpanel-title"><i data-lucide="book-open" width="14" height="14"></i>核心定理一句話</div>
+              <div>${q.theorem}</div>
+            </div>
+            <div class="feedback-subpanel">
+              <div class="feedback-subpanel-title"><i data-lucide="zap" width="14" height="14"></i>解法對照／更快替代思路</div>
+              <div>${q.altMethod}</div>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin: var(--space-sm) 0 0;"><strong>自適應調度：</strong>${windowMsg}</p>
+          `;
+        }
+      } else {
+        if (card) card.className = 'question-tile state-error';
+        if (noteEl) noteEl.textContent = windowMsg;
+        if (fbBox) {
+          fbBox.style.display = 'block';
+          fbBox.innerHTML = `
+            <div class="feedback-title" style="color: var(--error);">
+              <i data-lucide="x-circle" width="20" height="20"></i>
+              <span>已自動寫入錯題本標籤：${entry.errorTag}</span>
+            </div>
+            <p style="margin: 0;">以下為完整步驟拆解與解法對照，請確實比對卡關步驟後再進入下一題。</p>
+            <div class="feedback-subpanel">
+              <div class="feedback-subpanel-title"><i data-lucide="list-ordered" width="14" height="14"></i>完整步驟拆解</div>
+              <div>${q.fullSolution}</div>
+            </div>
+            <div class="feedback-subpanel">
+              <div class="feedback-subpanel-title"><i data-lucide="zap" width="14" height="14"></i>替代解法對照</div>
+              <div>${q.altMethod}</div>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--on-surface-variant); margin: var(--space-sm) 0 0;"><strong>自適應調度：</strong>${windowMsg}</p>
+          `;
+        }
+      }
+
+      updateQuizHUD();
+      renderMathInElementSafe(fbBox);
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      persistState();
+    }
+
+    function nextQuestion() {
+      const unitCounts = getUnitCounts();
+      const allCovered = unitCounts['3-1'] > 0 && unitCounts['3-2'] > 0 && unitCounts['3-3'] > 0;
+      const reachedMax = appState.history.length >= appState.targetTotal || appState.usedIds.length >= QUESTION_BANK.length;
+
+      // In adaptive mode, if targetTotal reached but a unit is still uncovered and pool has it, extend up to 15
+      if (reachedMax && appState.mode === 'adaptive' && !allCovered && appState.history.length < 15 && appState.usedIds.length < QUESTION_BANK.length) {
+        appState.targetTotal = Math.min(15, appState.targetTotal + 1);
+      }
+
+      if (appState.history.length >= appState.targetTotal || appState.usedIds.length >= QUESTION_BANK.length) {
+        finishQuiz();
+        return;
+      }
+
+      const nextQ = selectNextQuestion();
+      if (!nextQ) {
+        finishQuiz();
+        return;
+      }
+      loadQuestionById(nextQ.id, false);
+      persistState();
+    }
+
+    function finishQuiz() {
+      stopQuestionTimer();
+      appState.screen = 'report';
+      renderReportView();
+      switchScreen('report');
+      persistState();
+    }
+
+    // =========================================================================
+    // 8. METRICS, HUD & REPORT GENERATION
+    // =========================================================================
+    function computeNormalizedScore() {
+      if (appState.history.length === 0) return 0;
+      let earned = 0;
+      let possible = 0;
+      appState.history.forEach(function (h) {
+        earned += h.scoreEarned;
+        possible += h.maxPossible;
+      });
+      if (possible === 0) return 0;
+      return Math.round((earned / possible) * 100);
+    }
+
+    function computeMasteryPct() {
+      if (appState.history.length === 0) return 0;
+      let weightSum = 0;
+      let masterySum = 0;
+      appState.history.forEach(function (h) {
+        const w = 1 + (h.level - 1) * 0.25;
+        weightSum += w;
+        if (h.firstTryCorrect) masterySum += w;
+        else if (h.isCorrectFinal) masterySum += w * 0.72;
+      });
+      return weightSum > 0 ? Math.round((masterySum / weightSum) * 100) : 0;
+    }
+
+    function updateQuizHUD() {
+      const done = appState.history.length;
+      const total = appState.targetTotal;
+      const qCountEl = document.getElementById('hud-qcount');
+      const modeLblEl = document.getElementById('hud-mode-label');
+      const lvEl = document.getElementById('hud-level');
+      const lvNameEl = document.getElementById('hud-level-name');
+      const streakEl = document.getElementById('hud-streak');
+      const badgeEl = document.getElementById('hud-badge-pts');
+      const masteryEl = document.getElementById('hud-mastery');
+      const scoreCapEl = document.getElementById('hud-score-caption');
+
+      const displayIndex = appState.attemptStage === 'resolved' ? done : Math.min(total, done + 1);
+      if (qCountEl) qCountEl.textContent = `${displayIndex} / ${total}`;
+      if (modeLblEl) modeLblEl.textContent = appState.mode === 'adaptive' ? `自適應精通模式（動態 8–15 題）` : `段考模擬固定配分（12 題）`;
+      if (lvEl) lvEl.textContent = `Lv.${appState.currentLevel}`;
+      if (lvNameEl) lvNameEl.textContent = LEVEL_NAMES[appState.currentLevel];
+      if (streakEl) streakEl.textContent = `${appState.streak} 連擊`;
+      if (badgeEl) badgeEl.textContent = `榮譽積點：${appState.badgePoints}`;
+      if (masteryEl) masteryEl.textContent = `${computeMasteryPct()}%`;
+      if (scoreCapEl) scoreCapEl.textContent = `目前正規化得分：${computeNormalizedScore()} / 100`;
+
+      // Progress bar & Level ladder
+      const pct = Math.min(100, Math.round((done / total) * 100));
+      const pctEl = document.getElementById('sidebar-progress-pct');
+      const barEl = document.getElementById('sidebar-progress-bar');
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      document.querySelectorAll('#lv-ladder .lv-step').forEach(function (step) {
+        step.classList.toggle('active', Number(step.dataset.lv) === appState.currentLevel);
+      });
+
+      // Sub-unit coverage chips
+      const unitCounts = getUnitCounts();
+      ['3-1', '3-2', '3-3'].forEach(function (u) {
+        const chip = document.getElementById(`cov-${u}`);
+        if (chip) {
+          chip.textContent = `${unitCounts[u]} 題`;
+          chip.className = unitCounts[u] > 0 ? 'chip chip-green' : 'chip chip-neutral';
+        }
+      });
+
+      // Mistake notebook sidebar
+      const mChip = document.getElementById('mistake-count-chip');
+      const mList = document.getElementById('sidebar-mistake-list');
+      if (mChip) mChip.textContent = `${appState.mistakeNotebook.length} 筆`;
+      if (mList) {
+        if (appState.mistakeNotebook.length === 0) {
+          mList.innerHTML = `<div style="font-size: 0.82rem; color: var(--on-surface-variant); padding-top: var(--space-xs);">目前尚無觀念錯題。保持穩健列式與畫圖習慣！</div>`;
+        } else {
+          mList.innerHTML = appState.mistakeNotebook.map(function (m) {
+            return `<div class="mistake-pill"><strong>Lv.${m.level}</strong> · ${m.tag}</div>`;
+          }).join('');
+        }
+      }
+    }
+
+    function getRankInfo(mastery, highCorrectCount) {
+      if (mastery >= 88 && highCorrectCount >= 2) {
+        return {
+          title: `段位：函數與代數宗師`,
+          lede: `你展現了極高穩定度的代數推導與圖形轉譯能力，不僅基礎零失誤，更能駕馭跨觀念與統測素養題！`
+        };
+      }
+      if (mastery >= 72) {
+        return {
+          title: `段位：嚴謹推理架構師`,
+          lede: `你的核心公式與邏輯連結已相當穩固，能透過提示快速修正小失誤，建議繼續挑戰 Lv.4–Lv.5 整合題型。`
+        };
+      }
+      if (mastery >= 55) {
+        return {
+          title: `段位：穩健計算探索者`,
+          lede: `基本觀念已建立，但在綜合變形與正負號細節上偶有波動。善用錯題本檢視「疑似卡關點」將大幅進步。`
+        };
+      }
+      return {
+        title: `段位：基礎觀念築基者`,
+        lede: `測驗幫你找出了關鍵的觀念斷層！先別急著刷題，針對下方列出的薄弱子單元把定義與配方法再練熟即可。`
+      };
+    }
+
+    function renderReportView() {
+      const score = computeNormalizedScore();
+      const mastery = computeMasteryPct();
+      const totalQ = appState.history.length;
+      const highCorrectCount = appState.history.filter(function (h) { return h.level >= 4 && h.firstTryCorrect; }).length;
+      const totalSec = appState.history.reduce(function (acc, h) { return acc + h.elapsedSec; }, 0);
+      const avgSec = totalQ > 0 ? Math.round(totalSec / totalQ) : 0;
+
+      const rank = getRankInfo(mastery, highCorrectCount);
+      const eyebrow = document.getElementById('report-mode-eyebrow');
+      const rankTitle = document.getElementById('report-rank-title');
+      const rankLede = document.getElementById('report-rank-lede');
+      if (eyebrow) eyebrow.textContent = appState.mode === 'adaptive' ? `自適應精通模式診斷報告` : `段考模擬固定配分診斷報告`;
+      if (rankTitle) rankTitle.textContent = rank.title;
+      if (rankLede) rankLede.textContent = rank.lede;
+
+      // Badges
+      const badges = [];
+      if (mastery >= 85) badges.push({ label: `高精通認證（${mastery}%）`, cls: `chip-green` });
+      if (highCorrectCount >= 2) badges.push({ label: `高階突破徽章（Lv.4–5 首答對 ${highCorrectCount} 題）`, cls: `chip-orange` });
+      if (appState.history.some(function (h) { return !h.firstTryCorrect && h.isCorrectFinal; })) {
+        badges.push({ label: `精準修正徽章（重試校準成功）`, cls: `chip` });
+      }
+      const maxStreak = appState.history.reduce(function (m, h) {
+        m.cur = h.firstTryCorrect ? m.cur + 1 : 0;
+        m.best = Math.max(m.best, m.cur);
+        return m;
+      }, { cur: 0, best: 0 }).best;
+      if (maxStreak >= 3) badges.push({ label: `沉著推演連擊（最高 ${maxStreak} 連擊）`, cls: `chip` });
+      if (badges.length === 0) badges.push({ label: `完成全單元診斷探索`, cls: `chip-neutral` });
+
+      const badgeRack = document.getElementById('report-badges');
+      if (badgeRack) {
+        badgeRack.innerHTML = badges.map(function (b) {
+          return `<span class="chip ${b.cls}">${b.label}</span>`;
+        }).join('');
+      }
+
+      // KPIs
+      const elScore = document.getElementById('rep-score');
+      const elMast = document.getElementById('rep-mastery');
+      const elMaxLv = document.getElementById('rep-max-lv');
+      const elHighBonus = document.getElementById('rep-high-bonus');
+      const elTime = document.getElementById('rep-time');
+      const elAvgSec = document.getElementById('rep-avg-sec');
+
+      if (elScore) elScore.textContent = `${score}`;
+      if (elMast) elMast.textContent = `${mastery}%`;
+      if (elMaxLv) elMaxLv.textContent = `Lv.${appState.maxLevelReached}`;
+      if (elHighBonus) elHighBonus.textContent = `Lv.4–5 首答對：${highCorrectCount} 題 · 積點 ${appState.badgePoints}`;
+      if (elTime) elTime.textContent = `${totalQ} 題`;
+      if (elAvgSec) elAvgSec.textContent = `平均每題 ${avgSec} 秒`;
+
+      // Unit breakdown bars
+      const unitBarsEl = document.getElementById('rep-unit-bars');
+      if (unitBarsEl) {
+        const unitStats = ['3-1', '3-2', '3-3'].map(function (u, idx) {
+          const items = appState.history.filter(function (h) { return h.unit === u; });
+          const ok = items.filter(function (h) { return h.isCorrectFinal; }).length;
+          const pct = items.length > 0 ? Math.round((ok / items.length) * 100) : 0;
+          return { unit: u, name: UNIT_NAMES[u], ok: ok, total: items.length, pct: pct, idx: idx };
+        });
+        unitBarsEl.innerHTML = unitStats.map(function (s) {
+          const colorCls = s.idx === 1 ? 's2' : (s.idx === 2 ? 's3' : '');
+          return `
+            <div class="bar-row">
+              <div class="bar-label-row">
+                <span>${s.name}</span>
+                <span style="font-family: var(--font-mono);">${s.ok} / ${s.total} 題（${s.pct}%）</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill ${colorCls}" style="width: ${s.pct}%;"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Level breakdown bars
+      const lvBarsEl = document.getElementById('rep-lv-bars');
+      if (lvBarsEl) {
+        lvBarsEl.innerHTML = [1, 2, 3, 4, 5].map(function (lv) {
+          const items = appState.history.filter(function (h) { return h.level === lv; });
+          const ok = items.filter(function (h) { return h.isCorrectFinal; }).length;
+          const pct = items.length > 0 ? Math.round((ok / items.length) * 100) : 0;
+          const statusTxt = items.length > 0 ? `${ok} / ${items.length} 題（${pct}%）` : `未觸發`;
+          return `
+            <div class="bar-row">
+              <div class="bar-label-row">
+                <span>Lv.${lv} ${LEVEL_NAMES[lv]}</span>
+                <span style="font-family: var(--font-mono);">${statusTxt}</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" style="width: ${items.length > 0 ? pct : 0}%;"></div></div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Learning Recommendations
+      const adviceEl = document.getElementById('rep-advice-list');
+      if (adviceEl) {
+        const advices = [];
+        ['3-1', '3-2', '3-3'].forEach(function (u) {
+          const items = appState.history.filter(function (h) { return h.unit === u; });
+          const firstOk = items.filter(function (h) { return h.firstTryCorrect; }).length;
+          if (items.length > 0 && (firstOk / items.length) < 0.7) {
+            if (u === '3-1') {
+              advices.push(`<strong>3-1 多項式除法原理建議</strong>：練習寫出完整恆等式 $f(x) = g(x)Q(x) + r(x)$，並注意綜合除法缺項補 $0$ 及「除式乘 $k$ 倍、商式變 $\\frac{1}{k}$ 倍、餘式不變」的結構。`);
+            } else if (u === '3-2') {
+              advices.push(`<strong>3-2 一次函數建議</strong>：多用「斜率 $=$ 固定變化率」解線型調分與等距內插題，並練習將含參數 $k$ 的直線分組以尋找恆過定點。`);
+            } else {
+              advices.push(`<strong>3-3 二次函數基礎建議</strong>：務必熟練配方法找出頂點 $(h,k)$ 與對稱軸 $x=h$；遇到閉區間極值題先畫出開口與對稱軸，再比較端點距離。`);
+            }
+          }
+        });
+        if (appState.mistakeNotebook.length > 0) {
+          const tags = appState.mistakeNotebook.map(function (m) { return m.tag; }).join('、');
+          advices.push(`<strong>錯題標籤重點複習</strong>：本次收錄了 ${appState.mistakeNotebook.length} 筆誤區（${tags}），建議下方切換「只看錯題本」重算一次解法對照。`);
+        }
+        if (advices.length === 0) {
+          advices.push(`<strong>整體表現優異</strong>：三個核心子單元皆維持高首次正確率！建議下次嘗試「段考模擬模式」或在設定選擇「Lv.3 例題變形」起步以挑戰更快達到 Lv.5。`);
+        }
+        adviceEl.innerHTML = advices.map(function (txt) {
+          return `<div class="coverage-item" style="justify-content: flex-start;"><span>${txt}</span></div>`;
+        }).join('');
+      }
+
+      renderReviewList();
+      renderMathInElementSafe(document.getElementById('view-report'));
+      if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+    }
+
+    function filterReview(mode) {
+      appState.reviewFilter = mode;
+      const btnAll = document.getElementById('filter-all');
+      const btnMis = document.getElementById('filter-mistakes');
+      if (btnAll) btnAll.classList.toggle('active', mode === 'all');
+      if (btnMis) btnMis.classList.toggle('active', mode === 'mistakes');
+      renderReviewList();
+    }
+
+    function renderReviewList() {
+      const container = document.getElementById('rep-review-list');
+      if (!container) return;
+      const keys = ['A', 'B', 'C', 'D'];
+      const filtered = appState.history.filter(function (h) {
+        if (appState.reviewFilter === 'mistakes') return !h.isCorrectFinal || h.usedRetry;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="tile"><p style="margin:0; color: var(--on-surface-variant);">目前篩選條件下沒有題目（代表你沒有任何錯題或重試紀錄，表現很棒！）。</p></div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(function (h, idx) {
+        const q = QUESTION_BANK.find(function (item) { return item.id === h.qId; });
+        if (!q) return ``;
+        const statusChip = h.firstTryCorrect
+          ? `<span class="chip chip-green">首次答對</span>`
+          : (h.isCorrectFinal ? `<span class="chip chip-orange">修正後答對</span>` : `<span class="chip chip-red">錯題收錄：${h.errorTag}</span>`);
+
+        const studentAnsText = q.options[h.selectedIdx] || `未作答`;
+        const correctAnsText = q.options[q.correct];
+
+        return `
+          <div class="review-card">
+            <div class="q-meta-row">
+              <div style="display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap;">
+                <strong>第 ${idx + 1} 題</strong>
+                <span class="chip">${UNIT_NAMES[q.unit]}</span>
+                <span class="chip chip-neutral">Lv.${q.level} ${LEVEL_NAMES[q.level]}</span>
+                ${statusChip}
+              </div>
+              <span style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--on-surface-variant);">耗時 ${h.elapsedSec} 秒</span>
+            </div>
+            <div style="font-weight: 500; margin-bottom: var(--space-sm);">${q.stem}</div>
+            <div class="review-grid">
+              <div class="review-cell">
+                <div class="field-label">你的最終作答</div>
+                <div style="margin-top: var(--space-xs); color: ${h.isCorrectFinal ? 'var(--positive)' : 'var(--error)'}; font-weight: 600;">
+                  ${keys[h.selectedIdx]} · ${studentAnsText}
+                </div>
+              </div>
+              <div class="review-cell">
+                <div class="field-label">正確答案</div>
+                <div style="margin-top: var(--space-xs); color: var(--positive); font-weight: 600;">
+                  ${keys[q.correct]} · ${correctAnsText}
+                </div>
+              </div>
+            </div>
+            <div class="feedback-subpanel" style="background: var(--surface-white);">
+              <div class="feedback-subpanel-title">完整詳解</div>
+              <div>${q.fullSolution}</div>
+            </div>
+            <div class="feedback-subpanel" style="background: var(--surface-white);">
+              <div class="feedback-subpanel-title">核心定理與替代解法對照</div>
+              <div><strong>定理：</strong>${q.theorem}<br><strong>快解：</strong>${q.altMethod}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderMathInElementSafe(container);
+    }
+
+    function exportReportCSV() {
+      const rows = [
+        [`題號`, `子單元`, `難度`, `首次答對`, `使用重試`, `最終正確`, `耗時(秒)`, `錯題標籤`]
+      ];
+      appState.history.forEach(function (h, i) {
+        rows.push([
+          String(i + 1),
+          UNIT_NAMES[h.unit],
+          `Lv.${h.level}`,
+          h.firstTryCorrect ? `是` : `否`,
+          h.usedRetry ? `是` : `否`,
+          h.isCorrectFinal ? `對` : `錯`,
+          String(h.elapsedSec),
+          h.errorTag || `無`
+        ]);
+      });
+      const csv = `\uFEFF` + rows.map(function (r) {
+        return r.map(function (cell) { return `"${String(cell).replace(/"/g, '""')}"`; }).join(',');
+      }).join('\n');
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: 'text/csv',
+          encoding: 'UTF-8',
+          filename: 'math_adaptive_diagnosis.csv'
+        });
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
