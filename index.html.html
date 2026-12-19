@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="handbook">
+  <title>泰宇高中數學（三）A 線上互動測驗系統</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Public+Sans:ital,wght@0,400..800;1,400..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      /* Accents */
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+      --error-container: #fdf2f0;
+      --positive: #00703c;
+      --positive-container: #eef7f2;
+      --warning: #b56600;
+      --warning-container: #fef8ec;
+
+      /* Data series */
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      /* Fonts */
+      --font-headline: 'Noto Sans TC', 'Public Sans', sans-serif;
+      --font-body: 'Noto Sans TC', 'Public Sans', sans-serif;
+      --font-label: 'Noto Sans TC', 'Public Sans', sans-serif;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-rule-positive: 5px solid var(--positive);
+      --inset-rule-error: 5px solid var(--error);
+      --inset-rule-warning: 5px solid var(--warning);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+
+      /* Focus & Semantics */
+      --focus: var(--primary);
+
+      /* Type scale (Tool) */
+      --display-size: clamp(1.625rem, 1.25rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 0.98rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.95rem, 0.92rem + 0.15vw, 1.0625rem);
+      --label-size: 0.78rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: var(--space-md) clamp(1rem, 3vw, 3rem) var(--space-2xl);
+    }
+
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+    }
+
+    .hero-bar {
+      padding: var(--space-lg) 0 var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    .hero-bar h1 {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      margin: var(--space-xs) 0 0;
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+    }
+
+    .main-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding-top: var(--space-lg);
+      align-items: start;
+      flex: 1;
+    }
+
+    .main-grid > * { min-width: 0; }
+
+    /* Sidebar / Config panel */
+    .config-panel {
+      border-top: 3px solid var(--on-surface);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: var(--headline-size);
+      font-weight: 800;
+      line-height: 1.2;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 0 var(--space-xs);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-weight: 700;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+
+    .field-hint {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    select.control-select, input.control-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.55rem 2.25rem 0.55rem 0.75rem;
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: var(--body-size);
+      font-weight: 500;
+    }
+
+    input.control-input {
+      padding-right: 0.75rem;
+    }
+
+    select.control-select:focus-visible,
+    input.control-input:focus-visible,
+    .button:focus-visible,
+    .seg-btn:focus-visible,
+    .q-nav-btn:focus-visible,
+    .option-label:focus-within {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .seg-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 2px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 700;
+      font-size: var(--body-size);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), color var(--dur-micro) var(--ease-in-out);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .seg-btn:hover:not([aria-pressed="true"]) {
+      background: var(--surface-container-low);
+    }
+
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+    }
+
+    .inset-warning {
+      border-left: var(--inset-rule-warning);
+      background: var(--warning-container);
+      padding: var(--space-md);
+    }
+
+    .inset-positive {
+      border-left: var(--inset-rule-positive);
+      background: var(--positive-container);
+      padding: var(--space-md);
+    }
+
+    .inset-error {
+      border-left: var(--inset-rule-error);
+      background: var(--error-container);
+      padding: var(--space-md);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      font: 700 1rem/1.2 var(--font-label);
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: 0.65rem 1.25rem;
+      box-shadow: var(--button-ground);
+      cursor: pointer;
+      text-align: center;
+      transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .button:hover:not(:disabled) {
+      background: var(--on-primary-container);
+    }
+
+    .button:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .button--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+      border: 1px solid var(--outline-variant);
+    }
+
+    .button--secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .button--full { width: 100%; }
+
+    .ratio-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-sm);
+    }
+
+    .ratio-cell {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-xs);
+    }
+
+    .ratio-cell .val {
+      font-weight: 800;
+      font-size: 1.125rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ratio-cell .lbl {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Main workspace */
+    .workspace {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .status-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+    }
+
+    .q-nav-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .q-nav-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 var(--space-sm);
+      border: 2px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+
+    .q-nav-btn.is-answered {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--tertiary);
+    }
+
+    .q-nav-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .q-nav-btn.is-correct {
+      background: var(--positive-container);
+      color: var(--positive);
+      border-color: var(--positive);
+    }
+
+    .q-nav-btn.is-wrong {
+      background: var(--error-container);
+      color: var(--error);
+      border-color: var(--error);
+    }
+
+    /* Question Card */
+    .question-block {
+      border-top: 3px solid var(--primary);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .question-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-sm);
+    }
+
+    .tag-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      font-size: var(--label-size);
+      font-weight: 700;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .tag--easy {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+
+    .tag--medium {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    .tag--hard {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    .tag--neutral {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+    }
+
+    .question-stem {
+      font-size: 1.125rem;
+      font-weight: 500;
+      line-height: 1.75;
+      color: var(--on-surface);
+      max-width: 78ch;
+      overflow-wrap: break-word;
+    }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+      min-height: 48px;
+      padding: 0.75rem var(--space-md);
+      border: 2px solid var(--outline-variant);
+      background: var(--background);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-in-out), border-color var(--dur-micro) var(--ease-in-out);
+    }
+
+    .option-label:hover {
+      background: var(--surface-container-low);
+      border-color: var(--outline);
+    }
+
+    .option-label.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    .option-label input[type="radio"],
+    .option-label input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      margin: 2px 0 0;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .option-content {
+      flex: 1;
+      min-width: 0;
+      line-height: 1.65;
+    }
+
+    .fill-area {
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .fill-preview {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--tertiary);
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.95rem;
+    }
+
+    .quick-math-keys {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    .math-key-btn {
+      min-width: 44px;
+      min-height: 40px;
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--outline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .math-key-btn:hover {
+      background: var(--surface-container);
+    }
+
+    /* Two-stage hints */
+    .hints-section {
+      border-top: 1px solid var(--outline-variant);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .hint-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .hint-card {
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+    }
+
+    .hint-card--step2 {
+      border-left-color: var(--secondary);
+    }
+
+    .hint-card-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--outline-variant);
+    }
+
+    .action-bar-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Results Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+    }
+
+    .kpi-tile .kpi-label {
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-tile .kpi-value {
+      font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0;
+    }
+
+    .kpi-tile .kpi-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 0.6rem 0.5rem;
+      text-align: left;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    table.data-table th {
+      font-weight: 800;
+      border-bottom: 2px solid var(--on-surface);
+      font-size: 0.875rem;
+    }
+
+    table.data-table td.num,
+    table.data-table th.num {
+      text-align: right;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-container);
+      margin-top: 4px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: var(--data-1);
+    }
+
+    .bar-fill--good { background: var(--positive); }
+    .bar-fill--mid { background: var(--warning); }
+    .bar-fill--low { background: var(--error); }
+
+    /* Review items */
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    .review-card {
+      border-top: 3px solid var(--outline);
+      padding-top: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .review-card.is-wrong {
+      border-top-color: var(--error);
+    }
+
+    .review-card.is-correct {
+      border-top-color: var(--positive);
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .compare-box {
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 4px solid var(--outline-variant);
+    }
+
+    .compare-box.is-user-wrong { border-left-color: var(--error); background: var(--error-container); }
+    .compare-box.is-user-right { border-left-color: var(--positive); background: var(--positive-container); }
+    .compare-box.is-answer { border-left-color: var(--tertiary); background: var(--primary-container); }
+
+    .solution-box {
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+      line-height: 1.7;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .history-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .history-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      font-size: 0.875rem;
+      gap: var(--space-sm);
+    }
+
+    .inline-notice {
+      padding: var(--space-sm) var(--space-md);
+      border-left: 5px solid var(--error);
+      background: var(--error-container);
+      color: var(--on-surface);
+      font-weight: 700;
+    }
+
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm) var(--space-sm) var(--space-xl);
+      }
+      .action-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .action-bar-group {
+        justify-content: space-between;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <div class="index-header">
+        <span>泰宇高中數學（三）A 互動題庫測驗系統</span>
+        <div class="header-meta">
+          <span>難度配比 50% 易 · 30% 中 · 20% 難</span>
+          <span>｜</span>
+          <span id="bank-count-label">題庫載入中…</span>
+        </div>
+      </div>
+      <div class="hero-bar">
+        <div>
+          <h1>泰宇高中數學（三）A 線上互動測驗</h1>
+          <p class="hero-sub">涵蓋三角函數、指數與對數、平面向量全冊 10 個核心單元；支援單選、多選與填充作答、兩階段解題引導，交卷後提供診斷與錯題詳解。</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <aside class="config-panel" aria-label="測驗設定與紀錄">
+        <h2 class="panel-title"><span class="step-badge">1</span> 出題設定</h2>
+
+        <div class="field-group">
+          <label class="field-label" for="scope-select">測驗範圍（章節／單元）</label>
+          <p class="field-hint">可選全冊綜合、單一章節或特定小節進行練習。</p>
+          <select id="scope-select" class="control-select" onchange="onConfigChange()">
+            <option value="ALL">全冊綜合（第 1–3 章全部單元）</option>
+            <optgroup label="章節綜合">
+              <option value="CH1">第 1 章 三角函數（1-1 ~ 1-4）</option>
+              <option value="CH2">第 2 章 指數與對數（2-1 ~ 2-3）</option>
+              <option value="CH3">第 3 章 平面向量（3-1 ~ 3-3）</option>
+            </optgroup>
+            <optgroup label="單一單元">
+              <option value="1-1">1-1 弧度量與三角函數</option>
+              <option value="1-2">1-2 三角的和差角公式</option>
+              <option value="1-3">1-3 三角函數的圖形</option>
+              <option value="1-4">1-4 正餘弦的疊合</option>
+              <option value="2-1">2-1 對數</option>
+              <option value="2-2">2-2 指數與對數函數圖形</option>
+              <option value="2-3">2-3 指數與對數的應用</option>
+              <option value="3-1">3-1 向量的基本運算</option>
+              <option value="3-2">3-2 平面向量的內積</option>
+              <option value="3-3">3-3 行列式與面積</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">每次測驗題數</span>
+          <p class="field-hint">系統依「50% 易、30% 中、20% 難」隨機抽取不重複試題。</p>
+          <div class="seg-group" role="group" aria-label="選擇題數">
+            <button type="button" id="btn-count-5" class="seg-btn" aria-pressed="true" onclick="setQuestionCount(5)">5 題精選</button>
+            <button type="button" id="btn-count-10" class="seg-btn" aria-pressed="false" onclick="setQuestionCount(10)">10 題完整</button>
+          </div>
+        </div>
+
+        <div class="inset">
+          <div class="field-label" style="font-size: 0.9375rem;">預計抽題難度配比</div>
+          <div id="scope-availability" class="field-hint" style="margin-top: 4px;">計算中…</div>
+          <div class="ratio-summary">
+            <div class="ratio-cell">
+              <div class="val" id="quota-easy">3 題</div>
+              <div class="lbl">易 (50%)</div>
+            </div>
+            <div class="ratio-cell">
+              <div class="val" id="quota-medium">1 題</div>
+              <div class="lbl">中 (30%)</div>
+            </div>
+            <div class="ratio-cell">
+              <div class="val" id="quota-hard">1 題</div>
+              <div class="lbl">難 (20%)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <button type="button" id="btn-start-quiz" class="button button--full" onclick="startNewQuiz()">開始測驗／重新抽題</button>
+        </div>
+
+        <div class="field-group" style="border-top: 1px solid var(--outline-variant); padding-top: var(--space-md);">
+          <div class="field-label">近期測驗紀錄</div>
+          <div id="history-container">
+            <p class="field-hint">尚無交卷紀錄。完成一次測驗後，此處將保存您的歷次成績與弱點追蹤。</p>
+          </div>
+        </div>
+      </aside>
+
+      <section class="workspace" id="workspace" aria-live="polite">
+        <!-- Rendered dynamically by JS -->
+      </section>
+    </main>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    const UNITS = {
+      '1-1': `1-1 弧度量與三角函數`,
+      '1-2': `1-2 三角的和差角公式`,
+      '1-3': `1-3 三角函數的圖形`,
+      '1-4': `1-4 正餘弦的疊合`,
+      '2-1': `2-1 對數`,
+      '2-2': `2-2 指數與對數函數圖形`,
+      '2-3': `2-3 指數與對數的應用`,
+      '3-1': `3-1 向量的基本運算`,
+      '3-2': `3-2 平面向量的內積`,
+      '3-3': `3-3 行列式與面積`
+    };
+
+    const CHAPTERS = {
+      CH1: `第 1 章 三角函數`,
+      CH2: `第 2 章 指數與對數`,
+      CH3: `第 3 章 平面向量`
+    };
+
+    const DIFF_LABELS = {
+      easy: `易`,
+      medium: `中`,
+      hard: `難`
+    };
+
+    const TYPE_LABELS = {
+      single: `單選題`,
+      multi: `多選題`,
+      fill: `填充題`
+    };
+
+    // 泰宇高中數學（三）A 題庫（涵蓋全冊 10 單元與單選、多選、填充及易/中/難配比）
+    const QUESTION_BANK = [
+      // === 1-1 弧度量與三角函數 ===
+      {
+        id: `Q101`,
+        chapter: `CH1`,
+        unit: `1-1`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 實力評量 A（1-1）`,
+        stem: `試選出下列哪一個角度最接近 $2$ 弳（弧度）？`,
+        options: [
+          `$2^\\circ$`,
+          `$4^\\circ$`,
+          `$90^\\circ$`,
+          `$110^\\circ$`,
+          `$180^\\circ$`
+        ],
+        answer: 3,
+        hint1: `請回想弧度（弳）與度數的換算基準：圓周角一圈為 $2\\pi$ 弳，對應 $360^\\circ$，因此 $\\pi$ 弳等於 $180^\\circ$。`,
+        hint2: `先估算 $1$ 弳 $= \\frac{180^\\circ}{\\pi}$ 的大約度數（取 $\\pi \\approx 3.14$），再乘以 $2$，比較與五個選項的差距即可得出答案。`,
+        solution: `因為 $\\pi \\text{ 弳} = 180^\\circ$，所以 $1 \\text{ 弳} = \\frac{180^\\circ}{\\pi} \\approx 57.3^\\circ$。因此 $2 \\text{ 弳} \\approx 2 \\times 57.3^\\circ = 114.6^\\circ$，在選項中最接近 $110^\\circ$，故選 (4)。`,
+        conceptTip: `熟記 $1$ 弳 $\\approx 57.3^\\circ$ 與 $\\pi = 180^\\circ$ 的換算比例，並能區分角度符號「$^\\circ$」與無單位的弧度數值。`
+      },
+      {
+        id: `Q102`,
+        chapter: `CH1`,
+        unit: `1-1`,
+        difficulty: `easy`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 實力評量 B（1-1）`,
+        stem: `已知一個扇形的面積為 $10$，弧長為 $4$，則此扇形的圓心角為 $\\underline{\\quad\\quad}$ 弳。（請填入數值或最簡分數）`,
+        answer: [`0.8`, `4/5`, `\\frac{4}{5}`],
+        displayAnswer: `$\\frac{4}{5}$（或 $0.8$）`,
+        hint1: `回想弧度量下扇形的兩個核心公式：弧長 $s = r\\theta$ 與面積 $A = \\frac{1}{2} r^2 \\theta = \\frac{1}{2} r s$（其中 $r$ 為半徑、$\\theta$ 為圓心角弧度）。`,
+        hint2: `第 1 步：利用 $A = \\frac{1}{2} r s$，將面積 $10$ 與弧長 $4$ 代入先求出半徑 $r$。<br>第 2 步：將求出的 $r$ 與 $s = 4$ 代回 $s = r\\theta$，即可自行算出圓心角 $\\theta$。`,
+        solution: `設扇形半徑為 $r$、圓心角為 $\\theta$ 弳。<br>由面積公式 $A = \\frac{1}{2} r s$ 得 $10 = \\frac{1}{2} \\cdot r \\cdot 4 \\Rightarrow r = 5$。<br>再由弧長公式 $s = r\\theta$ 得 $4 = 5\\theta \\Rightarrow \\theta = \\frac{4}{5}$（即 $0.8$ 弳）。`,
+        conceptTip: `運用弧度量時，扇形面積 $A = \\frac{1}{2}rs = \\frac{1}{2}r^2\\theta$ 與弧長 $s = r\\theta$ 可直接聯立消元，計算最簡潔。`
+      },
+      {
+        id: `Q103`,
+        chapter: `CH1`,
+        unit: `1-1`,
+        difficulty: `medium`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 實力評量 A（1-1）`,
+        stem: `試問有多少個實數 $x$ 滿足 $\\frac{\\pi}{2} \\le x \\le \\frac{3\\pi}{2}$ 且 $\\cos x^\\circ \\le \\cos x$？`,
+        options: [
+          `$0$ 個`,
+          `$1$ 個`,
+          `$2$ 個`,
+          `$4$ 個`,
+          `無窮多個`
+        ],
+        answer: 0,
+        hint1: `注意不等式左右兩邊的角度單位不同：左邊是「度」（$x^\\circ$），右邊是「弧度」（$x$ 弳）。先找出 $x$ 的數值範圍（約 $1.57 \\le x \\le 4.71$）。`,
+        hint2: `分別判斷正負號：<br>1. 當 $x \\in [1.57, 4.71]$ 時，$x^\\circ$ 落在哪一個象限？此時 $\\cos x^\\circ$ 是正還是負？<br>2. 當 $\\frac{\\pi}{2} \\le x \\le \\frac{3\\pi}{2}$ 時，$x$ 弳落在哪幾個象限？$\\cos x$ 的正負範圍為何？比較兩側正負即可判斷。`,
+        solution: `因為 $\\frac{\\pi}{2} \\approx 1.57$ 且 $\\frac{3\\pi}{2} \\approx 4.71$，所以 $x^\\circ$ 必為第一象限角（$1.57^\\circ \\le x^\\circ \\le 4.71^\\circ$），故 $\\cos x^\\circ > 0$ 恆成立。<br>另一方面，當 $\\frac{\\pi}{2} \\le x \\le \\frac{3\\pi}{2}$ 時，$x$ 位於第二或第三象限（含軸上），因此 $\\cos x \\le 0$。<br>正數不可能小於或等於非正數，故滿足 $\\cos x^\\circ \\le \\cos x$ 的實數 $x$ 有 $0$ 個，選 (1)。`,
+        conceptTip: `看到 $\\cos x^\\circ$ 與 $\\cos x$ 同時出現時，務必先轉換單位或從象限正負號夾擊比較。`
+      },
+      {
+        id: `Q104`,
+        chapter: `CH1`,
+        unit: `1-1`,
+        difficulty: `hard`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 課堂講義詳解本（1-1）`,
+        stem: `已知一扇形的周長為定值 $12$ 公分，當此扇形有最大面積時，其圓心角 $\\theta$ 為多少弳？`,
+        options: [
+          `$1$ 弳`,
+          `$\\frac{\\pi}{2}$ 弳`,
+          `$2$ 弳`,
+          `$\\pi$ 弳`,
+          `$4$ 弳`
+        ],
+        answer: 2,
+        hint1: `扇形周長由「兩條半徑」與「一段弧長」組成，即 $2r + s = 12$；面積則為 $A = \\frac{1}{2}rs$。`,
+        hint2: `可用算幾不等式或二次函數求極值：將 $s = 12 - 2r$ 代入 $A = \\frac{1}{2}r(12 - 2r)$，配方法找出面積最大時的半徑 $r$，再算出弧長 $s$ 與圓心角 $\\theta = \\frac{s}{r}$。`,
+        solution: `設半徑為 $r$、弧長為 $s$，由周長得 $2r + s = 12$。<br>面積 $A = \\frac{1}{2}rs = \\frac{1}{2}r(12 - 2r) = -r^2 + 6r = -(r - 3)^2 + 9$。<br>當 $r = 3$ 時面積最大為 $9$，此時弧長 $s = 12 - 2(3) = 6$，圓心角 $\\theta = \\frac{s}{r} = \\frac{6}{3} = 2$ 弳，選 (3)。`,
+        conceptTip: `周長固定的扇形，面積最大永遠發生在「弧長等於兩倍半徑」（即圓心角為 $2$ 弳）時。`
+      },
+
+      // === 1-2 三角的和差角公式 ===
+      {
+        id: `Q201`,
+        chapter: `CH1`,
+        unit: `1-2`,
+        difficulty: `easy`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 習作簿（1-2）`,
+        stem: `已知 $\\sin\\alpha = \\frac{3}{5}$、$\\cos\\beta = -\\frac{5}{13}$，且 $0 < \\alpha < \\frac{\\pi}{2}$、$\\frac{\\pi}{2} < \\beta < \\pi$，試求 $\\sin(\\alpha + \\beta)$ 的值為 $\\underline{\\quad\\quad}$。（化為最簡分數）`,
+        answer: [`33/65`, `\\frac{33}{65}`],
+        displayAnswer: `$\\frac{33}{65}$`,
+        hint1: `先確認 $\\alpha$（第一象限）與 $\\beta$（第二象限）的符號，補齊 $\\cos\\alpha$ 與 $\\sin\\beta$，再套用正弦和角公式 $\\sin(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta$。`,
+        hint2: `1. 由 $\\sin\\alpha = \\frac{3}{5}$ 且在第一象限，求 $\\cos\\alpha > 0$。<br>2. 由 $\\cos\\beta = -\\frac{5}{13}$ 且在第二象限，求 $\\sin\\beta > 0$。<br>3. 將四個數值代入和角公式並通分計算。`,
+        solution: `因為 $0 < \\alpha < \\frac{\\pi}{2}$，故 $\\cos\\alpha = \\frac{4}{5}$；因為 $\\frac{\\pi}{2} < \\beta < \\pi$，故 $\\sin\\beta = \\frac{12}{13}$。<br>由正弦和角公式得 $\\sin(\\alpha + \\beta) = \\sin\\alpha\\cos\\beta + \\cos\\alpha\\sin\\beta = \\left(\\frac{3}{5}\\right)\\left(-\\frac{5}{13}\\right) + \\left(\\frac{4}{5}\\right)\\left(\\frac{12}{13}\\right) = \\frac{-15 + 48}{65} = \\frac{33}{65}$。`,
+        conceptTip: `使用和差角公式前，先標出各角所在象限並確定 $\\sin, \\cos$ 的正負號，再代入公式避免符號失誤。`
+      },
+      {
+        id: `Q202`,
+        chapter: `CH1`,
+        unit: `1-2`,
+        difficulty: `medium`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 課堂講義（1-2）`,
+        stem: `若 $\\theta$ 為第二象限角，且 $\\sin\\theta + \\cos\\theta = \\frac{1}{2}$，試求 $\\sin 2\\theta$ 的值為 $\\underline{\\quad\\quad}$。（化為最簡分數）`,
+        answer: [`-3/4`, `-0.75`, `-\\frac{3}{4}`, `\\frac{-3}{4}`],
+        displayAnswer: `$-\\frac{3}{4}$`,
+        hint1: `觀察已知式 $\\sin\\theta + \\cos\\theta$ 與所求 $\\sin 2\\theta = 2\\sin\\theta\\cos\\theta$ 的關聯：將已知式兩邊平方即可出現 $2\\sin\\theta\\cos\\theta$！`,
+        hint2: `1. 將 $\\sin\\theta + \\cos\\theta = \\frac{1}{2}$ 兩邊平方。<br>2. 利用平方關係 $\\sin^2\\theta + \\cos^2\\theta = 1$ 簡化左側。<br>3. 移項後直接得到 $2\\sin\\theta\\cos\\theta$（即 $\\sin 2\\theta$）的值。`,
+        solution: `將 $\\sin\\theta + \\cos\\theta = \\frac{1}{2}$ 兩邊同時平方：<br>$\\sin^2\\theta + 2\\sin\\theta\\cos\\theta + \\cos^2\\theta = \\frac{1}{4}$<br>因為 $\\sin^2\\theta + \\cos^2\\theta = 1$ 且 $\\sin 2\\theta = 2\\sin\\theta\\cos\\theta$，所以 $1 + \\sin 2\\theta = \\frac{1}{4} \\Rightarrow \\sin 2\\theta = -\\frac{3}{4}$。`,
+        conceptTip: `看到 $\\sin\\theta \\pm \\cos\\theta$ 與 $\\sin 2\\theta$ 並存時，「兩邊平方」是最快速的恆等變形橋樑。`
+      },
+      {
+        id: `Q203`,
+        chapter: `CH1`,
+        unit: `1-2`,
+        difficulty: `medium`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 習作簿（1-2）`,
+        stem: `設兩直線 $L_1: x - 2y + 3 = 0$ 與 $L_2: 3x - y - 1 = 0$ 所夾的銳角為 $\\theta$，試求 $\\tan\\theta$ 之值為何？`,
+        options: [
+          `$\\frac{1}{2}$`,
+          `$1$`,
+          `$\\frac{5}{7}$`,
+          `$\\frac{7}{5}$`,
+          `$\\sqrt{3}$`
+        ],
+        answer: 1,
+        hint1: `直線斜率 $m = \\tan\\alpha$，兩直線夾角可轉化為傾斜角之差 $\\theta = |\\alpha_1 - \\alpha_2|$，並使用正切差角公式 $\\tan(\\alpha_1 - \\alpha_2) = \\frac{\\tan\\alpha_1 - \\tan\\alpha_2}{1 + \\tan\\alpha_1\\tan\\alpha_2}$。`,
+        hint2: `1. 先由直線方程式求出 $L_1$ 斜率 $m_1$ 與 $L_2$ 斜率 $m_2$。<br>2. 代入兩直線夾銳角正切公式 $\\tan\\theta = \\left|\\frac{m_1 - m_2}{1 + m_1 m_2}\\right|$ 自行化簡即可。`,
+        solution: `$L_1$ 的斜率 $m_1 = \\frac{1}{2}$，$L_2$ 的斜率 $m_2 = 3$。<br>由正切差角公式，兩直線夾銳角的正切值為：<br>$\\tan\\theta = \\left|\\frac{m_2 - m_1}{1 + m_1 m_2}\\right| = \\left|\\frac{3 - \\frac{1}{2}}{1 + 3 \\cdot \\frac{1}{2}}\\right| = \\left|\\frac{\\frac{5}{2}}{\\frac{5}{2}}\\right| = 1$，故選 (2)。`,
+        conceptTip: `兩不垂直直線夾銳角的公式 $\\tan\\theta = \\left|\\frac{m_1 - m_2}{1 + m_1 m_2}\\right|$ 本質就是 $\\tan$ 的差角公式。`
+      },
+      {
+        id: `Q204`,
+        chapter: `CH1`,
+        unit: `1-2`,
+        difficulty: `hard`,
+        type: `single`,
+        source: `114 學測數學 A（泰宇課堂講義收錄）`,
+        stem: `設實數 $\\theta$ 滿足 $0 \\le \\theta < 2\\pi$，且同時符合 $\\cos 2\\theta > \\cos\\theta$ 與 $\\sin 2\\theta > \\sin\\theta$。已知所有滿足條件的 $\\theta$ 構成區間 $a < \\theta < b$，試問 $b - a$ 之值為何？`,
+        options: [
+          `$\\frac{\\pi}{3}$`,
+          `$\\frac{2\\pi}{3}$`,
+          `$\\pi$`,
+          `$\\frac{4\\pi}{3}$`,
+          `$\\frac{5\\pi}{3}$`
+        ],
+        answer: 0,
+        hint1: `將兩個不等式中的二倍角 $\\cos 2\\theta$ 與 $\\sin 2\\theta$ 利用二倍角公式換成單角 $\\theta$，再因式分解求範圍。`,
+        hint2: `1. 將 $\\cos 2\\theta = 2\\cos^2\\theta - 1$ 代入第一式，解二次不等式 $(2\\cos\\theta + 1)(\\cos\\theta - 1) > 0$，得出 $\\theta$ 初步範圍。<br>2. 將 $\\sin 2\\theta = 2\\sin\\theta\\cos\\theta$ 代入第二式整理為 $\\sin\\theta(2\\cos\\theta - 1) > 0$，配合前一步 $\\cos\\theta$ 的正負縮小 $\\theta$ 範圍，最後計算區間長度 $b - a$。`,
+        solution: `由 $\\cos 2\\theta > \\cos\\theta$ 得 $2\\cos^2\\theta - \\cos\\theta - 1 > 0 \\Rightarrow (2\\cos\\theta + 1)(\\cos\\theta - 1) > 0$。<br>因 $\\cos\\theta \\le 1$，故必有 $\\cos\\theta < -\\frac{1}{2}$，得 $\\frac{2\\pi}{3} < \\theta < \\frac{4\\pi}{3}$。<br>再由 $\\sin 2\\theta > \\sin\\theta$ 得 $\\sin\\theta(2\\cos\\theta - 1) > 0$。由於 $\\cos\\theta < -\\frac{1}{2}$ 時 $2\\cos\\theta - 1 < 0$ 恆負，因此必須 $\\sin\\theta < 0$。<br>在 $\\frac{2\\pi}{3} < \\theta < \\frac{4\\pi}{3}$ 中取 $\\sin\\theta < 0$，得 $\\pi < \\theta < \\frac{4\\pi}{3}$，故 $b - a = \\frac{4\\pi}{3} - \\pi = \\frac{\\pi}{3}$，選 (1)。`,
+        conceptTip: `三角不等式聯立時，利用二倍角公式降次或化為單角乘積因式，再搭配單位圓象限交集最不易漏解。`
+      },
+
+      // === 1-3 三角函數的圖形 ===
+      {
+        id: `Q301`,
+        chapter: `CH1`,
+        unit: `1-3`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 實力評量 B（1-3）`,
+        stem: `試問下列哪一個三角函數圖形的振幅為 $2$？`,
+        options: [
+          `$y = 2\\sin x$`,
+          `$y = \\sin 2x$`,
+          `$y = \\cos x + 2$`,
+          `$y = 2\\tan x$`,
+          `$y = \\sin(x + 2)$`
+        ],
+        answer: 0,
+        hint1: `對於正弦或餘弦函數 $y = a\\sin(bx + c) + d$，各參數分別對應：$|a|$ 影響振幅、$b$ 影響週期、$c$ 影響水平平移、$d$ 影響鉛直平移；注意 $\\tan x$ 無上下界故沒有振幅。`,
+        hint2: `逐一檢視五個選項中乘在 $\\sin$ 或 $\\cos$ 前面的係數（鉛直伸縮倍率），即可找出振幅為 $2$ 的函數。`,
+        solution: `(1) $y = 2\\sin x$ 振幅為 $2$；(2) $y = \\sin 2x$ 振幅為 $1$、週期為 $\\pi$；(3) $y = \\cos x + 2$ 振幅為 $1$（上移 $2$ 單位）；(4) $y = 2\\tan x$ 無振幅；(5) $y = \\sin(x+2)$ 振幅為 $1$。故選 (1)。`,
+        conceptTip: `振幅只由函數前面的倍率 $|a|$ 決定，與括號內的係數（影響週期）或常數項（影響平移）無關。`
+      },
+      {
+        id: `Q302`,
+        chapter: `CH1`,
+        unit: `1-3`,
+        difficulty: `easy`,
+        type: `multi`,
+        source: `泰宇高中數學（三）A 課本（1-3）`,
+        stem: `關於函數 $f(x) = 3\\sin 2x$，試選出所有正確的選項。`,
+        options: [
+          `$-3 \\le f(x) \\le 3$`,
+          `$f(x)$ 的週期為 $4\\pi$`,
+          `$f(x)$ 的圖形對稱於原點`,
+          `$f(2) > 0$`,
+          `$f(x)$ 在 $x = \\frac{\\pi}{2}$ 處有最大值`
+        ],
+        answer: [0, 2],
+        hint1: `將 $f(x) = 3\\sin 2x$ 拆解為：最大值/最小值由係數 $3$ 決定；週期公式為 $\\frac{2\\pi}{|b|}$；對稱性可檢驗奇函數條件 $f(-x) = -f(x)$。`,
+        hint2: `注意選項 (4) 中的 $2$ 是「$2$ 弳」，請先判斷 $2 \\times 2 = 4$ 弳位於第幾象限（$\\pi \\approx 3.14 < 4 < \\frac{3\\pi}{2} \\approx 4.71$）；選項 (5) 直接將 $x = \\frac{\\pi}{2}$ 代入求值檢驗。`,
+        solution: `(1) 正確：$-1 \\le \\sin 2x \\le 1 \\Rightarrow -3 \\le 3\\sin 2x \\le 3$。<br>(2) 錯誤：週期為 $\\frac{2\\pi}{2} = \\pi$。<br>(3) 正確：$f(-x) = 3\\sin(-2x) = -3\\sin 2x = -f(x)$，為奇函數，圖形對稱於原點。<br>(4) 錯誤：$f(2) = 3\\sin 4$，因 $\\pi < 4 < \\frac{3\\pi}{2}$，$4$ 弳在第三象限，故 $\\sin 4 < 0$。<br>(5) 錯誤：$f(\\frac{\\pi}{2}) = 3\\sin\\pi = 0$，非最大值。故選 (1)(3)。`,
+        conceptTip: `判斷 $y = a\\sin(bx)$ 的性質時，特別小心「週期是 $\\frac{2\\pi}{b}$ 而非 $2\\pi b$」以及「無度數符號即代表弧度」。`
+      },
+      {
+        id: `Q303`,
+        chapter: `CH1`,
+        unit: `1-3`,
+        difficulty: `medium`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 實力評量 B（1-3）`,
+        stem: `試求方程式 $\\sin x = \\frac{x}{10\\pi}$ 在所有實數中共有 $\\underline{\\quad\\quad}$ 個實根。（請填入整數）`,
+        answer: [`19`],
+        displayAnswer: `$19$`,
+        hint1: `方程式 $\\sin x = \\frac{x}{10\\pi}$ 的實根個數，等價於兩個函數圖形 $y = \\sin x$ 與直線 $y = \\frac{x}{10\\pi}$ 的交點個數。`,
+        hint2: `1. 直線 $y = \\frac{x}{10\\pi}$ 與 $y = \\sin x$ 皆對稱於原點 $(0, 0)$，且 $x = 0$ 必為一個交點。<br>2. 因為 $|\\sin x| \\le 1$，交點只會發生在 $-10\\pi \\le x \\le 10\\pi$ 之間！請數出在 $(0, 10\\pi]$ 區間內，每個 $2\\pi$ 週期波峰與直線相交幾次（注意 $x = 10\\pi$ 時直線到達 $y = 1$ 而 $\\sin(10\\pi) = 0$），最後由對稱性乘以 $2$ 再加上原點。`,
+        solution: `直線 $y = \\frac{x}{10\\pi}$ 通過 $(0,0)$、$(10\\pi, 1)$ 與 $(-10\\pi, -1)$。<br>在 $x > 0$ 的範圍內：因為 $\\sin x$ 在 $x=0$ 的切線斜率為 $1 > \\frac{1}{10\\pi}$，故在 $(0, \\pi)$ 區間僅有 $1$ 個交點；在 $[2\\pi, 3\\pi]$、$[4\\pi, 5\\pi]$、$[6\\pi, 7\\pi]$ 與 $[8\\pi, 9\\pi]$（注意 $x = 8.5\\pi$ 時 $\\sin(8.5\\pi) = 1 > 0.85$）這四個上半波各有 $2$ 個交點，總計 $x > 0$ 共有 $1 + 2 \\times 4 = 9$ 個交點。<br>由原點對稱性，$x < 0$ 亦有 $9$ 個交點，加上原點 $(0,0)$，共 $9 + 9 + 1 = 19$ 個實根。`,
+        conceptTip: `數 $\\sin x = kx$ 的交點時，務必先比較 $x = 0$ 附近的切線斜率（$\\sin x$ 在原點斜率為 $1$），避免將原點附近重複計算。`
+      },
+      {
+        id: `Q304`,
+        chapter: `CH1`,
+        unit: `1-3`,
+        difficulty: `hard`,
+        type: `multi`,
+        source: `114 學測數學 A（泰宇課堂講義收錄）`,
+        stem: `令 $\\Gamma$ 為坐標平面上 $y = \\sin(\\pi x)$ 在 $0 \\le x \\le 4$ 內之函數圖形。一水平直線 $L: y = k$ 與 $\\Gamma$ 相交，其中三交點 $P(x_1, k)$、$Q(x_2, k)$、$R(x_3, k)$ 滿足 $x_1 < x_2 < x_3 < 3$ 且 $x_2 - x_1 = \\frac{1}{3}$。試選出正確的選項。`,
+        options: [
+          `$k > 0$`,
+          `$L$ 與 $\\Gamma$ 恰有 $3$ 個交點`,
+          `$x_1 + x_2 = 2$`,
+          `$x_3 - x_2 = \\frac{5}{3}$`,
+          `$L$ 與 $\\Gamma$ 所有交點的 $x$ 坐標之和大於 $5$`
+        ],
+        answer: [0, 3, 4],
+        hint1: `先求出 $y = \\sin(\\pi x)$ 的週期為 $T = \\frac{2\\pi}{\\pi} = 2$。在 $0 \\le x \\le 4$ 內恰有 $2$ 個完整週期（$[0, 2]$ 與 $[2, 4]$）。`,
+        hint2: `1. 在 $0 \\le x < 3$ 範圍內，$y = \\sin(\\pi x)$ 包含兩段正向波 $[0, 1], [2, 3]$ 與一段負向波 $[1, 2]$。因為共有三個交點落在 $[0, 3)$ 內，且相鄰交點距為 $\\frac{1}{3} \\ne 1$，故 $k$ 必為正數。<br>2. 由正弦波的左右對稱性，$x_1, x_2$ 對稱於 $x = \\frac{1}{2}$，結合 $x_2 - x_1 = \\frac{1}{3}$ 即可算出所有交點的 $x$ 坐標。`,
+        solution: `因為在 $0 \\le x < 3$ 內至少有 $3$ 個交點且相鄰兩交點距為 $\\frac{1}{3} \\ne 1$，故必為 $k > 0$，(1) 正確。<br>由對稱性，$x_1, x_2 \\in (0, 1)$ 對稱於 $x = \\frac{1}{2}$，故 $x_1 + x_2 = 1$（(3) 錯誤）。聯立 $x_2 - x_1 = \\frac{1}{3}$ 解得 $x_1 = \\frac{1}{3}, x_2 = \\frac{2}{3}$。<br>由週期 $2$ 得第 3、4 交點分別為 $x_3 = 2 + \\frac{1}{3} = \\frac{7}{3}$ 與 $x_4 = 2 + \\frac{2}{3} = \\frac{8}{3}$。<br>因此共 $4$ 個交點（(2) 錯誤）；$x_3 - x_2 = \\frac{7}{3} - \\frac{2}{3} = \\frac{5}{3}$（(4) 正確）；四交點 $x$ 坐標總和為 $\\frac{1+2+7+8}{3} = 6 > 5$（(5) 正確）。故選 (1)(4)(5)。`,
+        conceptTip: `處理水平線與正弦函數的交點問題時，先確認週期與各半波區間，再利用波峰／波谷的對稱軸即可快速求出所有交點坐標之和。`
+      },
+
+      // === 1-4 正餘弦的疊合 ===
+      {
+        id: `Q401`,
+        chapter: `CH1`,
+        unit: `1-4`,
+        difficulty: `easy`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 授課指引（1-4）`,
+        stem: `試求函數 $f(x) = 3\\sin x + 4\\cos x - 2$ 的最大值為 $\\underline{\\quad\\quad}$。（請填入整數）`,
+        answer: [`3`],
+        displayAnswer: `$3$`,
+        hint1: `先對 $3\\sin x + 4\\cos x$ 使用正餘弦疊合公式：$a\\sin x + b\\cos x = \\sqrt{a^2 + b^2}\\sin(x + \\phi)$，找出疊合後的振幅。`,
+        hint2: `1. 計算 $3\\sin x + 4\\cos x$ 的最大值 $\\sqrt{3^2 + 4^2}$。<br>2. 再將這個最大值減去常數 $2$，即為 $f(x)$ 的最大值。`,
+        solution: `由正餘弦疊合公式，$3\\sin x + 4\\cos x = \\sqrt{3^2 + 4^2}\\sin(x + \\phi) = 5\\sin(x + \\phi)$（其中 $\\cos\\phi = \\frac{3}{5}, \\sin\\phi = \\frac{4}{5}$）。<br>因為 $-1 \\le \\sin(x+\\phi) \\le 1$，所以 $3\\sin x + 4\\cos x$ 的最大值為 $5$，減去 $2$ 後，$f(x)$ 的最大值為 $5 - 2 = 3$。`,
+        conceptTip: `對於全實數域的 $a\\sin x + b\\cos x + c$，最大值即為 $\\sqrt{a^2 + b^2} + c$，最小值為 $-\\sqrt{a^2 + b^2} + c$。`
+      },
+      {
+        id: `Q402`,
+        chapter: `CH1`,
+        unit: `1-4`,
+        difficulty: `medium`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 實力評量 A（1-4）`,
+        stem: `已知函數 $y = -\\sin x - a\\cos x$ 的圖形對稱於直線 $x = \\frac{5\\pi}{3}$，試求實數 $a$ 之值為何？`,
+        options: [
+          `$-\\sqrt{3}$`,
+          `$-\\frac{\\sqrt{3}}{3}$`,
+          `$\\frac{\\sqrt{3}}{3}$`,
+          `$\\sqrt{3}$`,
+          `$0$`
+        ],
+        answer: 1,
+        hint1: `正弦函數圖形對稱於最高點或最低點所在的鉛直線！也就是說，函數在 $x = \\frac{5\\pi}{3}$ 處會取得最大值 $\\sqrt{1 + a^2}$ 或最小值 $-\\sqrt{1 + a^2}$。`,
+        hint2: `將 $x = \\frac{5\\pi}{3}$ 代入 $y = -\\sin x - a\\cos x$，令其等於 $\\pm\\sqrt{1 + a^2}$，解出 $a$ 並代回驗證即可（也可以利用對稱軸處導數或直接代點檢驗 $f(\\frac{5\\pi}{3} + t) = f(\\frac{5\\pi}{3} - t)$）。`,
+        solution: `函數 $y = -\\sin x - a\\cos x$ 疊合後振幅為 $\\sqrt{1 + a^2}$。因圖形對稱於 $x = \\frac{5\\pi}{3}$，故在 $x = \\frac{5\\pi}{3}$ 處必取得極值 $\\pm\\sqrt{1 + a^2}$。<br>代入得 $-\\sin\\frac{5\\pi}{3} - a\\cos\\frac{5\\pi}{3} = \\frac{\\sqrt{3}}{2} - \\frac{a}{2} = \\pm\\sqrt{1 + a^2}$。<br>兩邊平方：$\\frac{3 - 2\\sqrt{3}a + a^2}{4} = 1 + a^2 \\Rightarrow 3a^2 + 2\\sqrt{3}a + 1 = 0 \\Rightarrow (\\sqrt{3}a + 1)^2 = 0 \\Rightarrow a = -\\frac{\\sqrt{3}}{3}$，選 (2)。`,
+        conceptTip: `正餘弦疊合函數的對稱軸必通過圖形的波峰或波谷，即該點函數值平方等於振幅的平方。`
+      },
+      {
+        id: `Q403`,
+        chapter: `CH1`,
+        unit: `1-4`,
+        difficulty: `hard`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 授課指引（1-4）`,
+        stem: `設 $0 \\le x \\le \\frac{\\pi}{2}$，試求函數 $f(x) = \\sin x + \\sqrt{3}\\cos x$ 的最小值為 $\\underline{\\quad\\quad}$。（請填入整數）`,
+        answer: [`1`],
+        displayAnswer: `$1$`,
+        hint1: `注意這題有「角度限制」$0 \\le x \\le \\frac{\\pi}{2}$！疊合後不能直接套用 $-\\sqrt{a^2 + b^2}$，必須先算出疊合後角度的實際範圍。`,
+        hint2: `1. 將 $\\sin x + \\sqrt{3}\\cos x$ 疊合為 $2\\sin(x + \\phi)$，先求出輔助角 $\\phi$。<br>2. 由 $0 \\le x \\le \\frac{\\pi}{2}$ 推得 $x + \\phi$ 的區間範圍。<br>3. 在此區間內找出 $\\sin(x + \\phi)$ 的最小值，再乘以 $2$。`,
+        solution: `$f(x) = 2\\left(\\frac{1}{2}\\sin x + \\frac{\\sqrt{3}}{2}\\cos x\\right) = 2\\sin\\left(x + \\frac{\\pi}{3}\\right)$。<br>因為 $0 \\le x \\le \\frac{\\pi}{2}$，所以 $\\frac{\\pi}{3} \\le x + \\frac{\\pi}{3} \\le \\frac{5\\pi}{6}$。<br>在區間 $[\\frac{\\pi}{3}, \\frac{5\\pi}{6}]$ 上，$\\sin\\theta$ 的最小值發生在端點 $\\theta = \\frac{5\\pi}{6}$，其值為 $\\frac{1}{2}$，故 $f(x)$ 最小值為 $2 \\times \\frac{1}{2} = 1$。`,
+        conceptTip: `凡是帶有範圍限制的疊合極值問題，務必先找出「疊合後新角度」的範圍，再觀察單位圓或 $\\sin$ 圖形端點。`
+      },
+
+      // === 2-1 對數 ===
+      {
+        id: `Q501`,
+        chapter: `CH2`,
+        unit: `2-1`,
+        difficulty: `easy`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 課堂講義詳解本（2-1）`,
+        stem: `試求對數運算式 $\\log_2 8 + \\log_3 \\frac{1}{9} - \\log_5 1$ 的值為 $\\underline{\\quad\\quad}$。（請填入整數）`,
+        answer: [`1`],
+        displayAnswer: `$1$`,
+        hint1: `根據對數定義：若 $a^k = b$（$a > 0, a \\ne 1, b > 0$），則 $\\log_a b = k$。試著把各真數改寫成對應底數的次方。`,
+        hint2: `分別化簡三項：$\\log_2(2^3)$、$\\log_3(3^{-2})$ 與 $\\log_5(5^0)$，再依序相加減即可。`,
+        solution: `$\\log_2 8 = \\log_2 2^3 = 3$；$\\log_3 \\frac{1}{9} = \\log_3 3^{-2} = -2$；$\\log_5 1 = 0$。<br>原式 $= 3 + (-2) - 0 = 1$。`,
+        conceptTip: `善用 $\\log_a(a^k) = k$ 與 $\\log_a 1 = 0$，可快速計算基本對數值。`
+      },
+      {
+        id: `Q502`,
+        chapter: `CH2`,
+        unit: `2-1`,
+        difficulty: `medium`,
+        type: `multi`,
+        source: `泰宇高中數學（三）A 習作簿（2-1）`,
+        stem: `若對數 $\\log_{x-1}(5 - x)$ 有意義，試選出所有正確的選項。`,
+        options: [
+          `$x > 1$ 且 $x \\ne 2$`,
+          `$x < 5$`,
+          `若 $x = 3$，則此對數的值為負數`,
+          `若 $x = \\frac{3}{2}$，則此對數的值為負數`,
+          `滿足「有意義」的整數 $x$ 共有 $2$ 個`
+        ],
+        answer: [0, 1, 3, 4],
+        hint1: `對數 $\\log_a b$ 有意義必須同時滿足三個條件：底數 $a > 0$、底數 $a \\ne 1$、真數 $b > 0$。`,
+        hint2: `1. 先解聯立條件：$x - 1 > 0$、$x - 1 \\ne 1$ 與 $5 - x > 0$，列出所有可能的整數 $x$。<br>2. 將 $x = 3$ 與 $x = \\frac{3}{2}$ 分別代入 $\\log_{x-1}(5-x)$ 計算具體數值或正負。`,
+        solution: `(1) 正確：底數需滿足 $x - 1 > 0$ 且 $x - 1 \\ne 1 \\Rightarrow x > 1$ 且 $x \\ne 2$。<br>(2) 正確：真數需滿足 $5 - x > 0 \\Rightarrow x < 5$。<br>(3) 錯誤：$x = 3$ 時，原式 $= \\log_2 2 = 1 > 0$，為正數。<br>(4) 正確：$x = \\frac{3}{2}$ 時，原式 $= \\log_{0.5}(3.5)$，底數小於 $1$ 而真數大於 $1$，故對數值為負數。<br>(5) 正確：滿足 $1 < x < 5$ 且 $x \\ne 2$ 的整數只有 $3, 4$ 共 $2$ 個。故選 (1)(2)(4)(5)。`,
+        conceptTip: `檢驗對數定義域務必「底數大於 0、底數不等於 1、真數大於 0」三條件缺一不可。`
+      },
+      {
+        id: `Q503`,
+        chapter: `CH2`,
+        unit: `2-1`,
+        difficulty: `hard`,
+        type: `single`,
+        source: `111 分科測驗數學甲（泰宇歷屆收錄）`,
+        stem: `設 $a_1, a_2, a_3, a_4$ 是首項為 $10$、公比是 $10$ 的等比數列。令 $b = \\sum_{n=1}^{3} \\log_{a_n} a_{n+1}$，試選出正確的選項。`,
+        options: [
+          `$2 < b \\le 3$`,
+          `$3 < b \\le 4$`,
+          `$4 < b \\le 5$`,
+          `$5 < b \\le 6$`,
+          `$6 < b \\le 7$`
+        ],
+        answer: 2,
+        hint1: `先寫出數列的前四項 $a_1, a_2, a_3, a_4$（分別是 $10$ 的幾次方），再展開連加符號 $\\sum_{n=1}^3$。`,
+        hint2: `展開 $b = \\log_{a_1} a_2 + \\log_{a_2} a_3 + \\log_{a_3} a_4$，利用換底公式或次方性質 $\\log_{10^k}(10^{k+1}) = \\frac{k+1}{k}$ 逐項求出分數並相加。`,
+        solution: `依題意，$a_1 = 10^1, a_2 = 10^2, a_3 = 10^3, a_4 = 10^4$。<br>因此 $b = \\log_{10} 100 + \\log_{100} 1000 + \\log_{1000} 10000 = 2 + \\frac{3}{2} + \\frac{4}{3} = \\frac{12 + 9 + 8}{6} = \\frac{29}{6} \\approx 4.833$。<br>故 $4 < b \\le 5$，選 (3)。`,
+        conceptTip: `運用 $\\log_{a^m}(a^n) = \\frac{n}{m}$ 可瞬間化簡底數與真數皆為同底次方的對數式。`
+      },
+
+      // === 2-2 指數與對數函數圖形 ===
+      {
+        id: `Q601`,
+        chapter: `CH2`,
+        unit: `2-2`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 習作簿（2-2）`,
+        stem: `試問方程式 $2^{-x} + x^2 - 2 = 0$ 共有幾個實數解？`,
+        options: [
+          `$0$ 個`,
+          `$1$ 個`,
+          `$2$ 個`,
+          `$3$ 個`,
+          `$4$ 個`
+        ],
+        answer: 2,
+        hint1: `無法直接代數求解的混合方程式，可移項改寫為 $2^{-x} = -x^2 + 2$，轉化為兩個函數圖形的交點個數。`,
+        hint2: `在坐標平面上畫出指數函數 $y = 2^{-x}$（嚴格遞減，過 $(0, 1)$）與開口向下的拋物線 $y = -x^2 + 2$（頂點 $(0, 2)$，交 $x$ 軸於 $(\\pm\\sqrt{2}, 0)$），數數看共有幾個交點。`,
+        solution: `原方程式等價於求 $y = 2^{-x}$ 與 $y = -x^2 + 2$ 兩圖形的交點個數。<br>在 $x = 0$ 時，$2^0 = 1 < 2$；當 $x \\to \\infty$ 時 $2^{-x} > 0$ 但拋物線下降至負，故在 $x > 0$ 必有 $1$ 交點。在 $x < 0$ 時，指數函數上升且於 $x = -2$ 時 $2^2 = 4 > -(-2)^2 + 2 = -2$，故在 $(-2, 0)$ 內必有 $1$ 交點。共有 $2$ 個實數解，選 (3)。`,
+        conceptTip: `超越方程式（指對數混多項式）求實根個數時，移項拆成兩個熟悉函數描圖看交點是標準解法。`
+      },
+      {
+        id: `Q602`,
+        chapter: `CH2`,
+        unit: `2-2`,
+        difficulty: `medium`,
+        type: `multi`,
+        source: `114 學測數學 A（泰宇歷屆收錄）`,
+        stem: `設實數 $a, b$ 滿足 $\\frac{1}{2} < a < 1 < b < 2$，試選出下列各數中大於 $0$ 的選項。（註：$\\log x$ 表示以 $10$ 為底的常用對數）`,
+        options: [
+          `$\\log(a^2)$`,
+          `$\\log a$`,
+          `$\\log 1$`,
+          `$\\log b$`,
+          `$\\frac{1}{\\log b}$`
+        ],
+        answer: [3, 4],
+        hint1: `函數 $y = \\log x$ 在定義域 $x > 0$ 上為嚴格遞增函數，且以 $x = 1$（對應 $\\log 1 = 0$）作為正負分界點。`,
+        hint2: `分別檢查真數 $a^2$、$a$、$1$、$b$ 與 $1$ 的大小關係，進而判斷 $\\log$ 值的正負；最後檢查選項 (5) 中分母 $\\log b$ 的正負。`,
+        solution: `因為 $\\frac{1}{2} < a < 1 < b < 2$ 且 $y = \\log x$ 嚴格遞增：<br>(1) $0 < a^2 < 1 \\Rightarrow \\log(a^2) < 0$；<br>(2) $a < 1 \\Rightarrow \\log a < 0$；<br>(3) $\\log 1 = 0$（非大於 $0$）；<br>(4) $b > 1 \\Rightarrow \\log b > \\log 1 = 0$，正確；<br>(5) 因 $\\log b > 0$，其倒數 $\\frac{1}{\\log b} > 0$，正確。<br>故選 (4)(5)。`,
+        conceptTip: `底數大於 $1$ 的對數函數，真數大於 $1$ 時函數值為正、真數介於 $0$ 與 $1$ 之間時函數值為負。`
+      },
+      {
+        id: `Q603`,
+        chapter: `CH2`,
+        unit: `2-2`,
+        difficulty: `hard`,
+        type: `multi`,
+        source: `112 分科測驗數學甲（泰宇歷屆收錄）`,
+        stem: `設指數函數 $f(x) = 1.2^x$。試選出正確的選項。`,
+        options: [
+          `$f(0) > 0$`,
+          `$f(10) > 10$`,
+          `坐標平面上，$y = 1.2^x$ 的圖形與直線 $y = x$ 相交`,
+          `坐標平面上，$y = 1.2^x$ 與 $y = \\log(1.2^x)$ 的圖形對稱於直線 $y = x$`,
+          `對任意正實數 $b$，$\\log_{1.2} b \\ne 1.2^b$`
+        ],
+        answer: [0, 2],
+        hint1: `檢驗選項 (2) 可對 $1.2^{10}$ 取常用對數估算（已知 $\\log 2 \\approx 0.3010, \\log 3 \\approx 0.4771$）；檢驗選項 (3) 可利用中間值定理，比較 $x = 0$ 與 $x = 10$ 時 $1.2^x$ 與 $x$ 的大小關係。`,
+        hint2: `1. 注意選項 (4) 與反函數對稱性質：$y = a^x$ 的反函數是以 $a$ 為底的對數 $y = \\log_a x$，而非 $\\log(a^x)$。<br>2. 由選項 (3) 若 $y = 1.2^x$ 與 $y = x$ 有交點 $(t, t)$，則 $t$ 是否滿足 $1.2^t = \\log_{1.2} t$？由此判斷選項 (5)。`,
+        solution: `(1) 正確：$f(0) = 1.2^0 = 1 > 0$。<br>(2) 錯誤：$\\log(1.2^{10}) = 10\\log\\frac{6}{5} = 10(\\log 2 + \\log 3 - 1 + \\log 2) \\approx 10(0.0791) = 0.791 < 1$，故 $1.2^{10} < 10$。<br>(3) 正確：在 $x = 0$ 時 $1.2^0 = 1 > 0$；在 $x = 10$ 時 $1.2^{10} < 10$，由連續函數勘根定理知兩圖形在 $(0, 10)$ 必相交。<br>(4) 錯誤：對稱於 $y = x$ 的是 $y = \\log_{1.2} x$，而非 $y = \\log(1.2^x) = x\\log 1.2$（一條直線）。<br>(5) 錯誤：設 (3) 的交點為 $(t, t)$（其中 $t > 0$），則 $1.2^t = t$ 且 $\\log_{1.2} t = t$，故存在 $b = t$ 使兩者相等。故選 (1)(3)。`,
+        conceptTip: `底數與 $1$ 相近的指數函數 $y = a^x$ 可能與直線 $y = x$ 相交，而指對數互為反函數對稱於 $y = x$ 的核心性質是解決跨式比大小的利器。`
+      },
+
+      // === 2-3 指數與對數的應用 ===
+      {
+        id: `Q701`,
+        chapter: `CH2`,
+        unit: `2-3`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 實力評量 B（2-3）`,
+        stem: `已知 $\\log 2 \\approx 0.3010$、$\\log 3 \\approx 0.4771$，試問 $6^{20}$ 是幾位數？`,
+        options: [
+          `$14$ 位數`,
+          `$15$ 位數`,
+          `$16$ 位數`,
+          `$17$ 位數`,
+          `$18$ 位數`
+        ],
+        answer: 2,
+        hint1: `求正整數的位數可先取常用對數 $\\log(6^{20})$，將結果寫成「首數（整數部分）$n$ $+$ 尾數（$0 \\le m < 1$）」的形式，則該數為 $n + 1$ 位數。`,
+        hint2: `利用 $\\log 6 = \\log(2 \\times 3) = \\log 2 + \\log 3$ 先算出 $\\log 6$，再乘以 $20$，觀察整數部分（首數）後加 $1$ 即可。`,
+        solution: `$\\log(6^{20}) = 20\\log(2 \\times 3) = 20(\\log 2 + \\log 3) \\approx 20(0.3010 + 0.4771) = 20 \\times 0.7781 = 15.562$。<br>因此 $6^{20} = 10^{0.562} \\times 10^{15}$，其中 $1 < 10^{0.562} < 10$，故 $6^{20}$ 為 $15 + 1 = 16$ 位數，選 (3)。`,
+        conceptTip: `科學記號 $a \\times 10^n$（$1 \\le a < 10$）的位數為 $n + 1$，而 $n$ 即為 $\\log$ 值的整數部分（首數）。`
+      },
+      {
+        id: `Q702`,
+        chapter: `CH2`,
+        unit: `2-3`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `114 學測數學 B（泰宇課堂講義收錄）`,
+        stem: `已知紫外線強度以 UVI 數值表示（$1$ 單位 UVI 相當於每平方公尺 $100$ 焦耳），且 UVI 數值與所在高度呈指數關係：高度每上升 $300$ 公尺，其 UVI 數值增加上升前的 $4\\%$。若地平面上接收到每平方公尺 $400$ 焦耳的紫外線，則到了離地平面 $4500$ 公尺高的山上，接收到紫外線的 UVI 數值為下列哪一個選項？`,
+        options: [
+          `$4(1 + 0.04 \\times 15)$`,
+          `$4(1 + 0.04^{15})$`,
+          `$4(1 + 0.04)^{15}$`,
+          `$4 \\times 100(1 + 0.04)^{15}$`,
+          `$4 \\times 100(1 + 0.04^{45})$`
+        ],
+        answer: 2,
+        hint1: `先將地平面的能量「每平方公尺 $400$ 焦耳」換算為起始 UVI 數值，再計算上升 $4500$ 公尺一共經歷了幾次「$300$ 公尺」的複利式增長。`,
+        hint2: `1. 起始 UVI $= \\frac{400}{100}$。<br>2. 總次數 $n = \\frac{4500}{300}$。<br>3. 每上升一次乘以 $(1 + 0.04)$，共乘以 $n$ 次。`,
+        solution: `地平面每平方公尺 $400$ 焦耳相當於 $4$ 單位 UVI。高度 $4500$ 公尺共上升了 $\\frac{4500}{300} = 15$ 個 $300$ 公尺。<br>每上升一個 $300$ 公尺，UVI 變為原本的 $(1 + 0.04)$ 倍，故 $4500$ 公尺高的 UVI 數值為 $4(1 + 0.04)^{15}$，選 (3)。`,
+        conceptTip: `指數成長模型中，固定間隔增加 $r$ 比例即相當於公比 $(1 + r)$ 的等比數列，切勿與線性成長混淆。`
+      },
+      {
+        id: `Q703`,
+        chapter: `CH2`,
+        unit: `2-3`,
+        difficulty: `medium`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 實力評量 B（2-3）`,
+        stem: `放射性物質的半衰期定義為「每經過時間 $T$，質量衰退成原來的一半」。鉛製容器中有 $A, B$ 兩種放射性物質，開始記錄時質量相同，經過 $120$ 小時後，容器中 $A$ 物質的質量為 $B$ 物質的 $4$ 倍。已知 $A$ 物質的半衰期為 $12$ 小時，試問 $B$ 物質的半衰期為 $\\underline{\\quad\\quad}$ 小時。（請填入整數）`,
+        answer: [`10`],
+        displayAnswer: `$10$`,
+        hint1: `設起始質量皆為 $M_0$，經過 $t$ 小時後，半衰期為 $T$ 的物質剩餘質量為 $M_0 \\left(\\frac{1}{2}\\right)^{\\frac{t}{T}}$。`,
+        hint2: `1. 寫出 $120$ 小時後 $A$ 與 $B$ 的剩餘質量表達式（設 $B$ 的半衰期為 $T_B$）。<br>2. 依題意「$A$ 的質量 $= 4 \\times B$ 的質量」列式，將 $4$ 化為 $\\left(\\frac{1}{2}\\right)^{-2}$，比較底數 $\\frac{1}{2}$ 的指數即可解出 $T_B$。`,
+        solution: `設起始質量均為 $M$，$B$ 的半衰期為 $T_B$ 小時。<br>經過 $120$ 小時後，$A$ 剩餘 $M\\left(\\frac{1}{2}\\right)^{\\frac{120}{12}}$，$B$ 剩餘 $M\\left(\\frac{1}{2}\\right)^{\\frac{120}{T_B}}$。<br>由題意 $M\\left(\\frac{1}{2}\\right)^{10} = 4 \\cdot M\\left(\\frac{1}{2}\\right)^{\\frac{120}{T_B}} = \\left(\\frac{1}{2}\\right)^{\\frac{120}{T_B} - 2} M$。<br>比較指數得 $10 = \\frac{120}{T_B} - 2 \\Rightarrow \\frac{120}{T_B} = 12 \\Rightarrow T_B = 10$（小時）。`,
+        conceptTip: `半衰期問題一律把倍數寫成 $2$ 或 $\\frac{1}{2}$ 的次方，利用指數一對一性質直接比對次方數。`
+      },
+      {
+        id: `Q704`,
+        chapter: `CH2`,
+        unit: `2-3`,
+        difficulty: `hard`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 習作簿（2-3）`,
+        stem: `試解對數不等式 $\\log_{0.5}(x^2 - 4x + 3) \\ge -3$，若解的範圍為 $a \\le x < b$ 或 $c < x \\le d$，則 $a + b + c + d =$ $\\underline{\\quad\\quad}$。（請填入整數）`,
+        answer: [`8`],
+        displayAnswer: `$8$`,
+        hint1: `解對數不等式有兩大步驟缺一不可：(1) 真數必須大於 $0$；(2) 注意底數 $0.5$ 小於 $1$，去對數時不等號必須「變向」！`,
+        hint2: `1. 先解真數條件：$x^2 - 4x + 3 > 0$。<br>2. 將右側 $-3$ 化為 $\\log_{0.5}(0.5^{-3}) = \\log_{0.5} 8$，因底數 $0.5 < 1$ 故得 $x^2 - 4x + 3 \\le 8$。<br>3. 求兩個不等式解集合的交集，寫出 $a, b, c, d$ 並相加。`,
+        solution: `步驟一（真數大於 0）：$x^2 - 4x + 3 > 0 \\Rightarrow (x-1)(x-3) > 0 \\Rightarrow x < 1$ 或 $x > 3$。<br>步驟二（底數 $0.5 < 1$ 遞減變向）：$\\log_{0.5}(x^2 - 4x + 3) \\ge \\log_{0.5} 8 \\Rightarrow x^2 - 4x + 3 \\le 8 \\Rightarrow x^2 - 4x - 5 \\le 0 \\Rightarrow (x-5)(x+1) \\le 0 \\Rightarrow -1 \\le x \\le 5$。<br>取交集得 $-1 \\le x < 1$ 或 $3 < x \\le 5$，故 $a=-1, b=1, c=3, d=5$，總和 $a+b+c+d = 8$。`,
+        conceptTip: `對數不等式最常見的錯誤是忘記「真數 $>0$」或底數介於 $0$ 與 $1$ 時忘記「不等號反轉」。`
+      },
+
+      // === 3-1 向量的基本運算 ===
+      {
+        id: `Q801`,
+        chapter: `CH3`,
+        unit: `3-1`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `112 分科測驗數學甲（泰宇歷屆收錄）`,
+        stem: `坐標平面上，一質點由點 $(-3, -2)$ 出發，沿著向量 $(a, 1)$ 的方向移動 $5$ 單位長之後剛好抵達 $x$ 軸，其中 $a$ 為正實數。試問 $a$ 值等於下列哪一個選項？`,
+        options: [
+          `$\\frac{\\sqrt{13}}{2}$`,
+          `$2$`,
+          `$\\sqrt{5}$`,
+          `$\\frac{\\sqrt{21}}{2}$`,
+          `$2\\sqrt{6}$`
+        ],
+        answer: 3,
+        hint1: `從 $y = -2$ 移動到 $x$ 軸（$y = 0$），代表質點在垂直方向的位移分量為 $+2$，而總移動距離（位移向量長度）為 $5$。`,
+        hint2: `設位移向量為 $(\\Delta x, 2)$，利用畢氏定理 $(\\Delta x)^2 + 2^2 = 5^2$ 求出水平位移 $\\Delta x > 0$（因 $a > 0$）。由於位移向量與 $(a, 1)$ 同向平行，比例 $\\frac{a}{\\Delta x} = \\frac{1}{2}$ 即可解出 $a$。`,
+        solution: `設質點抵達 $x$ 軸的點為 $R(x_0, 0)$，則位移向量 $\\vec{QR} = (x_0 + 3, 2)$，其長度為 $5$，故 $(x_0+3)^2 + 2^2 = 5^2 \\Rightarrow x_0+3 = \\pm\\sqrt{21}$。<br>因位移方向與 $(a, 1)$ 相同且 $a > 0$，故 $(x_0 + 3, 2) = (\\sqrt{21}, 2) = 2\\left(\\frac{\\sqrt{21}}{2}, 1\\right)$，因此 $a = \\frac{\\sqrt{21}}{2}$，選 (4)。`,
+        conceptTip: `向量沿指定方向移動固定距離的問題，可直接利用「向量長度比例」與「分量比例相等」求解。`
+      },
+      {
+        id: `Q802`,
+        chapter: `CH3`,
+        unit: `3-1`,
+        difficulty: `easy`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 課堂講義（3-1）`,
+        stem: `坐標平面上有一點 $A(1, 1)$ 及向量 $\\vec{v} = (3, 4)$，若點 $A$ 沿著 $\\vec{v}$ 的方向移動 $3$ 單位長至點 $B$，且點 $B$ 的坐標為 $(p, q)$，試求 $p + q$ 的值為 $\\underline{\\quad\\quad}$。（化為最簡分數或小數）`,
+        answer: [`31/5`, `6.2`, `\\frac{31}{5}`],
+        displayAnswer: `$\\frac{31}{5}$（或 $6.2$）`,
+        hint1: `要沿著 $\\vec{v}$ 的方向移動 $3$ 單位，可先求 $\\vec{v}$ 的「單位向量」$\\frac{\\vec{v}}{|\\vec{v}|}$，再乘以移動距離 $3$ 得到位移向量 $\\vec{AB}$。`,
+        hint2: `1. 計算 $|\\vec{v}| = \\sqrt{3^2 + 4^2}$。<br>2. 寫出 $\\vec{AB} = \\frac{3}{|\\vec{v}|}(3, 4)$。<br>3. 利用 $B = A + \\vec{AB}$ 算出 $p$ 與 $q$，再相加即可。`,
+        solution: `$|\\vec{v}| = \\sqrt{3^2 + 4^2} = 5$，因此同方向的單位向量為 $\\frac{1}{5}(3, 4)$。<br>移動 $3$ 單位的位移向量為 $\\vec{AB} = \\frac{3}{5}(3, 4) = \\left(\\frac{9}{5}, \\frac{12}{5}\\right)$。<br>故 $B = (1, 1) + \\left(\\frac{9}{5}, \\frac{12}{5}\\right) = \\left(\\frac{14}{5}, \\frac{17}{5}\\right)$，所以 $p + q = \\frac{14 + 17}{5} = \\frac{31}{5}$（$6.2$）。`,
+        conceptTip: `「沿某向量 $\\vec{v}$ 方向移動 $k$ 單位」的位移向量必為 $k \\cdot \\frac{\\vec{v}}{|\\vec{v}|}$。`
+      },
+      {
+        id: `Q803`,
+        chapter: `CH3`,
+        unit: `3-1`,
+        difficulty: `medium`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 實力評量 B（3-1）`,
+        stem: `已知點 $C$ 在線段 $AB$ 上，滿足 $\\overline{AC} : \\overline{CB} = 2 : 3$。若直線 $AB$ 外一點 $O$ 滿足 $\\vec{OC} = x\\vec{OA} + y\\vec{OB}$，則 $x - y$ 的值為 $\\underline{\\quad\\quad}$。（化為最簡分數或小數）`,
+        answer: [`1/5`, `0.2`, `\\frac{1}{5}`],
+        displayAnswer: `$\\frac{1}{5}$（或 $0.2$）`,
+        hint1: `請使用向量的「分點公式」：若點 $C$ 在線段 $AB$ 上且 $\\overline{AC}:\\overline{CB} = m:n$，則 $\\vec{OC} = \\frac{n}{m+n}\\vec{OA} + \\frac{m}{m+n}\\vec{OB}$（注意交叉對應的係數位置！）。`,
+        hint2: `將 $m = 2, n = 3$ 代入分點公式找出 $x$ 與 $y$（可檢查 $x + y$ 必須等於 $1$），最後計算 $x - y$。`,
+        solution: `由向量分點公式得 $\\vec{OC} = \\frac{3}{2+3}\\vec{OA} + \\frac{2}{2+3}\\vec{OB} = \\frac{3}{5}\\vec{OA} + \\frac{2}{5}\\vec{OB}$。<br>因 $\\vec{OA}, \\vec{OB}$ 不平行，係數唯一，故 $x = \\frac{3}{5}, y = \\frac{2}{5}$，因此 $x - y = \\frac{3}{5} - \\frac{2}{5} = \\frac{1}{5}$（$0.2$）。`,
+        conceptTip: `分點公式記憶口訣：「離誰越近，誰的權重越大」，因此對邊比例交叉乘到對面向量。`
+      },
+      {
+        id: `Q804`,
+        chapter: `CH3`,
+        unit: `3-1`,
+        difficulty: `hard`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 實力評量 B（3-1）`,
+        stem: `在坐標平面上，有一個圓心在原點 $O$、半徑為 $5$ 的圓形池塘。小海從池塘邊界點 $(-5, 0)$ 處乘坐快艇往向量 $(2, 1)$ 方向直線前進，直到碰到池塘邊界另一點 $P$ 停下來。試問點 $P$ 的坐標為何？`,
+        options: [
+          `$(3, 4)$`,
+          `$(4, 3)$`,
+          `$(-1, 2)$`,
+          `$(1, 3)$`,
+          `$(5, 5)$`
+        ],
+        answer: 0,
+        hint1: `快艇路線為通過 $(-5, 0)$ 且方向向量為 $(2, 1)$ 的直線，可寫成直線參數式 $P(-5 + 2t, t)$（其中 $t > 0$）。`,
+        hint2: `因為停在池塘邊界上，點 $P$ 必滿足圓方程式 $x^2 + y^2 = 25$。將 $(-5 + 2t, t)$ 代入圓方程式解出 $t > 0$，再代回求出 $P$ 點坐標。`,
+        solution: `設直線參數式為 $x = -5 + 2t, y = t$（$t > 0$）。<br>代入圓方程式 $x^2 + y^2 = 25$ 得 $(-5 + 2t)^2 + t^2 = 25 \\Rightarrow 5t^2 - 20t + 25 = 25 \\Rightarrow 5t(t - 4) = 0$。<br>因 $t > 0$，得 $t = 4$，代回參數式得 $P(-5 + 8, 4) = (3, 4)$，選 (1)。`,
+        conceptTip: `動點沿特定向量方向直線運動與圓或線段相交時，利用「直線參數式」代入幾何方程式最為俐落。`
+      },
+
+      // === 3-2 平面向量的內積 ===
+      {
+        id: `Q901`,
+        chapter: `CH3`,
+        unit: `3-2`,
+        difficulty: `easy`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 課本（3-2）`,
+        stem: `已知平面上兩向量 $\\vec{a} = (2, -1)$、$\\vec{b} = (3, 4)$，試求 $\\vec{a} \\cdot \\vec{b}$ 的值為 $\\underline{\\quad\\quad}$。（請填入整數）`,
+        answer: [`2`],
+        displayAnswer: `$2$`,
+        hint1: `回想平面向量的坐標內積定義：若 $\\vec{a} = (x_1, y_1)$、$\\vec{b} = (x_2, y_2)$，則 $\\vec{a} \\cdot \\vec{b} = x_1 x_2 + y_1 y_2$。`,
+        hint2: `將兩向量的 $x$ 分量相乘、$y$ 分量相乘，再將兩個乘積相加即可（注意負號）。`,
+        solution: `$\\vec{a} \\cdot \\vec{b} = 2 \\times 3 + (-1) \\times 4 = 6 - 4 = 2$。`,
+        conceptTip: `兩向量的內積結果是一個「純量」（實數），不是向量。`
+      },
+      {
+        id: `Q902`,
+        chapter: `CH3`,
+        unit: `3-2`,
+        difficulty: `medium`,
+        type: `multi`,
+        source: `114 學測數學 A（泰宇歷屆收錄）`,
+        stem: `在 $\\triangle ABC$ 中，$\\overline{AB} = 6$、$\\overline{AC} = 5$、$\\overline{BC} = 4$。令 $\\overline{AB}$ 中點為 $D$，$P$ 為 $\\angle ABC$ 之角平分線與 $\\overline{CD}$ 之交點。試選出正確的選項。`,
+        options: [
+          `$\\overline{CP} = \\frac{3}{7}\\overline{CD}$`,
+          `$\\vec{AP} = \\frac{3}{7}\\vec{AB} + \\frac{2}{7}\\vec{AC}$`,
+          `$\\cos\\angle BAC = \\frac{3}{4}$`,
+          `$\\triangle ACP$ 面積為 $\\frac{15}{14}\\sqrt{7}$`,
+          `$\\vec{AP} \\cdot \\vec{AC} = \\frac{120}{7}$`
+        ],
+        answer: [2, 3, 4],
+        hint1: `在 $\\triangle BCD$ 中，$\\overline{BP}$ 是 $\\angle CBD$ 的角平分線！請利用「內分比性質」求 $\\overline{CP} : \\overline{PD}$，並以餘弦定理計算 $\\cos\\angle BAC$。`,
+        hint2: `1. $D$ 為 $\\overline{AB}$ 中點，故 $\\overline{BD} = 3$。由內分比知 $\\overline{CP}:\\overline{PD} = \\overline{CB}:\\overline{BD} = 4:3$，再以分點公式把 $\\vec{AP}$ 寫成 $\\vec{AC}$ 與 $\\vec{AD} = \\frac{1}{2}\\vec{AB}$ 的線性組合。<br>2. 算面積可用 $\\frac{4}{7} \\triangle ACD = \\frac{2}{7} \\triangle ABC$；算 $\\vec{AP} \\cdot \\vec{AC}$ 可將線性組合直接與 $\\vec{AC}$ 作內積。`,
+        solution: `(1) 錯誤：$\\overline{BD} = 3$，由角平分線內分比知 $\\overline{CP}:\\overline{PD} = 4:3$，故 $\\overline{CP} = \\frac{4}{7}\\overline{CD}$。<br>(2) 錯誤：由分點公式 $\\vec{AP} = \\frac{3}{7}\\vec{AC} + \\frac{4}{7}\\vec{AD} = \\frac{3}{7}\\vec{AC} + \\frac{2}{7}\\vec{AB}$。<br>(3) 正確：由餘弦定理 $\\cos\\angle BAC = \\frac{5^2+6^2-4^2}{2\\cdot 5\\cdot 6} = \\frac{45}{60} = \\frac{3}{4}$。<br>(4) 正確：$\\sin\\angle BAC = \\frac{\\sqrt{7}}{4}$，故 $\\triangle ACP = \\frac{2}{7} \\cdot \\frac{1}{2}(5)(6)\\frac{\\sqrt{7}}{4} = \\frac{15\\sqrt{7}}{14}$。<br>(5) 正確：$\\vec{AP}\\cdot\\vec{AC} = \\left(\\frac{3}{7}\\vec{AC}+\\frac{2}{7}\\vec{AB}\\right)\\cdot\\vec{AC} = \\frac{3}{7}(25) + \\frac{2}{7}(5)(6)\\left(\\frac{3}{4}\\right) = \\frac{75 + 45}{7} = \\frac{120}{7}$。故選 (3)(4)(5)。`,
+        conceptTip: `三角形內線段交點與向量結合時，先用平面幾何（中點、角平分線內分比）定出比例，再轉回向量分點公式展開內積。`
+      },
+      {
+        id: `Q903`,
+        chapter: `CH3`,
+        unit: `3-2`,
+        difficulty: `medium`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 課本（3-2）`,
+        stem: `設 $|\\vec{a}| = 4$、$|\\vec{b}| = 3$，且 $\\vec{a}$ 與 $\\vec{b}$ 的夾角為 $60^\\circ$。當實數 $t$ 變動時，$|\\vec{a} + t\\vec{b}|$ 的最小值為 $\\underline{\\quad\\quad}$。（若含根號請寫如 <code>2sqrt(3)</code> 或 <code>2\\sqrt{3}</code>）`,
+        answer: [`2sqrt(3)`, `2\\sqrt{3}`, `sqrt(12)`, `\\sqrt{12}`],
+        displayAnswer: `$2\\sqrt{3}$`,
+        hint1: `求向量長度的極值，通常先計算長度的「平方」：$|\\vec{a} + t\\vec{b}|^2 = (\\vec{a} + t\\vec{b}) \\cdot (\\vec{a} + t\\vec{b})$，展開為關於 $t$ 的二次函數。`,
+        hint2: `1. 先算 $\\vec{a}\\cdot\\vec{b} = |\\vec{a}||\\vec{b}|\\cos 60^\\circ$。<br>2. 將 $|\\vec{a}+t\\vec{b}|^2 = |\\vec{a}|^2 + 2t(\\vec{a}\\cdot\\vec{b}) + t^2|\\vec{b}|^2$ 配方求最小值，最後記得「開根號」才是長度最小值！`,
+        solution: `$\\vec{a}\\cdot\\vec{b} = 4 \\times 3 \\times \\frac{1}{2} = 6$。<br>$| \\vec{a} + t\\vec{b} |^2 = |\\vec{a}|^2 + 2t(\\vec{a}\\cdot\\vec{b}) + t^2|\\vec{b}|^2 = 16 + 12t + 9t^2 = 9\\left(t + \\frac{2}{3}\\right)^2 + 12$。<br>故平方的最小值為 $12$，因此 $|\\vec{a} + t\\vec{b}|$ 的最小值為 $\\sqrt{12} = 2\\sqrt{3}$。`,
+        conceptTip: `碰到含參數的向量長度極值，透過「平方轉成內積二次式再配方」是最穩定通用的做法，開根號前別忘了它代表距離！`
+      },
+      {
+        id: `Q904`,
+        chapter: `CH3`,
+        unit: `3-2`,
+        difficulty: `hard`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 課本（3-2）`,
+        stem: `設實數 $x, y$ 滿足 $3x + 4y + 5 = 0$，試求 $x^2 + y^2 + 1$ 的最小值為 $\\underline{\\quad\\quad}$。（請填入整數）`,
+        answer: [`2`],
+        displayAnswer: `$2$`,
+        hint1: `觀察目標式 $x^2 + y^2$ 與條件式 $3x + 4y = -5$，可直接聯想到「柯西不等式」，或者幾何上的「原點到直線的最短距離平方」。`,
+        hint2: `方法一（柯西不等式）：套用 $(3^2 + 4^2)(x^2 + y^2) \\ge (3x + 4y)^2$，先算出 $x^2 + y^2$ 的最小值，再加 $1$。<br>方法二（幾何距離）：求原點 $(0, 0)$ 到直線 $3x + 4y + 5 = 0$ 的距離 $d$，則 $x^2 + y^2$ 的最小值為 $d^2$。`,
+        solution: `由柯西不等式：$(x^2 + y^2)(3^2 + 4^2) \\ge (3x + 4y)^2$。<br>將 $3x + 4y = -5$ 代入得 $25(x^2 + y^2) \\ge (-5)^2 = 25 \\Rightarrow x^2 + y^2 \\ge 1$。<br>因此 $x^2 + y^2 + 1$ 的最小值為 $1 + 1 = 2$。`,
+        conceptTip: `二維柯西不等式 $(a_1^2+a_2^2)(b_1^2+b_2^2) \\ge (a_1b_1+a_2b_2)^2$ 源自內積性質 $|\\vec{u}|^2|\\vec{v}|^2 \\ge (\\vec{u}\\cdot\\vec{v})^2$，兩者幾何意義相通。`
+      },
+
+      // === 3-3 行列式與面積 ===
+      {
+        id: `Q1001`,
+        chapter: `CH3`,
+        unit: `3-3`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 實力評量 A（3-3）`,
+        stem: `已知二階行列式 $\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} = 3$ 且 $\\begin{vmatrix} e & f \\\\ c & d \\end{vmatrix} = 2$，試求 $\\begin{vmatrix} 4a + 3e & 4b + 3f \\\\ c & d \\end{vmatrix}$ 的值為何？`,
+        options: [
+          `$6$`,
+          `$12$`,
+          `$15$`,
+          `$18$`,
+          `$24$`
+        ],
+        answer: 3,
+        hint1: `利用二階行列式的「線性性質」：若某一列（此處為第一列）是兩個向量的線性組合，可將該列拆成兩個行列式相加，再將倍數提出。`,
+        hint2: `將所求行列式沿第一列拆開成 $4\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} + 3\\begin{vmatrix} e & f \\\\ c & d \\end{vmatrix}$，代入已知值計算即可。`,
+        solution: `由行列式的線性性質：<br>$\\begin{vmatrix} 4a + 3e & 4b + 3f \\\\ c & d \\end{vmatrix} = \\begin{vmatrix} 4a & 4b \\\\ c & d \\end{vmatrix} + \\begin{vmatrix} 3e & 3f \\\\ c & d \\end{vmatrix} = 4\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} + 3\\begin{vmatrix} e & f \\\\ c & d \\end{vmatrix} = 4(3) + 3(2) = 18$，選 (4)。`,
+        conceptTip: `行列式對單一列（或單一行）具有可拆開相加及提出公因數的線性性質，計算時可大幅簡化數字。`
+      },
+      {
+        id: `Q1002`,
+        chapter: `CH3`,
+        unit: `3-3`,
+        difficulty: `easy`,
+        type: `multi`,
+        source: `泰宇高中數學（三）A 習作簿（3-3）`,
+        stem: `關於二階行列式的性質，試選出所有正確的選項。`,
+        options: [
+          `$\\begin{vmatrix} 2a & 2b \\\\ 2c & 2d \\end{vmatrix} = 2\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}$`,
+          `$\\begin{vmatrix} a & c \\\\ b & d \\end{vmatrix} = \\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}$`,
+          `$\\begin{vmatrix} a+1 & b+1 \\\\ c & d \\end{vmatrix} = \\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} + 1$`,
+          `$\\begin{vmatrix} b & a \\\\ d & c \\end{vmatrix} = -\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}$`,
+          `$\\begin{vmatrix} c & d \\\\ a & b \\end{vmatrix} = -\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}$`
+        ],
+        answer: [1, 3, 4],
+        hint1: `請依行列式的四大運算性質逐項核對：(1) 每一列各自提出公因數；(2) 行列互換（轉置）值不變；(3) 兩行或兩列對調差一負號。`,
+        hint2: `特別注意選項 (1) 中兩列同時有公因數 $2$ 應該提出幾個 $2$？選項 (3) 中常數 $1$ 不能直接移出行列式外，試著直接展開 $ad - bc$ 檢驗！`,
+        solution: `(1) 錯誤：第一、二列各提出一個 $2$，應等於 $4\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}$。<br>(2) 正確：行列互換（轉置），行列式值不變。<br>(3) 錯誤：左式拆開應為 $\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix} + \\begin{vmatrix} 1 & 1 \\\\ c & d \\end{vmatrix}$，後者為 $d - c$ 而非 $1$。<br>(4) 正確：兩行互換，值差負號。<br>(5) 正確：兩列互換，值差負號。故選 (2)(4)(5)。`,
+        conceptTip: `提取公因數是「逐列（或逐行）」提出，整個 $2\\times 2$ 行列式乘以 $k$ 倍，值會變為 $k^2$ 倍。`
+      },
+      {
+        id: `Q1003`,
+        chapter: `CH3`,
+        unit: `3-3`,
+        difficulty: `medium`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 習作簿（3-3）`,
+        stem: `設 $a$ 為實數，若齊次二元一次聯立方程組 $\\begin{cases} (a-3)x + 2y = 0 \\\\ 4x + (a-1)y = 0 \\end{cases}$ 有異於 $(0, 0)$ 的解，則 $a$ 的所有可能值之和為 $\\underline{\\quad\\quad}$。（請填入整數）`,
+        answer: [`4`],
+        displayAnswer: `$4$`,
+        hint1: `齊次方程組（常數項皆為 $0$）必有 $(0, 0)$ 這組解；若還有其他異於 $(0, 0)$ 的解，代表兩直線重合（無限多組解），因此係數行列式 $\\Delta$ 必須等於 $0$。`,
+        hint2: `列出係數行列式 $\\begin{vmatrix} a-3 & 2 \\\\ 4 & a-1 \\end{vmatrix} = 0$，展開為一元二次方程式。既要求所有可能值之和，可直接解出 $a$ 或用根與係數關係（注意不要漏掉檢查負號）。`,
+        solution: `方程組有異於 $(0, 0)$ 的解，即有無限多組解，故係數行列式 $\\Delta = 0$。<br>$\\begin{vmatrix} a-3 & 2 \\\\ 4 & a-1 \\end{vmatrix} = (a-3)(a-1) - 8 = a^2 - 4a - 5 = 0$。<br>解得 $a = 5$ 或 $a = -1$，故所有可能值之和為 $5 + (-1) = 4$（亦可直接由根與係數得兩根和為 $4$）。`,
+        conceptTip: `齊次方程組只要 $\\Delta = 0$ 就不可能無解（因為至少有 $(0,0)$），必為無限多組解。`
+      },
+      {
+        id: `Q1004`,
+        chapter: `CH3`,
+        unit: `3-3`,
+        difficulty: `hard`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 課本（3-3）`,
+        stem: `坐標平面上 $O$ 為原點，設 $\\vec{u} = (1, 2)$、$\\vec{v} = (3, 4)$。令 $\\Omega$ 為滿足 $\\vec{OP} = x\\vec{u} + y\\vec{v}$ 的所有點 $P$ 所形成的區域，其中 $\\frac{1}{2} \\le x \\le 1$、$-3 \\le y \\le \\frac{1}{2}$，則 $\\Omega$ 的面積為 $\\underline{\\quad\\quad}$ 平方單位。（化為最簡分數或小數）`,
+        answer: [`7/2`, `3.5`, `\\frac{7}{2}`],
+        displayAnswer: `$\\frac{7}{2}$（或 $3.5$）`,
+        hint1: `$\\vec{OP} = x\\vec{u} + y\\vec{v}$ 所張出的區域 $\\Omega$ 是一個平行四邊形！若 $0 \\le x \\le 1, 0 \\le y \\le 1$，面積就是 $|\\det(\\vec{u}, \\vec{v})|$；若係數分別縮放為區間長度 $\\Delta x$ 與 $\\Delta y$，面積也會等比例縮放。`,
+        hint2: `1. 先計算 $\\vec{u}$ 與 $\\vec{v}$ 所張成基本平行四邊形的面積 $\\left|\\begin{vmatrix} 1 & 2 \\\\ 3 & 4 \\end{vmatrix}\\right|$。<br>2. 分別算出 $x$ 的區間長度（$1 - \\frac{1}{2}$）與 $y$ 的區間長度（$\\frac{1}{2} - (-3)$）。<br>3. 將基本面積乘以兩區間長度的乘積即可。`,
+        solution: `$\\vec{u} = (1, 2)$ 與 $\\vec{v} = (3, 4)$ 所張成的平行四邊形面積為 $\\left|\\begin{vmatrix} 1 & 2 \\\\ 3 & 4 \\end{vmatrix}\\right| = |4 - 6| = 2$。<br>區域 $\\Omega$ 中，$x$ 跨度為 $1 - \\frac{1}{2} = \\frac{1}{2}$，$y$ 跨度為 $\\frac{1}{2} - (-3) = \\frac{7}{2}$。<br>因此 $\\Omega$ 的面積為 $\\frac{1}{2} \\times \\frac{7}{2} \\times 2 = \\frac{7}{2}$ 平方單位。`,
+        conceptTip: `線性組合 $\\alpha\\vec{u} + \\beta\\vec{v}$ 掃出的平行四邊形面積，等於「兩參數區間長度的乘積」再乘以「$\\vec{u}, \\vec{v}$ 行列式絕對值」。`
+      },
+
+      // === 補充各單元易/中/難題目，確保單選單一單元也能抽滿 5 題（並儘量豐富多選與填充）===
+      {
+        id: `Q105`,
+        chapter: `CH1`,
+        unit: `1-1`,
+        difficulty: `medium`,
+        type: `multi`,
+        source: `泰宇高中數學（三）A 實力評量 A（1-1）`,
+        stem: `下列關於弧度與三角函數值的大小關係，試選出所有正確的選項。`,
+        options: [
+          `$\\sin 1 > \\sin 2$`,
+          `$\\cos 1 > \\cos 2$`,
+          `$\\sin 1 > \\cos 1$`,
+          `$\\sin 3 > 0$`,
+          `$\\cos 4 > 0$`
+        ],
+        answer: [1, 2, 3],
+        hint1: `先定位幾個整數弧度所在的象限（使用 $\\frac{\\pi}{4} \\approx 0.785$、$\\frac{\\pi}{2} \\approx 1.57$、$\\pi \\approx 3.14$、$\\frac{3\\pi}{2} \\approx 4.71$）。`,
+        hint2: `1. $1$ 弳落在 $(\\frac{\\pi}{4}, \\frac{\\pi}{2})$，比較 $\\sin 1$ 與 $\\cos 1$ 的大小。<br>2. $2$ 弳在第二象限（$\\approx 114.6^\\circ$），可轉換成第一象限對稱角 $180^\\circ - 114.6^\\circ = 65.4^\\circ$（大於 $1$ 弳 $\\approx 57.3^\\circ$）來比較 $\\sin 1$ 與 $\\sin 2$。<br>3. 檢驗 $3$ 弳與 $4$ 弳的象限正負。`,
+        solution: `(1) 錯誤：$1$ 弳 $\\approx 57.3^\\circ$，$2$ 弳 $\\approx 114.6^\\circ$（補角為 $65.4^\\circ$），因為 $\\sin 57.3^\\circ < \\sin 65.4^\\circ$，故 $\\sin 1 < \\sin 2$。<br>(2) 正確：$\\cos 1 > 0$ 而 $\\cos 2 < 0$。<br>(3) 正確：因 $\\frac{\\pi}{4} \\approx 0.785 < 1 < \\frac{\\pi}{2}$，故 $\\sin 1 > \\cos 1$。<br>(4) 正確：$3 < \\pi \\approx 3.14$，位於第二象限，故 $\\sin 3 > 0$。<br>(5) 錯誤：$\\pi < 4 < \\frac{3\\pi}{2}$，位於第三象限，故 $\\cos 4 < 0$。選 (2)(3)(4)。`,
+        conceptTip: `比較整數弧度的三角函數值時，記住 $\\frac{\\pi}{4} \\approx 0.785, \\frac{\\pi}{2} \\approx 1.57, \\pi \\approx 3.14$ 是關鍵基準點。`
+      },
+      {
+        id: `Q205`,
+        chapter: `CH1`,
+        unit: `1-2`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 習作簿（1-2）`,
+        stem: `試求 $\\cos 75^\\circ \\cos 15^\\circ + \\sin 75^\\circ \\sin 15^\\circ$ 的值為何？`,
+        options: [
+          `$\\frac{1}{2}$`,
+          `$\\frac{\\sqrt{2}}{2}$`,
+          `$\\frac{\\sqrt{3}}{2}$`,
+          `$1$`,
+          `$0$`
+        ],
+        answer: 0,
+        hint1: `觀察算式的結構「$\\cos\\alpha\\cos\\beta + \\sin\\alpha\\sin\\beta$」，這是哪一個和差角公式的展開結果？`,
+        hint2: `逆向套用餘弦差角公式 $\\cos(\\alpha - \\beta) = \\cos\\alpha\\cos\\beta + \\sin\\alpha\\sin\\beta$，算出角度差之後再求餘弦值。`,
+        solution: `由餘弦差角公式得：$\\cos 75^\\circ \\cos 15^\\circ + \\sin 75^\\circ \\sin 15^\\circ = \\cos(75^\\circ - 15^\\circ) = \\cos 60^\\circ = \\frac{1}{2}$，選 (1)。`,
+        conceptTip: `餘弦和差角口訣：「$\\cos\\cos \\mp \\sin\\sin$」，符號與展開式中間正負相反。`
+      },
+      {
+        id: `Q305`,
+        chapter: `CH1`,
+        unit: `1-3`,
+        difficulty: `medium`,
+        type: `fill`,
+        source: `泰宇高中數學（三）A 實力評量 B（1-3）`,
+        stem: `已知函數 $f(x) = a\\sin(bx) + c$（其中 $a, b > 0$）的最大值為 $5$、最小值為 $-1$，且週期為 $\\pi$，試求 $a + b + c$ 之值為 $\\underline{\\quad\\quad}$。（請填入整數）`,
+        answer: [`7`],
+        displayAnswer: `$7$`,
+        hint1: `對 $y = a\\sin(bx) + c$（$a, b > 0$）而言，最大值為 $a + c$、最小值為 $-a + c$，週期則為 $\\frac{2\\pi}{b}$。`,
+        hint2: `1. 將最大值與最小值兩式相加消去 $a$ 先求中心線 $c$，再求振幅 $a$。<br>2. 由週期公式 $\\frac{2\\pi}{b} = \\pi$ 解出 $b$，最後計算 $a + b + c$。`,
+        solution: `依題意 $a + c = 5$ 且 $-a + c = -1$。<br>兩式相加得 $2c = 4 \\Rightarrow c = 2$，代回得 $a = 3$。<br>又週期 $\\frac{2\\pi}{b} = \\pi \\Rightarrow b = 2$。<br>故 $a + b + c = 3 + 2 + 2 = 7$。`,
+        conceptTip: `振幅 $a = \\frac{\\text{最大值} - \\text{最小值}}{2}$，鉛直平移（中線）$c = \\frac{\\text{最大值} + \\text{最小值}}{2}$。`
+      },
+      {
+        id: `Q404`,
+        chapter: `CH1`,
+        unit: `1-4`,
+        difficulty: `easy`,
+        type: `multi`,
+        source: `泰宇高中數學（三）A 授課指引（1-4）`,
+        stem: `關於函數 $f(x) = \\sin x - \\cos x$，試選出所有正確的選項。`,
+        options: [
+          `週期為 $2\\pi$`,
+          `振幅為 $\\sqrt{2}$`,
+          `最大值為 $2$`,
+          `與 $x$ 軸有無限多個交點`,
+          `與 $y$ 軸交於 $(0, -1)$`
+        ],
+        answer: [0, 1, 3, 4],
+        hint1: `先利用疊合公式將 $\\sin x - \\cos x$ 寫成 $\\sqrt{1^2 + (-1)^2}\\sin(x - \\phi)$，再觀察振幅、週期與極值。`,
+        hint2: `疊合後振幅為 $\\sqrt{2}$，並非 $1 + 1 = 2$；至於與 $y$ 軸的交點，直接將 $x = 0$ 代入原式 $f(0)$ 即可確認。`,
+        solution: `$f(x) = \\sqrt{2}\\sin(x - \\frac{\\pi}{4})$。<br>(1) 正確：週期為 $2\\pi$。<br>(2) 正確：振幅為 $\\sqrt{2}$。<br>(3) 錯誤：最大值應為 $\\sqrt{2}$，非 $2$。<br>(4) 正確：週期函數且中心線為 $y=0$，故與 $x$ 軸有無限多個交點。<br>(5) 正確：$f(0) = \\sin 0 - \\cos 0 = -1$，交於 $(0, -1)$。選 (1)(2)(4)(5)。`,
+        conceptTip: `正餘弦疊合後仍是正弦波，因此週期保持不變，振幅為係數的畢氏斜邊長 $\\sqrt{a^2 + b^2}$。`
+      },
+      {
+        id: `Q504`,
+        chapter: `CH2`,
+        unit: `2-1`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 授課指引（2-1）`,
+        stem: `試求 $\\log_4 9 \\times \\log_3 8$ 的值為何？`,
+        options: [
+          `$\\frac{3}{2}$`,
+          `$2$`,
+          `$3$`,
+          `$4$`,
+          `$6$`
+        ],
+        answer: 2,
+        hint1: `當對數相乘而底數不同時，可使用「換底公式」$\\log_a b = \\frac{\\log b}{\\log a}$ 全部換成常用對數再約分，或直接將底數與真數化為質數次方。`,
+        hint2: `將 $4 = 2^2, 9 = 3^2, 8 = 2^3$ 改寫後，利用 $\\log_{a^m}(b^n) = \\frac{n}{m}\\log_a b$ 化簡相乘（此時會出現 $\\log_2 3 \\times \\log_3 2$）。`,
+        solution: `$\\log_4 9 \\times \\log_3 8 = \\log_{2^2}(3^2) \\times \\log_3(2^3) = \\left(\\frac{2}{2}\\log_2 3\\right) \\times (3\\log_3 2) = 3(\\log_2 3 \\cdot \\log_3 2) = 3 \\times 1 = 3$，選 (3)。`,
+        conceptTip: `連乘對數時，連鎖律 $\\log_a b \\cdot \\log_b c = \\log_a c$ 與 $\\log_a b \\cdot \\log_b a = 1$ 是最省時的技巧。`
+      },
+      {
+        id: `Q604`,
+        chapter: `CH2`,
+        unit: `2-2`,
+        difficulty: `easy`,
+        type: `multi`,
+        source: `泰宇高中數學（三）A 課堂講義詳解本（2-2）`,
+        stem: `關於函數 $f(x) = \\left(\\frac{1}{2}\\right)^x$ 與 $g(x) = \\log_{\\frac{1}{2}} x$ 的圖形，試選出所有正確的選項。`,
+        options: [
+          `兩者皆為嚴格遞減函數`,
+          `$y = f(x)$ 的圖形恆在 $x$ 軸上方`,
+          `$y = g(x)$ 的圖形必過點 $(0, 1)$`,
+          `兩函數圖形對稱於直線 $y = x$`,
+          `$y = f(x)$ 與 $y = 2^{-x}$ 的圖形完全重合`
+        ],
+        answer: [0, 1, 3, 4],
+        hint1: `檢視底數 $a = \\frac{1}{2}$ 介於 $0$ 與 $1$ 之間時，指數與對數函數的單調性（遞增或遞減）與必過定點。`,
+        hint2: `小心選項 (3)！對數函數的真數 $x$ 必須大於 $0$，因此 $y = \\log_a x$ 必過的定點是 $(1, 0)$ 還是 $(0, 1)$？`,
+        solution: `(1) 正確：底數 $0 < \\frac{1}{2} < 1$，兩者皆嚴格遞減。<br>(2) 正確：指數函數值恆正，故圖形恆在 $x$ 軸上方。<br>(3) 錯誤：對數函數 $g(x)$ 必過點 $(1, 0)$，$(0, 1)$ 是指數函數 $f(x)$ 所過之點。<br>(4) 正確：同底的指數與對數函數互為反函數，圖形對稱於 $y = x$。<br>(5) 正確：$\\left(\\frac{1}{2}\\right)^x = (2^{-1})^x = 2^{-x}$。故選 (1)(2)(4)(5)。`,
+        conceptTip: `記熟特徵點：指數過 $(0, 1)$、以 $x$ 軸為漸近線；對數過 $(1, 0)$、以 $y$ 軸為漸近線。`
+      },
+      {
+        id: `Q705`,
+        chapter: `CH2`,
+        unit: `2-3`,
+        difficulty: `medium`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 習作簿（2-3）`,
+        stem: `解對數方程式 $\\log_2(x - 1) + \\log_2(x - 3) = 3$，試問 $x$ 的值為何？`,
+        options: [
+          `$-1$`,
+          `$4$`,
+          `$5$`,
+          `$-1$ 或 $5$`,
+          `無實數解`
+        ],
+        answer: 2,
+        hint1: `先合併同底對數相加：$\\log_2 A + \\log_2 B = \\log_2(AB)$，同時別忘記檢查原本每一個真數都必須嚴格大於 $0$！`,
+        hint2: `1. 真數條件要求 $x - 1 > 0$ 且 $x - 3 > 0$，即 $x > 3$。<br>2. 將方程式化為 $(x - 1)(x - 3) = 2^3$，解二次方程式後篩選符合 $x > 3$ 的根。`,
+        solution: `真數大於 $0$ 需滿足 $x - 1 > 0$ 且 $x - 3 > 0 \\Rightarrow x > 3$。<br>合併對數得 $\\log_2[(x-1)(x-3)] = 3 \\Rightarrow (x-1)(x-3) = 2^3 = 8$。<br>展開得 $x^2 - 4x - 5 = 0 \\Rightarrow (x-5)(x+1) = 0 \\Rightarrow x = 5$ 或 $x = -1$（不合，$x > 3$）。故 $x = 5$，選 (3)。`,
+        conceptTip: `解對數方程式得到根之後，務必「代回原式所有真數」檢查是否大於 $0$，將增根剔除。`
+      },
+      {
+        id: `Q805`,
+        chapter: `CH3`,
+        unit: `3-1`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 課堂講義（3-1）`,
+        stem: `已知 $\\triangle ABC$ 的三個頂點坐標分別為 $A(1, 2)$、$B(4, 6)$、$C(-2, 1)$，則 $\\triangle ABC$ 的周長為何？`,
+        options: [
+          `$5 + \\sqrt{10} + \\sqrt{61}$`,
+          `$5 + \\sqrt{13} + \\sqrt{61}$`,
+          `$10 + \\sqrt{10}$`,
+          `$5 + \\sqrt{10} + \\sqrt{45}$`,
+          `$15$`
+        ],
+        answer: 0,
+        hint1: `三角形三邊長分別等於邊向量的長度：$|\\vec{AB}|$、$|\\vec{BC}|$ 與 $|\\vec{CA}|$。`,
+        hint2: `先求出三個邊向量 $\\vec{AB} = B - A$、$\\vec{BC} = C - B$、$\\vec{CA} = A - C$，再各自計算長度 $\\sqrt{(\\Delta x)^2 + (\\Delta y)^2}$ 並相加。`,
+        solution: `$\\vec{AB} = (3, 4) \\Rightarrow |\\vec{AB}| = 5$；<br>$\\vec{BC} = (-6, -5) \\Rightarrow |\\vec{BC}| = \\sqrt{36 + 25} = \\sqrt{61}$；<br>$\\vec{CA} = (3, 1) \\Rightarrow |\\vec{CA}| = \\sqrt{9 + 1} = \\sqrt{10}$。<br>故周長為 $5 + \\sqrt{10} + \\sqrt{61}$，選 (1)。`,
+        conceptTip: `兩點向量 $\\vec{PQ} = Q - P$（終點減起點），其長度即兩點距離。`
+      },
+      {
+        id: `Q905`,
+        chapter: `CH3`,
+        unit: `3-2`,
+        difficulty: `easy`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 實力評量 B（3-2）`,
+        stem: `設平面上兩向量 $\\vec{a} = (2, k)$、$\\vec{b} = (6, -4)$ 互相垂直，則實數 $k$ 之值為何？`,
+        options: [
+          `$-3$`,
+          `$-\\frac{4}{3}$`,
+          `$\\frac{4}{3}$`,
+          `$3$`,
+          `$12$`
+        ],
+        answer: 3,
+        hint1: `兩個非零向量互相垂直（夾角 $90^\\circ$）的充要條件是「兩向量的內積等於 $0$」。`,
+        hint2: `計算 $\\vec{a} \\cdot \\vec{b} = 2 \\times 6 + k \\times (-4) = 0$，解一元一次方程式求 $k$。`,
+        solution: `因為 $\\vec{a} \\perp \\vec{b}$，所以 $\\vec{a} \\cdot \\vec{b} = 0$。<br>$2(6) + k(-4) = 0 \\Rightarrow 12 - 4k = 0 \\Rightarrow k = 3$，選 (4)。`,
+        conceptTip: `「垂直 $\\Leftrightarrow$ 內積為 $0$」是平面向量與幾何求未知坐標最常用的性質。`
+      },
+      {
+        id: `Q1005`,
+        chapter: `CH3`,
+        unit: `3-3`,
+        difficulty: `medium`,
+        type: `single`,
+        source: `泰宇高中數學（三）A 習作簿（3-3）`,
+        stem: `利用克拉瑪公式解聯立方程組 $\\begin{cases} 3x + 2y = 7 \\\\ 5x - y = 3 \\end{cases}$，則下列何者正確？`,
+        options: [
+          `$\\Delta = -13$，$x = 1, y = 2$`,
+          `$\\Delta = 13$，$x = 1, y = 2$`,
+          `$\\Delta = -13$，$x = 2, y = 1$`,
+          `$\\Delta = -7$，$x = 1, y = 2$`,
+          `$\\Delta = -13$，$x = -1, y = 5$`
+        ],
+        answer: 0,
+        hint1: `克拉瑪公式中，係數行列式 $\\Delta = \\begin{vmatrix} a_1 & b_1 \\\\ a_2 & b_2 \\end{vmatrix}$，$\\Delta_x$ 則是將第一行換成常數行，$\\Delta_y$ 將第二行換成常數行，且 $x = \\frac{\\Delta_x}{\\Delta}, y = \\frac{\\Delta_y}{\\Delta}$。`,
+        hint2: `1. 先計算 $\\Delta = \\begin{vmatrix} 3 & 2 \\\\ 5 & -1 \\end{vmatrix}$。<br>2. 再計算 $\\Delta_x = \\begin{vmatrix} 7 & 2 \\\\ 3 & -1 \\end{vmatrix}$ 與 $\\Delta_y = \\begin{vmatrix} 3 & 7 \\\\ 5 & 3 \\end{vmatrix}$，相除即得 $x, y$。`,
+        solution: `$\\Delta = \\begin{vmatrix} 3 & 2 \\\\ 5 & -1 \\end{vmatrix} = -3 - 10 = -13$；<br>$\\Delta_x = \\begin{vmatrix} 7 & 2 \\\\ 3 & -1 \\end{vmatrix} = -7 - 6 = -13 \\Rightarrow x = \\frac{-13}{-13} = 1$；<br>$\\Delta_y = \\begin{vmatrix} 3 & 7 \\\\ 5 & 3 \\end{vmatrix} = 9 - 35 = -26 \\Rightarrow y = \\frac{-26}{-13} = 2$。故選 (1)。`,
+        conceptTip: `運用克拉瑪公式時，$\\Delta_x$ 是以常數項替換「$x$ 係數那一行」，計算 $ad - bc$ 時留意負號。`
+      }
+    ];
+
+    // App State
+    const appState = {
+      scope: `ALL`,
+      count: 5,
+      phase: `ready`, // 'ready' | 'quiz' | 'result'
+      questions: [],
+      currentIndex: 0,
+      answers: {}, // { qId: value }
+      hintsOpened: {}, // { qId: 0 | 1 | 2 }
+      reviewFilter: `all`, // 'all' | 'wrong'
+      history: [] // [{ date, scopeLabel, total, correct, scorePct }]
+    };
+
+    // Helper: Fisher-Yates shuffle
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function getFilteredPool(scope) {
+      if (scope === `ALL`) return QUESTION_BANK.slice();
+      if (scope.startsWith(`CH`)) {
+        return QUESTION_BANK.filter(q => q.chapter === scope);
+      }
+      return QUESTION_BANK.filter(q => q.unit === scope);
+    }
+
+    function getScopeLabel(scope) {
+      if (scope === `ALL`) return `全冊綜合（第 1–3 章）`;
+      if (CHAPTERS[scope]) return CHAPTERS[scope];
+      return UNITS[scope] || scope;
+    }
+
+    // 計算 50% 易、30% 中、20% 難配額
+    function getDifficultyQuotas(count) {
+      if (count === 10) return { easy: 5, medium: 3, hard: 2 };
+      // 5 題：50% = 2.5, 30% = 1.5, 20% = 1 => 3 易 1 中 1 難 (或依實際題庫補足)
+      return { easy: 3, medium: 1, hard: 1 };
+    }
+
+    // 按比例隨機抽取不重複試題
+    function drawQuestions(scope, targetCount) {
+      const pool = getFilteredPool(scope);
+      const actualCount = Math.min(targetCount, pool.length);
+      const quotas = getDifficultyQuotas(targetCount);
+
+      // 若選取單一單元題庫少於 targetCount，依比例縮放配額
+      let qEasy = Math.round(actualCount * 0.5);
+      let qMed = Math.round(actualCount * 0.3);
+      let qHard = actualCount - qEasy - qMed;
+      if (actualCount === targetCount) {
+        qEasy = quotas.easy;
+        qMed = quotas.medium;
+        qHard = quotas.hard;
+      }
+
+      const easyPool = shuffleArray(pool.filter(q => q.difficulty === `easy`));
+      const medPool = shuffleArray(pool.filter(q => q.difficulty === `medium`));
+      const hardPool = shuffleArray(pool.filter(q => q.difficulty === `hard`));
+
+      const picked = [];
+      const pickedIds = new Set();
+
+      function takeFrom(list, n) {
+        let taken = 0;
+        for (let i = 0; i < list.length && taken < n; i++) {
+          if (!pickedIds.has(list[i].id)) {
+            picked.push(list[i]);
+            pickedIds.add(list[i].id);
+            taken++;
+          }
+        }
+      }
+
+      takeFrom(easyPool, qEasy);
+      takeFrom(medPool, qMed);
+      takeFrom(hardPool, qHard);
+
+      // 若某難度在單一單元中不足配額，從同範圍剩餘不重複題目遞補
+      if (picked.length < actualCount) {
+        const remaining = shuffleArray(pool.filter(q => !pickedIds.has(q.id)));
+        takeFrom(remaining, actualCount - picked.length);
+      }
+
+      return shuffleArray(picked);
+    }
+
+    function updateConfigSummary() {
+      const pool = getFilteredPool(appState.scope);
+      const quotas = getDifficultyQuotas(appState.count);
+      const easyAvail = pool.filter(q => q.difficulty === `easy`).length;
+      const medAvail = pool.filter(q => q.difficulty === `medium`).length;
+      const hardAvail = pool.filter(q => q.difficulty === `hard`).length;
+
+      const availEl = document.getElementById(`scope-availability`);
+      if (availEl) {
+        if (pool.length < appState.count) {
+          availEl.textContent = `此單元收錄 ${pool.length} 題（易 ${easyAvail}／中 ${medAvail}／難 ${hardAvail}），將全數抽出練習。`;
+        } else {
+          availEl.textContent = `此範圍共 ${pool.length} 題（易 ${easyAvail}／中 ${medAvail}／難 ${hardAvail}），符合配比隨機抽取 ${appState.count} 題。`;
+        }
+      }
+
+      const qe = document.getElementById(`quota-easy`);
+      const qm = document.getElementById(`quota-medium`);
+      const qh = document.getElementById(`quota-hard`);
+      if (qe) qe.textContent = `${Math.min(quotas.easy, pool.length)} 題`;
+      if (qm) qm.textContent = `${quotas.medium} 題`;
+      if (qh) qh.textContent = `${quotas.hard} 題`;
+
+      const bankCountEl = document.getElementById(`bank-count-label`);
+      if (bankCountEl) {
+        bankCountEl.textContent = `題庫總計 ${QUESTION_BANK.length} 題（涵蓋 1-1 至 3-3）`;
+      }
+    }
+
+    function setQuestionCount(n) {
+      appState.count = n;
+      const b5 = document.getElementById(`btn-count-5`);
+      const b10 = document.getElementById(`btn-count-10`);
+      if (b5) b5.setAttribute(`aria-pressed`, n === 5 ? `true` : `false`);
+      if (b10) b10.setAttribute(`aria-pressed`, n === 10 ? `true` : `false`);
+      updateConfigSummary();
+      persistState();
+    }
+
+    function onConfigChange() {
+      const sel = document.getElementById(`scope-select`);
+      if (sel) appState.scope = sel.value;
+      updateConfigSummary();
+      persistState();
+    }
+
+    function startNewQuiz() {
+      const sel = document.getElementById(`scope-select`);
+      if (sel) appState.scope = sel.value;
+      appState.questions = drawQuestions(appState.scope, appState.count);
+      appState.currentIndex = 0;
+      appState.answers = {};
+      appState.hintsOpened = {};
+      appState.reviewFilter = `all`;
+      appState.phase = `quiz`;
+      renderWorkspace();
+      persistState();
+    }
+
+    function goToQuestion(idx) {
+      if (idx < 0 || idx >= appState.questions.length) return;
+      appState.currentIndex = idx;
+      renderWorkspace();
+      persistState();
+    }
+
+    function selectSingle(qId, optIdx) {
+      appState.answers[qId] = optIdx;
+      renderWorkspace();
+      persistState();
+    }
+
+    function toggleMulti(qId, optIdx) {
+      const current = Array.isArray(appState.answers[qId]) ? appState.answers[qId].slice() : [];
+      const pos = current.indexOf(optIdx);
+      if (pos >= 0) {
+        current.splice(pos, 1);
+      } else {
+        current.push(optIdx);
+      }
+      current.sort((a, b) => a - b);
+      appState.answers[qId] = current;
+      renderWorkspace();
+      persistState();
+    }
+
+    function updateFillInput(qId, val) {
+      appState.answers[qId] = val;
+      updateFillPreview(qId, val);
+      updateNavStatusOnly();
+      persistState();
+    }
+
+    function insertMathToken(qId, token) {
+      const input = document.getElementById(`fill-input-${qId}`);
+      if (!input) return;
+      const start = input.selectionStart || 0;
+      const end = input.selectionEnd || 0;
+      const val = input.value;
+      const nextVal = val.slice(0, start) + token + val.slice(end);
+      input.value = nextVal;
+      appState.answers[qId] = nextVal;
+      input.focus();
+      const caret = start + token.length;
+      input.setSelectionRange(caret, caret);
+      updateFillPreview(qId, nextVal);
+      updateNavStatusOnly();
+      persistState();
+    }
+
+    function updateFillPreview(qId, raw) {
+      const prevEl = document.getElementById(`fill-preview-${qId}`);
+      if (!prevEl) return;
+      const trimmed = (raw || ``).trim();
+      if (!trimmed) {
+        prevEl.innerHTML = `<span style="color: var(--on-surface-variant);">即時預覽：請在上方輸入數值或算式</span>`;
+        return;
+      }
+      // Convert simple math like 33/65 or 2sqrt(3) to KaTeX for nice live preview
+      const tex = formatStudentInputToTex(trimmed);
+      prevEl.innerHTML = `<span>即時預覽：</span><span>$${tex}$</span>`;
+      renderMathIn(prevEl);
+    }
+
+    function formatStudentInputToTex(raw) {
+      let s = raw.replace(/\s+/g, ``);
+      // Convert a/b simple fraction if no backslash
+      if (!s.includes(`\\`)) {
+        s = s.replace(/(-?\d+(?:\.\d+)?)\/(\d+(?:\.\d+)?)/g, `\\frac{$1}{$2}`);
+        s = s.replace(/sqrt\(([^)]+)\)/gi, `\\sqrt{$1}`);
+      }
+      return s;
+    }
+
+    function revealHint(qId, stage) {
+      const current = appState.hintsOpened[qId] || 0;
+      if (stage > current) {
+        appState.hintsOpened[qId] = stage;
+      }
+      renderWorkspace();
+      persistState();
+    }
+
+    function isAnswered(q) {
+      const ans = appState.answers[q.id];
+      if (q.type === `single`) return typeof ans === `number`;
+      if (q.type === `multi`) return Array.isArray(ans) && ans.length > 0;
+      return typeof ans === `string` && ans.trim().length > 0;
+    }
+
+    function updateNavStatusOnly() {
+      appState.questions.forEach((q, idx) => {
+        const btn = document.getElementById(`q-nav-btn-${idx}`);
+        if (!btn) return;
+        btn.classList.toggle(`is-answered`, isAnswered(q));
+      });
+      const countEl = document.getElementById(`answered-count-text`);
+      if (countEl) {
+        const done = appState.questions.filter(isAnswered).length;
+        countEl.textContent = `已作答 ${done} / ${appState.questions.length} 題`;
+      }
+    }
+
+    // Normalize fill-in-the-blank expressions for grading
+    function normalizeMathString(str) {
+      if (typeof str !== `string`) return ``;
+      let s = str.trim().toLowerCase();
+      s = s.replace(/\s+/g, ``);
+      s = s.replace(/\\left|\\right/g, ``);
+      s = s.replace(/\\dfrac/g, `\\frac`);
+      // Convert \frac{a}{b} to a/b for comparison
+      s = s.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, `$1/$2`);
+      // Convert \sqrt{x} to sqrt(x)
+      s = s.replace(/\\sqrt\{([^}]+)\}/g, `sqrt($1)`);
+      // Normalize +- or (-a)/b -> -a/b
+      s = s.replace(/^\(([^)]+)\)$/, `$1`);
+      return s;
+    }
+
+    function gradeQuestion(q) {
+      const userAns = appState.answers[q.id];
+      if (q.type === `single`) {
+        return userAns === q.answer;
+      }
+      if (q.type === `multi`) {
+        if (!Array.isArray(userAns) || userAns.length !== q.answer.length) return false;
+        const sortedUser = userAns.slice().sort((a, b) => a - b);
+        const sortedKey = q.answer.slice().sort((a, b) => a - b);
+        return sortedUser.every((v, i) => v === sortedKey[i]);
+      }
+      if (q.type === `fill`) {
+        const normUser = normalizeMathString(userAns || ``);
+        if (!normUser) return false;
+        const accepted = Array.isArray(q.answer) ? q.answer : [q.answer];
+        if (accepted.some(a => normalizeMathString(a) === normUser)) return true;
+        // Numeric equivalence fallback for simple fractions / decimals (e.g. 0.8 vs 4/5)
+        const numUser = tryEvaluateSimpleNumber(normUser);
+        if (numUser !== null) {
+          return accepted.some(a => {
+            const numKey = tryEvaluateSimpleNumber(normalizeMathString(a));
+            return numKey !== null && Math.abs(numUser - numKey) < 1e-6;
+          });
+        }
+        return false;
+      }
+      return false;
+    }
+
+    function tryEvaluateSimpleNumber(expr) {
+      if (!/^[0-9.+\-*/()sqrt]+$/.test(expr)) return null;
+      try {
+        const jsExpr = expr.replace(/sqrt\(([^)]+)\)/g, `Math.sqrt($1)`);
+        const val = Function(`"use strict"; return (${jsExpr});`)();
+        return typeof val === `number` && isFinite(val) ? val : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function submitQuiz(btn) {
+      const unanswered = appState.questions.filter(q => !isAnswered(q)).length;
+      const warnBox = document.getElementById(`submit-inline-warning`);
+      if (unanswered > 0 && btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `尚有 ${unanswered} 題未作答，再點一次確認交卷`;
+        if (warnBox) {
+          warnBox.hidden = false;
+          warnBox.textContent = `提醒：您還有 ${unanswered} 題尚未填寫答案。可直接交卷或點擊上方題號補答。`;
+        }
+        return;
+      }
+      if (btn) btn.dataset.armed = `false`;
+
+      const total = appState.questions.length;
+      const correct = appState.questions.filter(gradeQuestion).length;
+      const scorePct = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+      const now = new Date();
+      const stamp = `${now.getMonth() + 1}/${now.getDate()} ${String(now.getHours()).padStart(2, `0`)}:${String(now.getMinutes()).padStart(2, `0`)}`;
+      appState.history.unshift({
+        date: stamp,
+        scopeLabel: getScopeLabel(appState.scope),
+        total,
+        correct,
+        scorePct
+      });
+      if (appState.history.length > 8) appState.history.length = 8;
+
+      appState.phase = `result`;
+      appState.reviewFilter = `all`;
+      renderHistory();
+      renderWorkspace();
+      persistState();
+    }
+
+    function setReviewFilter(mode) {
+      appState.reviewFilter = mode;
+      renderWorkspace();
+    }
+
+    function formatUserAnswerDisplay(q) {
+      const ans = appState.answers[q.id];
+      if (!isAnswered(q)) return `<span style="color: var(--on-surface-variant);">未作答</span>`;
+      if (q.type === `single`) {
+        return `(${ans + 1}) ${q.options[ans]}`;
+      }
+      if (q.type === `multi`) {
+        return ans.map(i => `(${i + 1}) ${q.options[i]}`).join(`；`);
+      }
+      const tex = formatStudentInputToTex(ans.trim());
+      return `$${tex}$ <span style="font-size:0.85em; color:var(--on-surface-variant);">（原輸入：${escapeHtml(ans.trim())}）</span>`;
+    }
+
+    function formatCorrectAnswerDisplay(q) {
+      if (q.type === `single`) {
+        return `(${q.answer + 1}) ${q.options[q.answer]}`;
+      }
+      if (q.type === `multi`) {
+        return q.answer.map(i => `(${i + 1}) ${q.options[i]}`).join(`；`);
+      }
+      return q.displayAnswer || `$${q.answer[0]}$`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function renderHistory() {
+      const container = document.getElementById(`history-container`);
+      if (!container) return;
+      if (!appState.history || appState.history.length === 0) {
+        container.innerHTML = `<p class="field-hint">尚無交卷紀錄。完成一次測驗後，此處將保存您的歷次成績與弱點追蹤。</p>`;
+        return;
+      }
+      const items = appState.history.map(item => `
+        <li>
+          <div>
+            <strong>${escapeHtml(item.scopeLabel)}</strong>
+            <div style="color: var(--on-surface-variant); font-size: 0.78rem;">${escapeHtml(item.date)} · ${item.correct}/${item.total} 題</div>
+          </div>
+          <span class="tag ${item.scorePct >= 80 ? `tag--easy` : item.scorePct >= 60 ? `tag--medium` : `tag--hard`}">${item.scorePct} 分</span>
+        </li>
+      `).join(``);
+      container.innerHTML = `<ul class="history-list">${items}</ul>`;
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById(`workspace`);
+      if (!ws) return;
+
+      if (appState.phase === `ready` || appState.questions.length === 0) {
+        ws.innerHTML = `
+          <div class="question-block">
+            <h2 class="panel-title"><span class="step-badge">2</span> 準備開始測驗</h2>
+            <p style="max-width: 68ch; margin: 0;">
+              請在左側選擇「測驗範圍」與「每次題數（5 題或 10 題）」，然後點擊 <strong>開始測驗／重新抽題</strong>。
+            </p>
+            <div class="inset">
+              <strong>系統功能說明</strong>
+              <ul style="margin: 0.5rem 0 0; padding-left: 1.25rem; line-height: 1.75;">
+                <li><strong>精準難度配比</strong>：依「50% 易、30% 中、20% 難」隨機抽取不重複試題，並標示單元、難度與來源。</li>
+                <li><strong>三種完整題型</strong>：涵蓋單選題、多選題與填充題（附數學符號快速輸入列與即時 LaTeX 預覽）。</li>
+                <li><strong>兩階段解題提示</strong>：作答卡關時可依序展開「觀念引導」與「引導式步驟指引」，不劇透最終答案。</li>
+                <li><strong>交卷診斷與詳解</strong>：統計各章節／單元與各難度的答對率，並完整呈現錯題題目、對照分析與觀念建議。</li>
+              </ul>
+            </div>
+            <div>
+              <button type="button" class="button" onclick="startNewQuiz()">立即抽取 ${appState.count} 題開始測驗</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (appState.phase === `quiz`) {
+        renderQuizPhase(ws);
+        return;
+      }
+
+      if (appState.phase === `result`) {
+        renderResultPhase(ws);
+      }
+    }
+
+    function renderQuizPhase(ws) {
+      const q = appState.questions[appState.currentIndex];
+      const total = appState.questions.length;
+      const done = appState.questions.filter(isAnswered).length;
+      const hintLevel = appState.hintsOpened[q.id] || 0;
+
+      const navButtons = appState.questions.map((item, idx) => {
+        const cls = [
+          `q-nav-btn`,
+          idx === appState.currentIndex ? `is-active` : ``,
+          isAnswered(item) ? `is-answered` : ``
+        ].filter(Boolean).join(` `);
+        return `<button type="button" id="q-nav-btn-${idx}" class="${cls}" onclick="goToQuestion(${idx})" aria-label="第 ${idx + 1} 題">${idx + 1}</button>`;
+      }).join(``);
+
+      let answerInputHtml = ``;
+      if (q.type === `single`) {
+        const selected = appState.answers[q.id];
+        answerInputHtml = `<div class="options-list" role="radiogroup" aria-label="單選題選項">` +
+          q.options.map((opt, idx) => {
+            const isSel = selected === idx;
+            return `
+              <label class="option-label ${isSel ? `is-selected` : ``}">
+                <input type="radio" name="q_${q.id}" value="${idx}" ${isSel ? `checked` : ``} onchange="selectSingle('${q.id}', ${idx})">
+                <span class="option-content"><strong>(${idx + 1})</strong> ${opt}</span>
+              </label>
+            `;
+          }).join(``) + `</div>`;
+      } else if (q.type === `multi`) {
+        const selectedArr = Array.isArray(appState.answers[q.id]) ? appState.answers[q.id] : [];
+        answerInputHtml = `<p class="field-hint" style="margin: 0;">多選題：所有正確選項均選對才算答對，請勾選所有符合題意的選項。</p>` +
+          `<div class="options-list" role="group" aria-label="多選題選項">` +
+          q.options.map((opt, idx) => {
+            const isSel = selectedArr.includes(idx);
+            return `
+              <label class="option-label ${isSel ? `is-selected` : ``}">
+                <input type="checkbox" value="${idx}" ${isSel ? `checked` : ``} onchange="toggleMulti('${q.id}', ${idx})">
+                <span class="option-content"><strong>(${idx + 1})</strong> ${opt}</span>
+              </label>
+            `;
+          }).join(``) + `</div>`;
+      } else if (q.type === `fill`) {
+        const val = appState.answers[q.id] || ``;
+        const tex = val.trim() ? formatStudentInputToTex(val.trim()) : ``;
+        answerInputHtml = `
+          <div class="fill-area">
+            <label class="field-label" for="fill-input-${q.id}">作答輸入欄（可輸入整數、小數、分數如 <code>33/65</code> 或根號如 <code>2sqrt(3)</code>）</label>
+            <input type="text" id="fill-input-${q.id}" class="control-input" value="${escapeHtml(val)}" placeholder="請輸入數值或算式…" oninput="updateFillInput('${q.id}', this.value)">
+            <div class="quick-math-keys" aria-label="常用數學符號快速輸入">
+              <button type="button" class="math-key-btn" onclick="insertMathToken('${q.id}', '-')">$-$</button>
+              <button type="button" class="math-key-btn" onclick="insertMathToken('${q.id}', '/')">$/$</button>
+              <button type="button" class="math-key-btn" onclick="insertMathToken('${q.id}', 'sqrt()')">$\\sqrt{\\phantom{x}}$</button>
+              <button type="button" class="math-key-btn" onclick="insertMathToken('${q.id}', '\\frac{}{}')">$\\frac{a}{b}$</button>
+            </div>
+            <div class="fill-preview" id="fill-preview-${q.id}">
+              ${tex ? `<span>即時預覽：</span><span>$${tex}$</span>` : `<span style="color: var(--on-surface-variant);">即時預覽：請在上方輸入數值或算式</span>`}
+            </div>
+          </div>
+        `;
+      }
+
+      const diffTagClass = q.difficulty === `easy` ? `tag--easy` : q.difficulty === `medium` ? `tag--medium` : `tag--hard`;
+
+      ws.innerHTML = `
+        <div class="status-strip">
+          <div>
+            <strong>${escapeHtml(getScopeLabel(appState.scope))}</strong>
+            <div class="field-hint" id="answered-count-text">已作答 ${done} / ${total} 題</div>
+          </div>
+          <div class="q-nav-grid" aria-label="題號導覽">${navButtons}</div>
+        </div>
+
+        <article class="question-block">
+          <div class="question-meta-row">
+            <div class="tag-group">
+              <span class="step-badge">第 ${appState.currentIndex + 1} 題</span>
+              <span class="tag">${TYPE_LABELS[q.type]}</span>
+              <span class="tag ${diffTagClass}">難度：${DIFF_LABELS[q.difficulty]}</span>
+              <span class="tag tag--neutral">${UNITS[q.unit]}</span>
+            </div>
+            <span class="field-hint">出處：${escapeHtml(q.source)}</span>
+          </div>
+
+          <div class="question-stem">${q.stem}</div>
+
+          ${answerInputHtml}
+
+          <div class="hints-section">
+            <div class="hint-actions">
+              <button type="button" class="button button--secondary" onclick="revealHint('${q.id}', 1)" ${hintLevel >= 1 ? `disabled` : ``}>
+                ${hintLevel >= 1 ? `已顯示第一階段：觀念引導` : `查看第一階段提示：觀念引導`}
+              </button>
+              <button type="button" class="button button--secondary" onclick="revealHint('${q.id}', 2)" ${hintLevel < 1 || hintLevel >= 2 ? `disabled` : ``}>
+                ${hintLevel >= 2 ? `已顯示第二階段：引導式步驟指引` : `查看第二階段提示：引導式步驟指引`}
+              </button>
+            </div>
+
+            ${hintLevel >= 1 ? `
+              <div class="hint-card">
+                <div class="hint-card-title">第一階段提示｜觀念引導（不直接提供答案）</div>
+                <div>${q.hint1}</div>
+              </div>
+            ` : ``}
+
+            ${hintLevel >= 2 ? `
+              <div class="hint-card hint-card--step2">
+                <div class="hint-card-title">第二階段提示｜引導式步驟指引（請依步驟自行計算）</div>
+                <div>${q.hint2}</div>
+              </div>
+            ` : ``}
+          </div>
+
+          <div id="submit-inline-warning" class="inline-notice" hidden></div>
+
+          <div class="action-bar">
+            <div class="action-bar-group">
+              <button type="button" class="button button--secondary" onclick="goToQuestion(${appState.currentIndex - 1})" ${appState.currentIndex === 0 ? `disabled` : ``}>← 上一題</button>
+              <button type="button" class="button button--secondary" onclick="goToQuestion(${appState.currentIndex + 1})" ${appState.currentIndex === total - 1 ? `disabled` : ``}>下一題 →</button>
+            </div>
+            <div class="action-bar-group">
+              <button type="button" class="button" onclick="submitQuiz(this)">完成測驗並交卷</button>
+            </div>
+          </div>
+        </article>
+      `;
+
+      renderMathIn(ws);
+    }
+
+    function renderResultPhase(ws) {
+      const questions = appState.questions;
+      const results = questions.map(q => ({
+        q,
+        correct: gradeQuestion(q)
+      }));
+      const total = results.length;
+      const correctCount = results.filter(r => r.correct).length;
+      const wrongCount = total - correctCount;
+      const scorePct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      // Chapter & Unit stats
+      const unitStats = {};
+      const diffStats = {
+        easy: { label: `易`, total: 0, correct: 0 },
+        medium: { label: `中`, total: 0, correct: 0 },
+        hard: { label: `難`, total: 0, correct: 0 }
+      };
+      const chapterStats = {};
+
+      results.forEach(({ q, correct }) => {
+        if (!unitStats[q.unit]) {
+          unitStats[q.unit] = { label: UNITS[q.unit], total: 0, correct: 0 };
+        }
+        unitStats[q.unit].total++;
+        if (correct) unitStats[q.unit].correct++;
+
+        if (!chapterStats[q.chapter]) {
+          chapterStats[q.chapter] = { label: CHAPTERS[q.chapter], total: 0, correct: 0 };
+        }
+        chapterStats[q.chapter].total++;
+        if (correct) chapterStats[q.chapter].correct++;
+
+        diffStats[q.difficulty].total++;
+        if (correct) diffStats[q.difficulty].correct++;
+      });
+
+      const chapterRows = Object.keys(chapterStats).sort().map(key => {
+        const st = chapterStats[key];
+        const pct = Math.round((st.correct / st.total) * 100);
+        const barCls = pct >= 80 ? `bar-fill--good` : pct >= 50 ? `bar-fill--mid` : `bar-fill--low`;
+        return `
+          <tr>
+            <td>
+              <strong>${st.label}</strong>
+              <div class="bar-track"><div class="bar-fill ${barCls}" style="width: ${pct}%;"></div></div>
+            </td>
+            <td class="num">${st.correct} / ${st.total}</td>
+            <td class="num"><strong>${pct}%</strong></td>
+          </tr>
+        `;
+      }).join(``);
+
+      const unitRows = Object.keys(unitStats).sort().map(key => {
+        const st = unitStats[key];
+        const pct = Math.round((st.correct / st.total) * 100);
+        const barCls = pct >= 80 ? `bar-fill--good` : pct >= 50 ? `bar-fill--mid` : `bar-fill--low`;
+        return `
+          <tr>
+            <td>
+              <strong>${st.label}</strong>
+              <div class="bar-track"><div class="bar-fill ${barCls}" style="width: ${pct}%;"></div></div>
+            </td>
+            <td class="num">${st.correct} / ${st.total}</td>
+            <td class="num"><strong>${pct}%</strong></td>
+          </tr>
+        `;
+      }).join(``);
+
+      const diffRows = [`easy`, `medium`, `hard`].filter(k => diffStats[k].total > 0).map(key => {
+        const st = diffStats[key];
+        const pct = Math.round((st.correct / st.total) * 100);
+        const barCls = pct >= 80 ? `bar-fill--good` : pct >= 50 ? `bar-fill--mid` : `bar-fill--low`;
+        return `
+          <tr>
+            <td>
+              <strong>${st.label}題</strong>
+              <div class="bar-track"><div class="bar-fill ${barCls}" style="width: ${pct}%;"></div></div>
+            </td>
+            <td class="num">${st.correct} / ${st.total}</td>
+            <td class="num"><strong>${pct}%</strong></td>
+          </tr>
+        `;
+      }).join(``);
+
+      // Build actionable learning feedback
+      const weakUnits = Object.values(unitStats).filter(u => u.correct < u.total);
+      const feedbackPoints = [];
+      if (scorePct === 100) {
+        feedbackPoints.push(`本次作答全數正確！您在所選範圍的概念定義與計算操作都非常穩定，建議可挑戰「全冊綜合 10 題」或著手練習混合題組論述題。`);
+      } else {
+        if (diffStats.easy.total > 0 && diffStats.easy.correct < diffStats.easy.total) {
+          feedbackPoints.push(`基礎題（易）答對率為 ${Math.round((diffStats.easy.correct / diffStats.easy.total) * 100)}%：建議優先複習課本基本定義與標準公式（例如弧度換算、對數真數大於 $0$、向量基本運算與行列式線性規則），穩固基礎分。`);
+        }
+        if (diffStats.medium.total > 0 && diffStats.medium.correct < diffStats.medium.total) {
+          feedbackPoints.push(`進階應用題（中）可再加強：多數失分常發生在公式變形或範圍條件遺漏（如對數增根檢查、圖形交點與角平分線分點比例），作答時善用第一、二階段提示核對關鍵步驟。`);
+        }
+        if (diffStats.hard.total > 0 && diffStats.hard.correct < diffStats.hard.total) {
+          feedbackPoints.push(`高鑑別度題（難）需強化跨觀念整合：嘗試先用數形結合畫出草圖或列出參數式，將抽象條件轉化為熟悉的代數方程或不等式。`);
+        }
+        if (weakUnits.length > 0) {
+          const weakNames = weakUnits.map(u => u.label).join(`、`);
+          feedbackPoints.push(`待補強單元：${weakNames}。建議針對錯題下方的「完整詳解與觀念建議」逐一訂正後，切換左側範圍為單一單元再練 5 題複測。`);
+        }
+      }
+
+      const filteredResults = appState.reviewFilter === `wrong`
+        ? results.filter(r => !r.correct)
+        : results;
+
+      const reviewCards = filteredResults.length === 0
+        ? `<div class="inset-positive"><strong>太棒了！</strong> 目前篩選條件下沒有錯誤試題。</div>`
+        : filteredResults.map(({ q, correct }) => {
+            const origIdx = questions.indexOf(q);
+            const diffTagClass = q.difficulty === `easy` ? `tag--easy` : q.difficulty === `medium` ? `tag--medium` : `tag--hard`;
+            const optionsEcho = q.options
+              ? `<div style="margin: 0.25rem 0; font-size: 0.95rem; color: var(--on-surface-variant);">
+                  ${q.options.map((o, i) => `<span style="display:inline-block; margin-right: 1rem;"><strong>(${i + 1})</strong> ${o}</span>`).join(``)}
+                </div>`
+              : ``;
+
+            return `
+              <article class="review-card ${correct ? `is-correct` : `is-wrong`}">
+                <div class="question-meta-row">
+                  <div class="tag-group">
+                    <span class="step-badge">第 ${origIdx + 1} 題</span>
+                    <span class="tag ${correct ? `tag--easy` : `tag--hard`}">${correct ? `答對` : `答錯（須完整檢視解說）`}</span>
+                    <span class="tag">${TYPE_LABELS[q.type]}</span>
+                    <span class="tag ${diffTagClass}">難度：${DIFF_LABELS[q.difficulty]}</span>
+                    <span class="tag tag--neutral">${UNITS[q.unit]}</span>
+                  </div>
+                  <span class="field-hint">出處：${escapeHtml(q.source)}</span>
+                </div>
+
+                <div class="question-stem">${q.stem}</div>
+                ${optionsEcho}
+
+                <div class="compare-grid">
+                  <div class="compare-box ${correct ? `is-user-right` : `is-user-wrong`}">
+                    <div class="field-hint" style="font-weight:700;">您的作答</div>
+                    <div>${formatUserAnswerDisplay(q)}</div>
+                  </div>
+                  <div class="compare-box is-answer">
+                    <div class="field-hint" style="font-weight:700;">正確答案</div>
+                    <div>${formatCorrectAnswerDisplay(q)}</div>
+                  </div>
+                </div>
+
+                <div class="solution-box">
+                  <div style="font-weight: 800; margin-bottom: 0.25rem; color: var(--primary);">完整詳解與步驟說明</div>
+                  <div>${q.solution}</div>
+                  <div style="margin-top: 0.65rem; padding-top: 0.5rem; border-top: 1px solid var(--outline-variant);">
+                    <strong>觀念建議：</strong>${q.conceptTip}
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join(``);
+
+      const overallInsetClass = scorePct >= 80 ? `inset-positive` : scorePct >= 60 ? `inset` : `inset-warning`;
+
+      ws.innerHTML = `
+        <div class="status-strip">
+          <div>
+            <strong>測驗成績與診斷報告</strong>
+            <div class="field-hint">範圍：${escapeHtml(getScopeLabel(appState.scope))} · 共 ${total} 題</div>
+          </div>
+          <div class="action-bar-group">
+            <button type="button" class="button" onclick="startNewQuiz()">依相同配比重新抽題</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-tile">
+            <div class="kpi-label">本次測驗總成績</div>
+            <div class="kpi-value">${scorePct} 分</div>
+            <div class="kpi-desc">滿分 100 分制</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">答對題數</div>
+            <div class="kpi-value">${correctCount} / ${total} 題</div>
+            <div class="kpi-desc">答對率 ${scorePct}%</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-label">待訂正錯題</div>
+            <div class="kpi-value">${wrongCount} 題</div>
+            <div class="kpi-desc">${wrongCount === 0 ? `全對過關！` : `下方已展開完整錯題解說`}</div>
+          </div>
+        </div>
+
+        <div class="analytics-grid">
+          <div>
+            <h3 style="margin: 0 0 0.5rem; font-weight: 800;">各章節答對率分析</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th>章節</th><th class="num">對/總</th><th class="num">答對率</th></tr>
+              </thead>
+              <tbody>${chapterRows}</tbody>
+            </table>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 0.5rem; font-weight: 800;">各單元答對率分析</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th>單元</th><th class="num">對/總</th><th class="num">答對率</th></tr>
+              </thead>
+              <tbody>${unitRows}</tbody>
+            </table>
+          </div>
+          <div>
+            <h3 style="margin: 0 0 0.5rem; font-weight: 800;">各難度答對率分析</h3>
+            <table class="data-table">
+              <thead>
+                <tr><th>難度</th><th class="num">對/總</th><th class="num">答對率</th></tr>
+              </thead>
+              <tbody>${diffRows}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="${overallInsetClass}">
+          <div style="font-weight: 800; margin-bottom: 0.4rem;">具體學習回饋與觀念建議</div>
+          <ul style="margin: 0; padding-left: 1.25rem; line-height: 1.7;">
+            ${feedbackPoints.map(p => `<li>${p}</li>`).join(``)}
+          </ul>
+        </div>
+
+        <div style="border-top: 2px solid var(--on-surface); padding-top: var(--space-md);">
+          <div class="action-bar" style="border-top: 0; padding-top: 0; margin-bottom: var(--space-md);">
+            <h2 class="panel-title" style="margin: 0;">逐題檢視與錯題詳解</h2>
+            <div class="filter-row">
+              <button type="button" class="seg-btn" style="min-height: 40px; padding: 0.35rem 0.9rem;" aria-pressed="${appState.reviewFilter === `all`}" onclick="setReviewFilter('all')">全部試題 (${total})</button>
+              <button type="button" class="seg-btn" style="min-height: 40px; padding: 0.35rem 0.9rem;" aria-pressed="${appState.reviewFilter === `wrong`}" onclick="setReviewFilter('wrong')">僅看錯題 (${wrongCount})</button>
+            </div>
+          </div>
+          <div class="review-list">${reviewCards}</div>
+        </div>
+      `;
+
+      renderMathIn(ws);
+    }
+
+    function renderMathIn(el) {
+      if (!el) return;
+      if (typeof window.renderMathInElement === `function`) {
+        try {
+          window.renderMathInElement(el, {
+            delimiters: [
+              { left: `$$`, right: `$$`, display: true },
+              { left: `$`, right: `$`, display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {
+          // ignore render error
+        }
+      }
+    }
+
+    async function persistState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          scope: appState.scope,
+          count: appState.count,
+          phase: appState.phase,
+          questionIds: appState.questions.map(q => q.id),
+          currentIndex: appState.currentIndex,
+          answers: appState.answers,
+          hintsOpened: appState.hintsOpened,
+          reviewFilter: appState.reviewFilter,
+          history: appState.history
+        });
+      } catch (e) {
+        // ignore persistence error
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.scope) appState.scope = saved.scope;
+            if (saved.count === 5 || saved.count === 10) appState.count = saved.count;
+            if (Array.isArray(saved.history)) appState.history = saved.history;
+            if (Array.isArray(saved.questionIds) && saved.questionIds.length > 0) {
+              const map = {};
+              QUESTION_BANK.forEach(q => { map[q.id] = q; });
+              const restored = saved.questionIds.map(id => map[id]).filter(Boolean);
+              if (restored.length > 0) {
+                appState.questions = restored;
+                appState.phase = saved.phase || `quiz`;
+                appState.currentIndex = Math.min(saved.currentIndex || 0, restored.length - 1);
+                appState.answers = saved.answers || {};
+                appState.hintsOpened = saved.hintsOpened || {};
+                appState.reviewFilter = saved.reviewFilter || `all`;
+              }
+            }
+          }
+        } catch (e) {
+          // ignore restore error
+        }
+      }
+
+      const sel = document.getElementById(`scope-select`);
+      if (sel) sel.value = appState.scope;
+      const b5 = document.getElementById(`btn-count-5`);
+      const b10 = document.getElementById(`btn-count-10`);
+      if (b5) b5.setAttribute(`aria-pressed`, appState.count === 5 ? `true` : `false`);
+      if (b10) b10.setAttribute(`aria-pressed`, appState.count === 10 ? `true` : `false`);
+
+      updateConfigSummary();
+      renderHistory();
+      renderWorkspace();
+
+      // Re-run KaTeX once deferred auto-render finishes loading
+      document.addEventListener(`DOMContentLoaded`, () => {
+        const ws = document.getElementById(`workspace`);
+        renderMathIn(ws);
+      });
+      window.addEventListener(`load`, () => {
+        const ws = document.getElementById(`workspace`);
+        renderMathIn(ws);
+      });
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
