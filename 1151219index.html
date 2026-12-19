@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>技高數學B（三）3-1～3-3 指數與對數｜自適應遊戲化測驗</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent: #a855f7;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top right, #1e293b, #0f172a 65%);
+      color: var(--text);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+    }
+    .app-shell {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(12px, 2.5vw, 28px);
+      gap: 16px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      backdrop-filter: blur(8px);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      color: var(--primary);
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill.lv { color: #fde047; border-color: rgba(250, 204, 21, 0.4); }
+    .pill.combo { color: #4ade80; border-color: rgba(74, 222, 128, 0.4); }
+    .main-card {
+      flex: 1;
+      width: 100%;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: clamp(18px, 3vw, 34px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .setup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin: 12px 0;
+    }
+    .box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .box h3 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+    label {
+      display: block;
+      margin: 8px 0 4px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    select, input[type="range"] {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    .btn {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-warning { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .btn-sm { padding: 8px 14px; font-size: 0.85rem; border-radius: 10px; }
+    .q-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .badge.diff { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.35); }
+    .q-stem {
+      font-size: clamp(1.08rem, 2vw, 1.3rem);
+      font-weight: 600;
+      padding: 14px 18px;
+      background: rgba(15, 23, 42, 0.6);
+      border-radius: 14px;
+      border-left: 4px solid var(--primary);
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .option-btn {
+      text-align: left;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #304158; }
+    .option-btn.selected { border-color: var(--primary); background: rgba(56, 189, 248, 0.16); }
+    .option-btn.correct { border-color: var(--success); background: rgba(34, 197, 94, 0.18); }
+    .option-btn.wrong { border-color: var(--danger); background: rgba(239, 68, 68, 0.18); }
+    .hints-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .hint-box {
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      border-left: 3px solid var(--warning);
+    }
+    .feedback-box {
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 0.95rem;
+      animation: popIn 0.2s ease;
+    }
+    .feedback-box.ok { background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.45); }
+    .feedback-box.warn { background: rgba(245, 158, 11, 0.14); border: 1px solid rgba(245, 158, 11, 0.45); }
+    .feedback-box.err { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.45); }
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-card .val {
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .review-item {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .tag.err { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+    .tag.ok { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+    .hidden { display: none !important; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <h1>技高數學B（三）3-1～3-3 指數與對數｜推理導向自適應測驗</h1>
+        <p>核心原則：獎勵正確推理與修正錯誤，而不只是猜對或刷題速度</p>
+      </div>
+      <div class="hud">
+        <span class="pill lv" id="hudLevel">難度：Lv.2</span>
+        <span class="pill combo" id="hudCombo">推理連擊：0</span>
+        <span class="pill" id="hudProgress">進度：準備中</span>
+        <span class="pill" id="hudTimer">耗時：0s</span>
+        <button class="btn btn-secondary btn-sm" id="soundToggle" type="button">🔊 音效：開</button>
+      </div>
+    </header>
+
+    <!-- 起始設定畫面 -->
+    <section class="main-card" id="startScreen">
+      <div>
+        <h2 style="margin-top:0;color:var(--primary);">測驗模式與初始定位設定</h2>
+        <p style="color:var(--muted);">
+          本測驗涵蓋 <strong>3-1 指數的意義與運算</strong>、<strong>3-2 指數函數及其圖形</strong>、<strong>3-3 對數的意義與運算</strong>。
+          系統會依你近 2 題的推理表現動態調整 Lv.1～Lv.5 難度，並保證每個單元至少出現 1 題。
+        </p>
+        <div class="setup-grid">
+          <div class="box">
+            <h3>1. 測驗模式</h3>
+            <label for="modeSelect">評量模式</label>
+            <select id="modeSelect">
+              <option value="adaptive">自適應推理模式（精通度計分＋徽章段位）</option>
+              <option value="exam">段考模擬模式（固定配分）</option>
+            </select>
+            <label for="questionCount">目標題數（8～15 題）</label>
+            <input type="range" id="questionCount" min="8" max="15" value="10" />
+            <div style="text-align:right;font-weight:700;color:var(--primary);" id="countLabel">10 題（滿分 100 分）</div>
+          </div>
+          <div class="box">
+            <h3>2. 初始難度定位</h3>
+            <label for="startLevel">依前測／章節熟練度選擇起始等級</label>
+            <select id="startLevel">
+              <option value="1">Lv.1 定義暖身（基礎概念）</option>
+              <option value="2" selected>Lv.2 單一公式（預設起跳）</option>
+              <option value="3">Lv.3 課本例題變形（預設起跳）</option>
+              <option value="4">Lv.4 跨觀念整合</option>
+              <option value="5">Lv.5 統測素養綜合</option>
+            </select>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:10px;">
+              • 連 2 題首次答對（且 $\ge 5$ 秒）→ 升 1 級<br>
+              • 連 2 題答錯（含用完重試）→ 降 1 級<br>
+              • 作答 $< 5$ 秒且答錯 → 視為無效嘗試，不扣分並提醒先列式
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="actions-row">
+        <span style="color:var(--muted);font-size:0.9rem;">提示：每題皆附「兩階段解題提示」，卡關時可先看觀念引導再動筆。</span>
+        <button class="btn btn-primary" id="startBtn" type="button">開始測驗 →</button>
+      </div>
+    </section>
+
+    <!-- 作答畫面 -->
+    <section class="main-card hidden" id="quizScreen">
+      <div>
+        <div class="q-header">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="badge" id="qUnit">3-1</span>
+            <span class="badge diff" id="qDiff">Lv.2 單一公式</span>
+            <span class="badge" id="qNumber">第 1 / 10 題</span>
+          </div>
+          <div style="font-size:0.85rem;color:var(--muted);" id="qWeightInfo"></div>
+        </div>
+
+        <div class="q-stem" id="qStem" style="margin-top:14px;"></div>
+        <div class="options-grid" id="optionsGrid" style="margin-top:14px;"></div>
+
+        <div class="hints-panel" style="margin-top:16px;">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
+            <strong style="font-size:0.92rem;color:#fcd34d;">💡 兩階段解題提示（不直接給最終答案，請自己算算看）</strong>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-warning btn-sm" id="hint1Btn" type="button">第一階段：觀念引導</button>
+              <button class="btn btn-warning btn-sm" id="hint2Btn" type="button" disabled>第二階段：引導式步驟指引</button>
+            </div>
+          </div>
+          <div class="hint-box hidden" id="hint1Box"></div>
+          <div class="hint-box hidden" id="hint2Box"></div>
+        </div>
+
+        <div class="feedback-box hidden" id="feedbackBox" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-secondary" id="quitBtn" type="button">提前交卷</button>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" id="submitBtn" type="button" disabled>送出答案</button>
+          <button class="btn btn-primary hidden" id="nextBtn" type="button">下一題 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 結果分析畫面 -->
+    <section class="main-card hidden" id="resultScreen">
+      <div>
+        <h2 style="margin-top:0;color:var(--primary);">測驗結果與學習診斷報告</h2>
+        <div class="stats-grid" id="summaryStats"></div>
+        <div class="setup-grid" style="margin-top:16px;">
+          <div class="box">
+            <h3>各章節精通度／答對率</h3>
+            <div id="unitBreakdown"></div>
+          </div>
+          <div class="box">
+            <h3>各難度表現與錯題標籤</h3>
+            <div id="diffBreakdown"></div>
+            <div id="mistakeTags" style="margin-top:10px;"></div>
+          </div>
+        </div>
+        <div class="box" style="margin-top:14px;">
+          <h3>具體學習回饋與觀念建議</h3>
+          <div id="adviceBox"></div>
+        </div>
+        <h3 style="margin:18px 0 10px;color:var(--primary);">逐題檢視（作答對照與完整詳解）</h3>
+        <div id="reviewList"></div>
+      </div>
+      <div class="actions-row">
+        <span></span>
+        <button class="btn btn-primary" id="restartBtn" type="button">重新設定並再測一次</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const QUESTION_BANK = [
+      // 3-1 指數的意義與運算
+      {
+        id: "31-1", unit: "3-1 指數的意義與運算", level: 1, levelName: "Lv.1 定義暖身",
+        concept: "負整數指數與指數律",
+        stem: "設 $27^x = 64$，試求 $9^{-x}$ 之值為何？",
+        options: ["$\\frac{1}{8}$", "$\\frac{1}{16}$", "$\\frac{1}{4}$", "$16$"],
+        answer: 1,
+        errorTypes: ["concept", null, "sign", "sign"],
+        stuckHint: "疑似卡關點：負指數代表倒數，而非負號；請確認 $4^{-2}$ 的意義。",
+        conceptCard: "提示卡：將 $27$ 與 $9$ 都改寫為以 $3$ 為底的冪次，先求出 $3^x$ 的值。",
+        hint1: "觀察底數 $27 = 3^3$ 與 $9 = 3^2$，試著先找出 $3^x$ 等於多少。",
+        hint2: "由 $(3^3)^x = 4^3$ 可得 $(3^x)^3 = 4^3$，算出 $3^x$ 後，再把 $9^{-x}$ 改寫成 $(3^x)^{-2}$ 自行計算。",
+        theorem: "核心定理：$(a^m)^n = a^{mn}$，且 $a^{-n} = \\frac{1}{a^n}$。也可直接取 $x = \\log_{27} 64$ 化簡。",
+        solution: "因為 $27^x = 64 \\Rightarrow (3^3)^x = 4^3 \\Rightarrow (3^x)^3 = 4^3$，所以 $3^x = 4$。<br>因此 $9^{-x} = (3^2)^{-x} = (3^x)^{-2} = 4^{-2} = \\frac{1}{16}$。"
+      },
+      {
+        id: "31-2", unit: "3-1 指數的意義與運算", level: 2, levelName: "Lv.2 單一公式",
+        concept: "實數指數與平方差",
+        stem: "試求 $(5^{1-\\sqrt{2}})^{1+\\sqrt{2}}$ 之值為何？",
+        options: ["$5$", "$\\frac{1}{5}$", "$25$", "$-5$"],
+        answer: 1,
+        errorTypes: ["sign", null, "concept", "sign"],
+        stuckHint: "疑似卡關點：檢查 $(1-\\sqrt{2})(1+\\sqrt{2})$ 的正負號是否為 $1 - 2 = -1$。",
+        conceptCard: "提示卡：利用指數相乘律 $(a^m)^n = a^{m \\cdot n}$ 與平方差公式 $(a-b)(a+b)=a^2-b^2$。",
+        hint1: "先不要急著算根號近似值，把外層與內層的指數相乘。",
+        hint2: "計算 $(1-\\sqrt{2})(1+\\sqrt{2}) = 1^2 - (\\sqrt{2})^2$，再將結果放回 $5$ 的次方計算。",
+        theorem: "核心定理：實數指數律 $(a^r)^s = a^{rs}$ 與平方差公式相結合，可瞬間消去無理數。",
+        solution: "$(5^{1-\\sqrt{2}})^{1+\\sqrt{2}} = 5^{(1-\\sqrt{2})(1+\\sqrt{2})} = 5^{1^2 - (\\sqrt{2})^2} = 5^{-1} = \\frac{1}{5}$。"
+      },
+      {
+        id: "31-3", unit: "3-1 指數的意義與運算", level: 3, levelName: "Lv.3 課本例題變形",
+        concept: "分數指數化簡",
+        stem: "設 $a > 0$，試化簡 $(\\sqrt{a^2} \\times \\sqrt{a^5})^{-\\frac{4}{3}}$ 之值為何？",
+        options: ["$a^{-2}$", "$a^2$", "$a^{-\\frac{4}{3}}$", "$a^{-1}$"],
+        answer: 0,
+        errorTypes: [null, "sign", "concept", "sign"],
+        stuckHint: "疑似卡關點：留意最後外層還有負號 $-\\frac{4}{3}$，正負號與約分要看仔細。",
+        conceptCard: "提示卡：先將根式 $\\sqrt[n]{a^m}$ 全部轉成有理數指數 $a^{\\frac{m}{n}}$，再使用同底相乘指數相加。",
+        hint1: "把 $\\sqrt{a^2}$ 寫成 $a^{\\frac{2}{3}}$，把 $\\sqrt{a^5}$ 寫成 $a^{\\frac{5}{6}}$。",
+        hint2: "先算括號內 $\\frac{2}{3} + \\frac{5}{6}$，化簡後再乘上外面的次方 $-\\frac{4}{3}$。",
+        theorem: "核心定理：根式運算一律轉成分數指數 $a^{\\frac{m}{n}}$，即可統一用加減乘除處理。",
+        solution: "原式 $= (a^{\\frac{2}{3}} \\times a^{\\frac{5}{6}})^{-\\frac{4}{3}} = (a^{\\frac{4+5}{6}})^{-\\frac{4}{3}} = (a^{\\frac{3}{2}})^{-\\frac{4}{3}} = a^{\\frac{3}{2} \\times (-\\frac{4}{3})} = a^{-2}$。"
+      },
+      {
+        id: "31-4", unit: "3-1 指數的意義與運算", level: 4, levelName: "Lv.4 跨觀念整合",
+        concept: "指數乘法公式化簡",
+        stem: "設 $a > 0$，若 $a^{2x} = 2$，試求 $\\frac{a^{3x} + a^{-3x}}{a^x + a^{-x}}$ 之值為何？",
+        options: ["$\\frac{5}{2}$", "$\\frac{3}{2}$", "$\\frac{7}{2}$", "$2$"],
+        answer: 1,
+        errorTypes: ["sign", null, "concept", "concept"],
+        stuckHint: "疑似卡關點：立方和公式展開的中間項是 $-1$ 而不是 $+1$ 喔！",
+        conceptCard: "提示卡：利用立方和公式 $A^3 + B^3 = (A+B)(A^2 - AB + B^2)$，將分子分母約分。",
+        hint1: "把 $a^{3x} + a^{-3x}$ 看成 $(a^x)^3 + (a^{-x})^3$。",
+        hint2: "約掉 $(a^x + a^{-x})$ 後會剩下 $a^{2x} - 1 + a^{-2x}$，代入已知 $a^{2x}=2$ 與 $a^{-2x}=\\frac{1}{2}$ 計算。",
+        theorem: "核心定理：遇 $\\frac{a^{3x}+a^{-3x}}{a^x+a^{-x}}$ 型，直接約分成 $a^{2x} - 1 + a^{-2x}$ 最快。",
+        solution: "由立方和公式得 $\\frac{a^{3x}+a^{-3x}}{a^x+a^{-x}} = a^{2x} - 1 + a^{-2x}$。代入 $a^{2x}=2$ 與 $a^{-2x}=\\frac{1}{2}$，得 $2 - 1 + \\frac{1}{2} = \\frac{3}{2}$。"
+      },
+      {
+        id: "31-5", unit: "3-1 指數的意義與運算", level: 5, levelName: "Lv.5 統測素養綜合",
+        concept: "指數成長與衰減模型",
+        stem: "池塘中現有布袋蓮面積為 $60$ 平方公尺，若面積每經過 $1$ 個月都會蔓延成原來的 $2$ 倍，試問「幾個月前」池塘中的布袋蓮面積為 $15$ 平方公尺？",
+        options: ["$1$ 個月前", "$2$ 個月前", "$3$ 個月前", "$4$ 個月前"],
+        answer: 1,
+        errorTypes: ["concept", null, "sign", "concept"],
+        stuckHint: "疑似卡關點：題目問的是「幾個月前」，所以時間 $t$ 對應負指數 $2^{-t}$。",
+        conceptCard: "提示卡：設 $t$ 個月前，依題意列出方程式 $60 \\times 2^{-t} = 15$。",
+        hint1: "每過 $1$ 個月變 $2$ 倍，代表往前推 $1$ 個月就是原本的 $\\frac{1}{2}$。",
+        hint2: "解方程式 $60 \\times (\\frac{1}{2})^t = 15$，先兩邊同除以 $60$ 再比較指數。",
+        theorem: "核心定理：指數模型 $N(t) = N_0 \\cdot r^t$ 中，過去時間對應負指數 $t < 0$。",
+        solution: "設 $t$ 個月前面積為 $15$，則 $60 \\times 2^{-t} = 15 \\Rightarrow 2^{-t} = \\frac{1}{4} = 2^{-2}$，故 $t = 2$（個月前）。"
+      },
+
+      // 3-2 指數函數及其圖形
+      {
+        id: "32-1", unit: "3-2 指數函數及其圖形", level: 1, levelName: "Lv.1 定義暖身",
+        concept: "指數函數圖形基本性質",
+        stem: "設 $a > 0$ 且 $a \\neq 1$，關於指數函數 $f(x) = a^x$ 圖形的敘述，下列何者正確？",
+        options: [
+          "圖形恆過定點 $(1, 0)$",
+          "圖形一定由左而右逐漸升高",
+          "圖形恆在 $x$ 軸上方",
+          "圖形恆在 $y$ 軸右方"
+        ],
+        answer: 2,
+        errorTypes: ["concept", "concept", null, "concept"],
+        stuckHint: "疑似卡關點：請區分 $y = a^x$（過 $(0,1)$、在 $x$ 軸上方）與 $y = \\log_a x$（過 $(1,0)$、在 $y$ 軸右方）。",
+        conceptCard: "提示卡：對任意實數 $x$ 與 $a>0$，正數的任何次方 $a^x$ 必大於 $0$。",
+        hint1: "將 $x=0$ 代入 $f(x)=a^x$ 檢查定點，並思考 $a^x$ 是否有可能小於或等於 $0$。",
+        hint2: "因為底數 $a>0$，所以 $y = a^x > 0$ 恆成立；另外當 $0 < a < 1$ 時圖形是下降的。",
+        theorem: "核心定理：指數函數 $y=a^x$ 值域為 $(0, \\infty)$，恆在 $x$ 軸上方且過定點 $(0,1)$。",
+        solution: "(A) 恆過 $(0,1)$；(B) 僅當 $a>1$ 遞增，$0<a<1$ 遞減；(C) 因 $a^x>0$，恆在 $x$ 軸上方，正確；(D) 定義域為全體實數。"
+      },
+      {
+        id: "32-2", unit: "3-2 指數函數及其圖形", level: 2, levelName: "Lv.2 單一公式",
+        concept: "指數函數的函數值性質",
+        stem: "已知指數函數 $f(x) = 3^x$，若 $f(a) = 2$ 且 $f(b) = 4$，試求 $f(a+b)$ 之值為何？",
+        options: ["$6$", "$8$", "$16$", "$2$"],
+        answer: 1,
+        errorTypes: ["concept", null, "sign", "concept"],
+        stuckHint: "疑似卡關點：$f(a+b)$ 不是 $f(a)+f(b)$！指數相加對應的是底數相乘。",
+        conceptCard: "提示卡：指數函數滿足 $f(a+b) = a^{a+b} = f(a) \\cdot f(b)$。",
+        hint1: "把 $f(a+b)$ 寫成 $3^{a+b}$。",
+        hint2: "利用 $3^{a+b} = 3^a \\times 3^b$，代入已知數值計算。",
+        theorem: "核心定理：指數函數將「自變數相加」轉換為「函數值相乘」，即 $f(a+b)=f(a)f(b)$。",
+        solution: "因為 $f(a)=3^a=2$，$f(b)=3^b=4$，所以 $f(a+b) = 3^{a+b} = 3^a \\cdot 3^b = 2 \\times 4 = 8$。"
+      },
+      {
+        id: "32-3", unit: "3-2 指數函數及其圖形", level: 3, levelName: "Lv.3 課本例題變形",
+        concept: "化為同底解指數方程式",
+        stem: "設 $(\\sqrt{8})^{2x+1} = (\\frac{1}{4})^{1-x}$，則 $x$ 之值為何？",
+        options: ["$-\\frac{7}{2}$", "$-\\frac{1}{2}$", "$\\frac{3}{2}$", "$\\frac{5}{2}$"],
+        answer: 0,
+        errorTypes: [null, "sign", "sign", "concept"],
+        stuckHint: "疑似卡關點：檢查右邊 $2^{-2(1-x)}$ 展開時，負負得正變成 $-2 + 2x$ 了嗎？",
+        conceptCard: "提示卡：將 $\\sqrt{8}$ 與 $\\frac{1}{4}$ 都化為以 $2$ 為底，再利用 $2^A = 2^B \\Rightarrow A=B$。",
+        hint1: "$\\sqrt{8} = 2^{\\frac{3}{2}}$，而 $\\frac{1}{4} = 2^{-2}$。",
+        hint2: "化為同底後列出指數等式 $\\frac{3}{2}(2x+1) = -2(1-x)$，展開移項解 $x$。",
+        theorem: "核心定理：指數函數具有一對一性質（$a^A = a^B \\iff A = B$）。",
+        solution: "$(2^{\\frac{3}{2}})^{2x+1} = (2^{-2})^{1-x} \\Rightarrow 2^{3x+\\frac{3}{2}} = 2^{-2+2x}$，故 $3x+\\frac{3}{2} = -2+2x \\Rightarrow x = -\\frac{7}{2}$。"
+      },
+      {
+        id: "32-4", unit: "3-2 指數函數及其圖形", level: 4, levelName: "Lv.4 跨觀念整合",
+        concept: "指數與二次方程式結合",
+        stem: "解指數方程式 $3^{x^2 - x - 12} = (\\frac{1}{27})^{x-4}$，求所有實數解的和為何？",
+        options: ["$2$", "$-2$", "$4$", "$-6$"],
+        answer: 1,
+        errorTypes: ["sign", null, "concept", "concept"],
+        stuckHint: "疑似卡關點：移項整理二次方程式後，兩根和為 $-\\frac{b}{a}$，正負號要留意。",
+        conceptCard: "提示卡：將 $\\frac{1}{27}$ 寫成 $3^{-3}$，化為同底後比較指數得到一元二次方程式。",
+        hint1: "右邊可改寫為 $(3^{-3})^{x-4} = 3^{-3x+12}$。",
+        hint2: "解 $x^2 - x - 12 = -3x + 12$，整理成 $x^2 + 2x - 24 = 0$ 後求兩根之和。",
+        theorem: "核心定理：化同底後若為二次式，可直接用韋達定理 $\\alpha + \\beta = -\\frac{b}{a}$ 求兩根和。",
+        solution: "原式化為 $3^{x^2-x-12} = 3^{-3x+12} \\Rightarrow x^2+2x-24=0 \\Rightarrow (x-4)(x+6)=0$，解為 $4$ 或 $-6$，和為 $-2$。"
+      },
+      {
+        id: "32-5", unit: "3-2 指數函數及其圖形", level: 5, levelName: "Lv.5 統測素養綜合",
+        concept: "變數代換解指數方程式",
+        stem: "解指數方程式 $3^{2x+1} + 8 \\times 3^x - 3 = 0$，則 $x$ 之值為何？",
+        options: ["$1$", "$-1$", "$0$", "$-3$"],
+        answer: 1,
+        errorTypes: ["sign", null, "concept", "concept"],
+        stuckHint: "疑似卡關點：算出 $t = 3^x = \\frac{1}{3}$ 後，記得反推 $x = -1$；另外 $3^x$ 恆大於 $0$，負根不合！",
+        conceptCard: "提示卡：令 $t = 3^x > 0$，將 $3^{2x+1}$ 改寫成 $3 \\cdot t^2$ 解一元二次方程式。",
+        hint1: "注意 $3^{2x+1} = 3^1 \\cdot (3^x)^2$。",
+        hint2: "令 $t = 3^x$，解 $3t^2 + 8t - 3 = 0$，捨去負的 $t$ 值後再求 $x$。",
+        theorem: "核心定理：遇 $a^{2x}$ 與 $a^x$ 並存，必用變數代換 $t = a^x > 0$ 轉為二次方程式。",
+        solution: "令 $t = 3^x > 0$，原式為 $3t^2 + 8t - 3 = 0 \\Rightarrow (3t-1)(t+3)=0$。因 $t>0$，取 $t = \\frac{1}{3} = 3^{-1}$，故 $x = -1$。"
+      },
+
+      // 3-3 對數的意義與運算
+      {
+        id: "33-1", unit: "3-3 對數的意義與運算", level: 1, levelName: "Lv.1 定義暖身",
+        concept: "對數定義與指數互換",
+        stem: "若 $\\log_4 x = \\frac{3}{2}$，試求 $x$ 之值為何？",
+        options: ["$6$", "$8$", "$16$", "$2$"],
+        answer: 1,
+        errorTypes: ["concept", null, "sign", "concept"],
+        stuckHint: "疑似卡關點：不要把 $4$ 直接乘上 $\\frac{3}{2}$ 變成 $6$！$\\frac{3}{2}$ 是「次方」。",
+        conceptCard: "提示卡：對數定義 $\\log_a b = c \\iff a^c = b$。",
+        hint1: "把對數式 $\\log_4 x = \\frac{3}{2}$ 改寫成「底數的次方等於真數」的指數形式。",
+        hint2: "即 $x = 4^{\\frac{3}{2}}$，將 $4$ 寫成 $2^2$ 後再計算次方。",
+        theorem: "核心定理：對數就是求次方，$\\log_a x = k \\iff x = a^k$。",
+        solution: "由對數定義得 $x = 4^{\\frac{3}{2}} = (2^2)^{\\frac{3}{2}} = 2^3 = 8$。"
+      },
+      {
+        id: "33-2", unit: "3-3 對數的意義與運算", level: 2, levelName: "Lv.2 單一公式",
+        concept: "對數基本性質與次方提出",
+        stem: "試求 $\\log_2 \\sqrt{2} - \\log_5 \\frac{1}{25} + \\log_{\\frac{1}{9}} 3$ 之值為何？",
+        options: ["$1$", "$2$", "$-2$", "$3$"],
+        answer: 1,
+        errorTypes: ["sign", null, "sign", "concept"],
+        stuckHint: "疑似卡關點：中間項是「減去」$\\log_5 5^{-2} = -2$，負負得正變成 $+2$ 喔！",
+        conceptCard: "提示卡：利用 $\\log_{a^r} a^s = \\frac{s}{r}$ 把每一項各自化簡成數字。",
+        hint1: "把每一項的底數與真數都化成同底冪次：$\\sqrt{2}=2^{\\frac{1}{2}}$，$\\frac{1}{25}=5^{-2}$，$\\frac{1}{9}=3^{-2}$。",
+        hint2: "分別算出三項的值：$\\frac{1}{2}$、$-2$、$-\\frac{1}{2}$，注意第二項前面的減號，自行加減。",
+        theorem: "核心定理：$\\log_{a^r} a^s = \\frac{s}{r}$，底數次方放分母、真數次方放分子。",
+        solution: "原式 $= \\log_2 2^{\\frac{1}{2}} - \\log_5 5^{-2} + \\log_{3^{-2}} 3^1 = \\frac{1}{2} - (-2) + (-\\frac{1}{2}) = 2$。"
+      },
+      {
+        id: "33-3", unit: "3-3 對數的意義與運算", level: 3, levelName: "Lv.3 課本例題變形",
+        concept: "同底對數加減合併",
+        stem: "試求 $\\frac{1}{2}\\log_2 48 + \\log_2 6 - \\log_2 3\\sqrt{3}$ 之值為何？",
+        options: ["$2$", "$3$", "$4$", "$8$"],
+        answer: 1,
+        errorTypes: ["sign", null, "concept", "concept"],
+        stuckHint: "疑似卡關點：係數 $\\frac{1}{2}$ 移入真數變成開根號 $\\sqrt{48}=4\\sqrt{3}$，再做真數乘除。",
+        conceptCard: "提示卡：先將對數前的係數放回真數次方，再利用 $\\log_a M + \\log_a N - \\log_a P = \\log_a \\frac{MN}{P}$。",
+        hint1: "把 $\\frac{1}{2}\\log_2 48$ 寫成 $\\log_2 \\sqrt{48}$。",
+        hint2: "合併為 $\\log_2 \\left(\\frac{4\\sqrt{3} \\times 6}{3\\sqrt{3}}\\right)$，約分根號後求值。",
+        theorem: "核心定理：同底對數合併前，必須先將對數前面的係數收進真數的次方。",
+        solution: "原式 $= \\log_2 4\\sqrt{3} + \\log_2 6 - \\log_2 3\\sqrt{3} = \\log_2 \\frac{4\\sqrt{3} \\times 6}{3\\sqrt{3}} = \\log_2 8 = 3$。"
+      },
+      {
+        id: "33-4", unit: "3-3 對數的意義與運算", level: 4, levelName: "Lv.4 跨觀念整合",
+        concept: "換底公式與連鎖律",
+        stem: "試求 $(\\log_2 9 + \\log_4 9)(\\log_3 4 + \\log_9 4)$ 之值為何？",
+        options: ["$3$", "$6$", "$9$", "$12$"],
+        answer: 2,
+        errorTypes: ["concept", "sign", null, "concept"],
+        stuckHint: "疑似卡關點：留意 $\\log_4 9 = \\log_{2^2} 3^2 = \\frac{2}{2}\\log_2 3 = \\log_2 3$，係數要除對。",
+        conceptCard: "提示卡：兩個括號內先各自化為同底（左化底 $2$、右化底 $3$），最後再用連鎖律 $\\log_a b \\cdot \\log_b a = 1$。",
+        hint1: "把底數 $4$ 寫成 $2^2$、底數 $9$ 寫成 $3^2$，將次方提出到對數前面。",
+        hint2: "左括號化簡成 $3\\log_2 3$，右括號化簡成 $3\\log_3 2$，相乘後利用 $\\log_2 3 \\cdot \\log_3 2 = 1$ 計算。",
+        theorem: "核心定理：連鎖律 $\\log_a b \\cdot \\log_b a = 1$，先各自統一底數再相乘。",
+        solution: "原式 $= (2\\log_2 3 + \\log_2 3)(2\\log_3 2 + \\log_3 2) = (3\\log_2 3)(3\\log_3 2) = 9 \\times 1 = 9$。"
+      },
+      {
+        id: "33-5", unit: "3-3 對數的意義與運算", level: 5, levelName: "Lv.5 統測素養綜合",
+        concept: "常用對數的符號轉換",
+        stem: "設 $\\log_{10} 2 = x$、$\\log_{10} 3 = y$，若以 $x$、$y$ 表示 $\\log_{10} \\frac{5}{3}$，則結果為何？",
+        options: ["$-x + y + 1$", "$-x - y - 1$", "$-x - y + 1$", "$x - y + 1$"],
+        answer: 2,
+        errorTypes: ["sign", "sign", null, "concept"],
+        stuckHint: "疑似卡關點：$\\log_{10} 5 = \\log_{10} \\frac{10}{2} = 1 - \\log_{10} 2$，再減去 $\\log_{10} 3$。",
+        conceptCard: "提示卡：對數沒有直接的 $5$，請把 $5$ 改寫成 $\\frac{10}{2}$。",
+        hint1: "先拆開真數除法：$\\log_{10} \\frac{5}{3} = \\log_{10} 5 - \\log_{10} 3$。",
+        hint2: "將 $\\log_{10} 5$ 換成 $\\log_{10} 10 - \\log_{10} 2 = 1 - x$，再減去 $y$ 即可。",
+        theorem: "核心定理：常用對數必背技巧 $\\log 5 = 1 - \\log 2$。",
+        solution: "$\\log_{10}\\frac{5}{3} = \\log_{10} 5 - \\log_{10} 3 = (1 - \\log_{10} 2) - \\log_{10} 3 = 1 - x - y = -x - y + 1$。"
+      }
+    ];
+
+    const state = {
+      mode: "adaptive",
+      targetCount: 10,
+      currentLevel: 2,
+      combo: 0,
+      soundOn: true,
+      askedIds: new Set(),
+      history: [],
+      recentWindow: [],
+      mistakeTags: new Set(),
+      currentQ: null,
+      selectedIdx: null,
+      retryUsed: false,
+      hint1Used: false,
+      hint2Used: false,
+      qStartTime: 0,
+      timerInterval: null,
+      finished: false
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function renderMath(el) {
+      if (window.renderMathInElement) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function playTone(type) {
+      if (!state.soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        if (type === "ok") {
+          osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+          osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.25);
+        } else if (type === "warn") {
+          osc.frequency.setValueAtTime(360, ctx.currentTime);
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.18);
+        } else {
+          osc.frequency.setValueAtTime(220, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.22);
+        }
+      } catch (e) {}
+    }
+
+    $("questionCount").addEventListener("input", e => {
+      $("countLabel").textContent = `${e.target.value} 題（滿分 100 分）`;
+    });
+
+    $("soundToggle").addEventListener("click", () => {
+      state.soundOn = !state.soundOn;
+      $("soundToggle").textContent = state.soundOn ? "🔊 音效：開" : "🔇 音效：關";
+    });
+
+    function pickNextQuestion() {
+      const units = ["3-1 指數的意義與運算", "3-2 指數函數及其圖形", "3-3 對數的意義與運算"];
+      const coveredUnits = new Set(state.history.map(h => h.q.unit));
+      const remainingSlots = state.targetCount - state.history.length;
+      const uncovered = units.filter(u => !coveredUnits.has(u));
+
+      let candidates = QUESTION_BANK.filter(q => !state.askedIds.has(q.id));
+      if (candidates.length === 0) candidates = [...QUESTION_BANK];
+
+      // 保底覆蓋：剩餘題數 <= 尚未覆蓋單元數時，強制從未覆蓋單元抽題
+      if (uncovered.length > 0 && remainingSlots <= uncovered.length) {
+        const forceUnit = uncovered;
+        const unitPool = candidates.filter(q => q.unit === forceUnit);
+        if (unitPool.length > 0) candidates = unitPool;
+      }
+
+      if (state.mode === "exam") {
+        // 段考模擬：均勻挑選各難度
+        const idx = state.history.length % candidates.length;
+        return candidates.sort((a, b) => a.level - b.level)[idx];
+      }
+
+      // 自適應模式：找最接近 currentLevel 的題目
+      candidates.sort((a, b) => {
+        const da = Math.abs(a.level - state.currentLevel);
+        const db = Math.abs(b.level - state.currentLevel);
+        return da - db;
+      });
+      return candidates;
+    }
+
+    function updateHUD() {
+      $("hudLevel").textContent = state.mode === "exam" ? "模式：段考模擬" : `難度：Lv.${state.currentLevel}`;
+      $("hudCombo").textContent = `推理連擊：${state.combo}`;
+      $("hudProgress").textContent = `進度：${state.history.length + (state.currentQ ? 1 : 0)} / ${state.targetCount}`;
+    }
+
+    function startQuestionTimer() {
+      clearInterval(state.timerInterval);
+      state.qStartTime = Date.now();
+      $("hudTimer").textContent = "耗時：0s";
+      state.timerInterval = setInterval(() => {
+        const sec = Math.floor((Date.now() - state.qStartTime) / 1000);
+        $("hudTimer").textContent = `耗時：${sec}s`;
+      }, 500);
+    }
+
+    function loadQuestion() {
+      if (state.history.length >= state.targetCount) {
+        finishQuiz();
+        return;
+      }
+      const q = pickNextQuestion();
+      state.currentQ = q;
+      state.askedIds.add(q.id);
+      state.selectedIdx = null;
+      state.retryUsed = false;
+      state.hint1Used = false;
+      state.hint2Used = false;
+
+      $("qUnit").textContent = q.unit;
+      $("qDiff").textContent = q.levelName;
+      $("qNumber").textContent = `第 ${state.history.length + 1} / ${state.targetCount} 題`;
+      $("qWeightInfo").textContent = state.mode === "adaptive"
+        ? `難度加權：×${(1 + (q.level - 1) * 0.15).toFixed(2)}`
+        : "段考固定配分";
+      $("qStem").innerHTML = q.stem;
+
+      const grid = $("optionsGrid");
+      grid.innerHTML = "";
+      const labels = ["(A)", "(B)", "(C)", "(D)"];
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<strong>${labels[i]}</strong> <span>${opt}</span>`;
+        btn.addEventListener("click", () => selectOption(i, btn));
+        grid.appendChild(btn);
+      });
+
+      $("hint1Box").classList.add("hidden");
+      $("hint2Box").classList.add("hidden");
+      $("hint1Btn").disabled = false;
+      $("hint2Btn").disabled = true;
+      $("feedbackBox").classList.add("hidden");
+      $("submitBtn").disabled = true;
+      $("submitBtn").classList.remove("hidden");
+      $("nextBtn").classList.add("hidden");
+
+      updateHUD();
+      startQuestionTimer();
+      renderMath($("quizScreen"));
+    }
+
+    function selectOption(idx, btnEl) {
+      if ($("nextBtn").classList.contains("hidden") === false) return;
+      state.selectedIdx = idx;
+      document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+      btnEl.classList.add("selected");
+      $("submitBtn").disabled = false;
+    }
+
+    $("hint1Btn").addEventListener("click", () => {
+      state.hint1Used = true;
+      $("hint1Box").innerHTML = `<strong>第一階段（觀念引導）：</strong>${state.currentQ.hint1}`;
+      $("hint1Box").classList.remove("hidden");
+      $("hint2Btn").disabled = false;
+      renderMath($("hint1Box"));
+    });
+
+    $("hint2Btn").addEventListener("click", () => {
+      state.hint2Used = true;
+      $("hint2Box").innerHTML = `<strong>第二階段（引導式步驟指引）：</strong>${state.currentQ.hint2}`;
+      $("hint2Box").classList.remove("hidden");
+      renderMath($("hint2Box"));
+    });
+
+    function adjustDifficulty(firstTryCorrect, usedRetry) {
+      if (state.mode !== "adaptive") return;
+      state.recentWindow.push(firstTryCorrect ? "first_ok" : (usedRetry ? "retry_ok" : "wrong"));
+      if (state.recentWindow.length > 2) state.recentWindow.shift();
+
+      if (state.recentWindow.length === 2) {
+        const [a, b] = state.recentWindow;
+        if (a === "first_ok" && b === "first_ok") {
+          state.currentLevel = Math.min(5, state.currentLevel + 1);
+          state.recentWindow = [];
+        } else if (a === "wrong" && b === "wrong") {
+          state.currentLevel = Math.max(1, state.currentLevel - 1);
+          state.recentWindow = [];
+        }
+      }
+    }
+
+    function finalizeQuestion(isCorrect, scoreFactor, timeSec, firstTry) {
+      clearInterval(state.timerInterval);
+      const q = state.currentQ;
+      const optionBtns = document.querySelectorAll(".option-btn");
+      optionBtns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.answer) b.classList.add("correct");
+        else if (i === state.selectedIdx && !isCorrect) b.classList.add("wrong");
+      });
+
+      state.history.push({
+        q,
+        userAnswer: state.selectedIdx,
+        isCorrect,
+        firstTry,
+        scoreFactor,
+        timeSec
+      });
+
+      adjustDifficulty(firstTry && isCorrect, state.retryUsed && isCorrect);
+      $("submitBtn").classList.add("hidden");
+      $("nextBtn").classList.remove("hidden");
+      updateHUD();
+    }
+
+    $("submitBtn").addEventListener("click", () => {
+      if (state.selectedIdx === null) return;
+      const q = state.currentQ;
+      const elapsed = Math.floor((Date.now() - state.qStartTime) / 1000);
+      const fb = $("feedbackBox");
+      fb.classList.remove("hidden", "ok", "warn", "err");
+
+      // 答對
+      if (state.selectedIdx === q.answer) {
+        playTone("ok");
+        const praises = ["觀念命中！", "代數化簡漂亮！", "推理非常精準！", "步驟掌握得很穩！"];
+        const praise = praises[Math.floor(Math.random() * praises.length)];
+        const factor = state.retryUsed ? 0.8 : 1.0;
+        if (!state.retryUsed) state.combo += 1;
+        fb.classList.add("ok");
+        fb.innerHTML = `
+          <strong>✅ ${praise}</strong>（耗時 ${elapsed} 秒${state.retryUsed ? "，重試修正成功：基礎分 80%" : ""}）<br>
+          <div style="margin-top:6px;"><strong>解法對照：</strong>${q.theorem}</div>
+        `;
+        renderMath(fb);
+        finalizeQuestion(true, factor, elapsed, !state.retryUsed);
+        return;
+      }
+
+      // 防刷題／防猜題：< 5 秒且答錯
+      if (elapsed < 5) {
+        playTone("warn");
+        fb.classList.add("warn");
+        fb.innerHTML = `<strong>⏱️ 先畫圖或列式再送出！</strong>（作答僅 ${elapsed} 秒，本次不計入有效嘗試，也不扣分或中斷連擊，請仔細思考後再選一次。）`;
+        return;
+      }
+
+      // 答錯分級處理
+      const errType = q.errorTypes[state.selectedIdx] || "concept";
+
+      if (errType === "sign" && !state.retryUsed) {
+        playTone("warn");
+        state.retryUsed = true;
+        fb.classList.add("warn");
+        fb.innerHTML = `
+          <strong>⚠️ 計算／符號失誤（獲得 1 次免費重試）</strong><br>
+          ${q.stuckHint}<br>
+          <span style="color:var(--muted);font-size:0.86rem;">本次不中斷連擊，若重試答對將採計該題基礎分 80%。請重新檢查後再送出！</span>
+        `;
+        renderMath(fb);
+        return;
+      }
+
+      if (errType === "concept" && !state.retryUsed) {
+        playTone("warn");
+        state.retryUsed = true;
+        fb.classList.add("warn");
+        fb.innerHTML = `
+          <strong>💡 觀念誤區提醒（先看提示卡，再試一次）</strong><br>
+          ${q.conceptCard}
+        `;
+        renderMath(fb);
+        return;
+      }
+
+      // 仍錯：顯示完整拆解＋寫入錯題本標籤
+      playTone("err");
+      state.combo = 0;
+      state.mistakeTags.add(`${q.unit.split(" ")}｜${q.concept}`);
+      fb.classList.add("err");
+      fb.innerHTML = `
+        <strong>❌ 本題未能答對（已自動寫入錯題本標籤：${q.concept}）</strong><br>
+        <div style="margin-top:6px;"><strong>完整步驟拆解：</strong>${q.solution}</div>
+      `;
+      renderMath(fb);
+      finalizeQuestion(false, 0, elapsed, false);
+    });
+
+    $("nextBtn").addEventListener("click", loadQuestion);
+
+    function finishQuiz() {
+      clearInterval(state.timerInterval);
+      $("quizScreen").classList.add("hidden");
+      $("resultScreen").classList.remove("hidden");
+
+      const total = state.history.length || 1;
+      const sumScore = state.history.reduce((acc, h) => acc + h.scoreFactor, 0);
+      const masteryPct = Math.round((sumScore / total) * 100);
+      const correctCount = state.history.filter(h => h.isCorrect).length;
+      const highLvCorrect = state.history.filter(h => h.isCorrect && h.q.level >= 4).length;
+
+      let rank = "🌱 基礎啟航";
+      if (masteryPct >= 90 && highLvCorrect >= 2) rank = "🏆 指對數大師";
+      else if (masteryPct >= 75) rank = "🥈 推理精熟者";
+      else if (masteryPct >= 60) rank = "🥉 穩健進階者";
+
+      $("summaryStats").innerHTML = `
+        <div class="stat-card"><div class="val">${masteryPct}</div><div>總成績／精通度 (%)</div></div>
+        <div class="stat-card"><div class="val">${correctCount} / ${total}</div><div>答對題數</div></div>
+        <div class="stat-card"><div class="val" style="font-size:1.25rem;">${rank}</div><div>獲得段位徽章</div></div>
+        <div class="stat-card"><div class="val">${highLvCorrect}</div><div>Lv.4–5 高難度答對</div></div>
+      `;
+
+      // 章節分析
+      const units = ["3-1 指數的意義與運算", "3-2 指數函數及其圖形", "3-3 對數的意義與運算"];
+      $("unitBreakdown").innerHTML = units.map(u => {
+        const items = state.history.filter(h => h.q.unit === u);
+        const ok = items.filter(h => h.isCorrect).length;
+        const pct = items.length ? Math.round((ok / items.length) * 100) : 0;
+        return `<div style="margin:8px 0;"><strong>${u}</strong>：${ok}/${items.length} 題（${pct}%）</div>`;
+      }).join("");
+
+      // 難度分析
+      let diffHtml = "";
+      for (let lv = 1; lv <= 5; lv++) {
+        const items = state.history.filter(h => h.q.level === lv);
+        if (items.length > 0) {
+          const ok = items.filter(h => h.isCorrect).length;
+          diffHtml += `<div>Lv.${lv}：${ok}/${items.length} 題答對</div>`;
+        }
+      }
+      $("diffBreakdown").innerHTML = diffHtml || "無作答紀錄";
+      $("mistakeTags").innerHTML = state.mistakeTags.size > 0
+        ? `<strong>錯題本標籤：</strong><br>` + [...state.mistakeTags].map(t => `<span class="tag err">${t}</span>`).join("")
+        : `<span class="tag ok">🎉 本次無寫入錯題標籤</span>`;
+
+      // 學習建議
+      const weakUnits = units.filter(u => {
+        const items = state.history.filter(h => h.q.unit === u);
+        return items.length > 0 && items.filter(h => h.isCorrect).length / items.length < 0.7;
+      });
+      $("adviceBox").innerHTML = weakUnits.length > 0
+        ? `建議優先複習：<strong>${weakUnits.join("、")}</strong>。練習時請先寫出「底數化同」或「真數大於 0」的條件，再進行代數化簡，能有效減少符號與公式誤用。`
+        : `整體觀念相當紮實！建議可挑戰 <strong>Lv.4–5 統測素養題</strong>，練習將應用情境轉化為指數或對數方程式。`;
+
+      // 逐題檢視
+      const labels = ["(A)", "(B)", "(C)", "(D)"];
+      $("reviewList").innerHTML = state.history.map((h, i) => `
+        <div class="review-item">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+            <strong>第 ${i + 1} 題｜${h.q.unit}（${h.q.levelName}）</strong>
+            <span class="tag ${h.isCorrect ? "ok" : "err"}">${h.isCorrect ? "答對" : "答錯"}｜耗時 ${h.timeSec}s</span>
+          </div>
+          <div style="margin-bottom:8px;">${h.q.stem}</div>
+          <div style="font-size:0.9rem;margin-bottom:6px;">
+            你的作答：<strong>${labels[h.userAnswer]} ${h.q.options[h.userAnswer]}</strong> ｜
+            正確答案：<strong style="color:var(--success);">${labels[h.q.answer]} ${h.q.options[h.q.answer]}</strong>
+          </div>
+          <div style="font-size:0.9rem;color:var(--muted);"><strong>詳解：</strong>${h.q.solution}</div>
+        </div>
+      `).join("");
+
+      renderMath($("resultScreen"));
+    }
+
+    $("startBtn").addEventListener("click", () => {
+      state.mode = $("modeSelect").value;
+      state.targetCount = parseInt($("questionCount").value, 10);
+      state.currentLevel = parseInt($("startLevel").value, 10);
+      state.combo = 0;
+      state.askedIds.clear();
+      state.history = [];
+      state.recentWindow = [];
+      state.mistakeTags.clear();
+
+      $("startScreen").classList.add("hidden");
+      $("resultScreen").classList.add("hidden");
+      $("quizScreen").classList.remove("hidden");
+      loadQuestion();
+    });
+
+    $("quitBtn").addEventListener("click", () => {
+      if (state.history.length === 0) {
+        clearInterval(state.timerInterval);
+        $("quizScreen").classList.add("hidden");
+        $("startScreen").classList.remove("hidden");
+      } else {
+        finishQuiz();
+      }
+    });
+
+    $("restartBtn").addEventListener("click", () => {
+      $("resultScreen").classList.add("hidden");
+      $("startScreen").classList.remove("hidden");
+      $("hudProgress").textContent = "進度：準備中";
+    });
+
+    document.addEventListener("DOMContentLoaded", () => renderMath(document.body));
+  </script>
+</body>
+</html>
