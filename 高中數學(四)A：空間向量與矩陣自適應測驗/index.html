@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高中數學(四)A：空間向量與矩陣 自適應互動測驗</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- html2pdf.js CDN（直接匯出 PDF 筆記） -->
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 避免 PDF 匯出分頁時卡片被截斷 */
+    .avoid-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* KaTeX 捲動與排版優化 */
+    .katex-display {
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+
+    /* 列印樣式：離線降級退回瀏覽器列印存成 PDF 時使用 */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #printable-notes, #printable-notes * {
+        visibility: visible;
+      }
+      #printable-notes {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast 訊息提示容器（取代 alert） -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-30 w-full bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+          4A
+        </div>
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">
+            高中數學(四)A 自適應互動測驗
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">
+            108 課綱｜空間向量・平面與直線・條件機率・矩陣
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-sound" onclick="toggleSound()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition flex items-center gap-1.5" title="開關答題音效">
+          <span id="sound-icon">🔊</span>
+          <span class="hidden sm:inline" id="sound-label">音效開</span>
+        </button>
+        <button id="btn-home-top" onclick="returnToLobby()" class="hidden px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          回大廳
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ==================== 1. 大廳設定畫面 ==================== -->
+    <section id="view-lobby" class="fade-in space-y-6">
+      <!-- Hero 介紹卡 -->
+      <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 rounded-3xl p-6 sm:p-8 text-white shadow-lg">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold tracking-wide backdrop-blur-sm">
+              <span>🎯 獎勵推理與修正，不鼓勵盲猜</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-snug">
+              空間向量與矩陣・遊戲化自適應測驗
+            </h2>
+            <p class="text-sm sm:text-base text-indigo-100 leading-relaxed">
+              題庫對齊台灣 108 課綱第四冊數A，涵蓋單選、大考部分給分多選與填充題。系統將依據你近 2 題的作答表現動態調整難度（Lv.1～Lv.5），提供兩階段無雷提示，並於交卷後自動生成專屬「一頁重點觀念筆記」PDF！
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-3 shrink-0 sm:min-w-[260px]">
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/10">
+              <div class="text-xs text-indigo-200">動態難度分級</div>
+              <div class="text-xl font-extrabold mt-0.5">Lv.1 – Lv.5</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/10">
+              <div class="text-xs text-indigo-200">核心題庫數</div>
+              <div class="text-xl font-extrabold mt-0.5">16 題精選</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/10">
+              <div class="text-xs text-indigo-200">防猜題機制</div>
+              <div class="text-base font-bold mt-1">5 秒檢核保護</div>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-3.5 border border-white/10">
+              <div class="text-xs text-indigo-200">課後複習</div>
+              <div class="text-base font-bold mt-1">一鍵下載 PDF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 測驗參數設定卡片 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 左：測驗範圍選擇 -->
+        <div class="lg:col-span-2 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-extrabold text-slate-900">1. 選擇測驗範圍</h3>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">保底覆蓋核心子觀念</span>
+          </div>
+          <div id="scope-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- 由 JS 動態生成範圍按鈕 -->
+          </div>
+        </div>
+
+        <!-- 右：模式與起始難度 -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-6">
+          <div class="space-y-5">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900 mb-3">2. 計分與出題模式</h3>
+              <div class="grid grid-cols-1 gap-2.5">
+                <button type="button" onclick="selectMode('adaptive')" id="mode-adaptive" class="text-left p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 transition">
+                  <div class="font-bold text-sm text-indigo-950 flex items-center justify-between">
+                    <span>⚡ 自適應精通模式</span>
+                    <span class="text-[11px] px-2 py-0.5 rounded-full bg-indigo-600 text-white">推薦</span>
+                  </div>
+                  <p class="text-xs text-slate-600 mt-1">依近 2 題表現動態升降級，以精通度 % 與段位評量。</p>
+                </button>
+                <button type="button" onclick="selectMode('exam')" id="mode-exam" class="text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-white transition">
+                  <div class="font-bold text-sm text-slate-900">📝 段考模擬固定配分</div>
+                  <p class="text-xs text-slate-600 mt-1">固定題數與均分制（滿分 100 分），模擬實戰節奏。</p>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <h3 class="text-sm font-extrabold text-slate-900">3. 起始難度等級</h3>
+                <span id="start-level-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Lv.2 單一公式</span>
+              </div>
+              <input id="start-level-slider" type="range" min="1" max="5" value="2" oninput="updateStartLevel(this.value)" class="w-full accent-indigo-600 cursor-pointer" />
+              <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-1">
+                <span>Lv.1 暖身</span>
+                <span>Lv.2 公式</span>
+                <span>Lv.3 變形</span>
+                <span>Lv.4 整合</span>
+                <span>Lv.5 素養</span>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="startQuiz()" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-extrabold text-base shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+            <span>🚀 開始自適應測驗</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 測驗進行畫面 ==================== -->
+    <section id="view-quiz" class="hidden fade-in space-y-5">
+      <!-- 狀態列儀表板 -->
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span id="quiz-progress-badge" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-bold">
+            第 1 / 10 題
+          </span>
+          <span id="quiz-unit-badge" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs sm:text-sm font-bold">
+            單元 1 空間向量
+          </span>
+          <span id="quiz-level-badge" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs sm:text-sm font-bold">
+            Lv.2 單一公式
+          </span>
+          <span id="quiz-type-badge" class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-700 text-xs sm:text-sm font-bold">
+            單選題
+          </span>
+        </div>
+
+        <div class="flex items-center gap-4 text-xs sm:text-sm font-bold text-slate-600">
+          <div class="flex items-center gap-1" title="目前連擊數">
+            <span>🔥</span>
+            <span id="quiz-streak">0</span>
+          </div>
+          <div class="flex items-center gap-1" title="本題作答計時">
+            <span>⏱️</span>
+            <span id="quiz-timer">00:00</span>
+          </div>
+          <button onclick="finishQuizEarly()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+            提前交卷
+          </button>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+        <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 10%;"></div>
+      </div>
+
+      <!-- 題目主卡片 -->
+      <div class="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <!-- 題幹 -->
+        <div id="question-stem" class="text-base sm:text-lg font-medium leading-relaxed text-slate-900"></div>
+
+        <!-- 作答區（單選 / 多選 / 填充） -->
+        <div id="question-input-area" class="space-y-3"></div>
+
+        <!-- 兩階段解題提示區 -->
+        <div class="pt-2 border-t border-slate-100 space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-hint-1" onclick="revealHint(1)" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+              💡 第一階段提示：觀念引導
+            </button>
+            <button id="btn-hint-2" onclick="revealHint(2)" disabled class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed transition">
+              🧭 第二階段提示：步驟指引
+            </button>
+          </div>
+          <div id="hint-1-box" class="hidden rounded-2xl p-4 bg-amber-50/70 border border-amber-200 text-sm text-amber-950 leading-relaxed"></div>
+          <div id="hint-2-box" class="hidden rounded-2xl p-4 bg-sky-50/70 border border-sky-200 text-sm text-sky-950 leading-relaxed"></div>
+        </div>
+
+        <!-- 即時回饋區 -->
+        <div id="feedback-box" class="hidden rounded-2xl p-5 border-2 space-y-3"></div>
+
+        <!-- 底部操作按鈕 -->
+        <div class="flex flex-wrap items-center justify-end gap-3 pt-2">
+          <button id="btn-submit" onclick="submitAnswer()" class="w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition">
+            送出答案
+          </button>
+          <button id="btn-next" onclick="nextQuestion()" class="hidden w-full sm:w-auto px-8 py-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm sm:text-base shadow-sm transition">
+            下一題 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 交卷分析與一頁筆記畫面 ==================== -->
+    <section id="view-report" class="hidden fade-in space-y-6">
+      <!-- 分頁切換與操作列 -->
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-3 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button onclick="switchReportTab('summary')" id="tab-summary" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white transition">
+            📊 成績與分析
+          </button>
+          <button onclick="switchReportTab('review')" id="tab-review" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            🔍 逐題詳解與錯題本
+          </button>
+          <button onclick="switchReportTab('notes')" id="tab-notes" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            📝 一頁重點觀念筆記
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button onclick="downloadNotesPDF()" id="btn-print-notes" class="hidden px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center gap-1.5 shadow-sm">
+            📥 下載 PDF 筆記
+          </button>
+          <button onclick="returnToLobby()" class="px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+            再測一次
+          </button>
+        </div>
+      </div>
+
+      <!-- 分頁 A：成績與分析 -->
+      <div id="panel-summary" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- 總分 / 精通度卡 -->
+          <div class="bg-gradient-to-br from-indigo-600 to-slate-900 rounded-3xl p-6 text-white shadow-md flex flex-col justify-between">
+            <div>
+              <div id="report-score-label" class="text-xs font-semibold text-indigo-200 uppercase tracking-wider">綜合精通度</div>
+              <div id="report-score-value" class="text-5xl font-black mt-2">0%</div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-white/15 flex items-center justify-between text-sm">
+              <span class="text-indigo-200">獲得段位</span>
+              <span id="report-rank-badge" class="font-extrabold text-amber-300">向量見習生</span>
+            </div>
+          </div>
+
+          <!-- 關鍵統計 -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm grid grid-cols-2 gap-4">
+            <div class="p-3.5 rounded-2xl bg-slate-50">
+              <div class="text-xs text-slate-500">作答題數</div>
+              <div id="stat-total" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-50">
+              <div class="text-xs text-emerald-700">完全答對</div>
+              <div id="stat-correct" class="text-2xl font-extrabold text-emerald-700 mt-1">0</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-amber-50">
+              <div class="text-xs text-amber-700">最高連擊</div>
+              <div id="stat-max-streak" class="text-2xl font-extrabold text-amber-700 mt-1">0</div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-indigo-50">
+              <div class="text-xs text-indigo-700">最終難度</div>
+              <div id="stat-final-level" class="text-2xl font-extrabold text-indigo-700 mt-1">Lv.2</div>
+            </div>
+          </div>
+
+          <!-- 專屬學習建議 -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-2.5">
+            <h3 class="text-base font-extrabold text-slate-900">💡 老師的學習回饋</h3>
+            <div id="report-advice" class="text-sm text-slate-600 space-y-2 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- 各單元答對率條狀圖 -->
+        <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-base font-extrabold text-slate-900">📈 各單元表現診斷</h3>
+          <div id="unit-breakdown" class="space-y-4"></div>
+        </div>
+      </div>
+
+      <!-- 分頁 B：逐題詳解與錯題本 -->
+      <div id="panel-review" class="hidden space-y-4">
+        <div class="flex items-center justify-between bg-white px-5 py-3.5 rounded-2xl border border-slate-200">
+          <span class="text-sm font-bold text-slate-700">逐題作答紀錄與完整詳解</span>
+          <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-700 cursor-pointer">
+            <input id="filter-wrong-only" type="checkbox" onchange="renderReviewList()" class="w-4 h-4 accent-red-600 rounded" />
+            <span>只顯示錯題／部分給分題</span>
+          </label>
+        </div>
+        <div id="review-list" class="space-y-4"></div>
+      </div>
+
+      <!-- 分頁 C：一頁重點觀念筆記（可匯出 PDF） -->
+      <div id="panel-notes" class="hidden">
+        <div id="printable-notes" class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="border-b-2 border-slate-900 pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-indigo-600 tracking-wider uppercase">108 課綱 高中數學（四）A 考前速記</div>
+              <h2 class="text-2xl font-black text-slate-900 mt-1">空間向量與矩陣・一頁重點觀念筆記</h2>
+            </div>
+            <div class="text-xs text-slate-500 text-left sm:text-right">
+              <div>紅框標記為本次測驗建議優先補強單元</div>
+              <div id="notes-date" class="font-semibold text-slate-700 mt-0.5"></div>
+            </div>
+          </div>
+
+          <div id="notes-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+          <div class="text-center text-xs text-slate-400 pt-2 border-t border-slate-100">
+            高中數學(四)A 自適應互動測驗系統自動生成・建議搭配錯題本反覆演練
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. 單元定義與難度名稱
+    ========================================================================= */
+    const UNITS = {
+      u1: { id: "u1", name: "單元 1：空間向量", short: "空間向量", desc: "坐標系、內積、外積、面積與體積" },
+      u2: { id: "u2", name: "單元 2：空間中的平面與直線", short: "平面與直線", desc: "法向量、點面距、直線與共平面" },
+      u3: { id: "u3", name: "單元 3：條件機率與貝氏定理", short: "條件機率", desc: "條件機率、獨立事件、貝氏定理" },
+      u4: { id: "u4", name: "單元 4：矩陣", short: "矩陣", desc: "矩陣運算、反方陣、轉移矩陣、線性變換" }
+    };
+
+    const LEVEL_NAMES = {
+      1: "Lv.1 定義暖身",
+      2: "Lv.2 單一公式",
+      3: "Lv.3 課本例題變形",
+      4: "Lv.4 跨觀念整合",
+      5: "Lv.5 素養綜合"
+    };
+
+    const OPTION_LABELS = ["A", "B", "C", "D", "E"];
+
+    /* =========================================================================
+       2. 108 課綱 高中數學(四)A 精選 16 題題庫
+       注意：所有 LaTeX 反斜線皆已正確雙重跳脫（\\），多選題採大考部分給分
+    ========================================================================= */
+    const QUESTION_BANK = [
+      // ---------- 單元 1：空間向量 ----------
+      {
+        id: "q1_1",
+        unit: "u1",
+        level: 1,
+        type: "single",
+        stem: "空間中兩點 $A(1, -2, 3)$ 與 $B(3, 0, 2)$，則線段 $\\overline{AB}$ 的長度為何？",
+        options: ["$\\sqrt{5}$", "$\\sqrt{7}$", "$3$", "$\\sqrt{11}$", "$5$"],
+        answer: 2,
+        hint1: "先求向量 $\\vec{AB}$ 的各分量差，再利用空間中兩點距離公式（三維畢氏定理）計算長度。",
+        hint2: "步驟 1：計算 $\\vec{AB} = (x_B - x_A,\\; y_B - y_A,\\; z_B - z_A)$。<br>步驟 2：將三個分量各自平方後相加，再開根號即可得 $\\overline{AB}$。",
+        solution: "$\\vec{AB} = (3-1,\\; 0-(-2),\\; 2-3) = (2, 2, -1)$，故 $\\overline{AB} = \\sqrt{2^2 + 2^2 + (-1)^2} = \\sqrt{4+4+1} = 3$。故選 (C)。",
+        takeaway: "核心公式：空間中 $P(x_1,y_1,z_1), Q(x_2,y_2,z_2)$ 之距離為 $\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}$。"
+      },
+      {
+        id: "q1_2",
+        unit: "u1",
+        level: 2,
+        type: "fill",
+        placeholder: "請輸入一個整數（例如：-5）",
+        stem: "設空間向量 $\\vec{a} = (1, 2, -2)$ 與 $\\vec{b} = (2, k, 4)$ 互相垂直，求實數 $k$ 的值。",
+        answer: ["3"],
+        hint1: "兩非零向量互相垂直的充要條件是它們的「內積」等於 $0$。",
+        hint2: "步驟 1：列出內積式 $\\vec{a} \\cdot \\vec{b} = a_1 b_1 + a_2 b_2 + a_3 b_3 = 0$。<br>步驟 2：化簡一元一次方程式，解出未知數 $k$。",
+        solution: "因為 $\\vec{a} \\perp \\vec{b}$，所以 $\\vec{a} \\cdot \\vec{b} = 1(2) + 2(k) + (-2)(4) = 0 \\Rightarrow 2 + 2k - 8 = 0 \\Rightarrow 2k = 6 \\Rightarrow k = 3$。",
+        takeaway: "向量垂直 $\\iff \\vec{a} \\cdot \\vec{b} = 0$，計算時務必留意負號相乘。"
+      },
+      {
+        id: "q1_3",
+        unit: "u1",
+        level: 3,
+        type: "single",
+        stem: "已知空間中三點 $A(1, 2, 3)$、$B(0, 4, 5)$、$C(1, 4, 4)$，則 $\\triangle ABC$ 的面積為何？",
+        options: ["$1$", "$\\dfrac{3}{2}$", "$2$", "$3$", "$\\dfrac{9}{2}$"],
+        answer: 1,
+        hint1: "空間中由兩邊向量 $\\vec{AB}$ 與 $\\vec{AC}$ 所張成的三角形面積，等於其「外積長度」的一半。",
+        hint2: "步驟 1：先求 $\\vec{AB}$ 與 $\\vec{AC}$。<br>步驟 2：計算外積 $\\vec{AB} \\times \\vec{AC}$。<br>步驟 3：求該外積向量的長度後乘以 $\\dfrac{1}{2}$。",
+        solution: "$\\vec{AB} = (-1, 2, 2)$，$\\vec{AC} = (0, 2, 1)$。外積 $\\vec{AB} \\times \\vec{AC} = (2\\cdot 1 - 2\\cdot 2,\\; 2\\cdot 0 - (-1)\\cdot 1,\\; (-1)\\cdot 2 - 2\\cdot 0) = (-2, 1, -2)$。長度為 $\\sqrt{(-2)^2+1^2+(-2)^2} = 3$，故面積 $= \\dfrac{1}{2} \\times 3 = \\dfrac{3}{2}$。故選 (B)。",
+        takeaway: "三角形面積公式：$\\triangle ABC = \\dfrac{1}{2} |\\vec{AB} \\times \\vec{AC}|$，亦可檢查外積與原兩向量內積是否皆為 $0$ 來驗算。"
+      },
+      {
+        id: "q1_4",
+        unit: "u1",
+        level: 4,
+        type: "multi",
+        stem: "設 $\\vec{AB}$ 與 $\\vec{AC}$ 為空間中兩個不平行的非零向量，且令 $\\vec{AP} = x\\vec{AB} + y\\vec{AC}$（$x, y \\in \\mathbb{R}$）。下列選項哪些正確？",
+        options: [
+          "若 $x = 1$ 且 $y = 1$，則所有 $P$ 點所形成的區域為一個平行四邊形",
+          "若 $0 \\le x \\le 1$ 且 $0 \\le y \\le 1$，則所有 $P$ 點所形成的區域為一個平行四邊形",
+          "若 $x = 1$ 且 $y$ 為任意實數，則所有 $P$ 點所形成的區域為一個平面",
+          "若 $y = 1$ 且 $x$ 為任意實數，則所有 $P$ 點所形成的圖形為一條直線",
+          "若 $x + y = 1$，則所有 $P$ 點所形成的圖形為直線 $BC$"
+        ],
+        answer: [1, 3, 4],
+        hint1: "利用向量的線性組合幾何意義：固定兩個係數得單一點；一個自由度得直線；兩個獨立範圍係數得平面區域。",
+        hint2: "步驟 1：檢視 $x, y$ 是固定值、區間還是滿足線性關係。<br>步驟 2：回憶共線定理：當 $x + y = 1$ 時，$P, B, C$ 三點共線。",
+        solution: "(A) 錯：$x=1, y=1$ 僅決定唯一一個點 $P$。<br>(B) 對：由向量加法的平行四邊形法則，係數介於 $0$ 與 $1$ 之間構成平行四邊形（含內部與邊界）。<br>(C) 錯：只有 $y$ 自由變動，圖形為過 $B$ 且平行 $\\vec{AC}$ 的直線。<br>(D) 對：只有 $x$ 自由變動，圖形為過 $C$ 且平行 $\\vec{AB}$ 的直線。<br>(E) 對：由分點／共線性質，當 $x+y=1$ 時 $P$ 點軌跡即為直線 $BC$。故選 (B)(D)(E)。",
+        takeaway: "線性組合自由度判斷：0 個自由度為點、1 個自由度為線、2 個自由度為面。"
+      },
+
+      // ---------- 單元 2：空間中的平面與直線 ----------
+      {
+        id: "q2_1",
+        unit: "u2",
+        level: 1,
+        type: "single",
+        stem: "空間中通過點 $P(1, 2, 3)$ 且法向量為 $\\vec{n} = (2, -1, 4)$ 的平面方程式為何？",
+        options: [
+          "$2x - y + 4z = 12$",
+          "$2x - y + 4z = -12$",
+          "$x + 2y + 3z = 12$",
+          "$2x + y + 4z = 16$",
+          "$2x - y + 4z = 0$"
+        ],
+        answer: 0,
+        hint1: "法向量 $\\vec{n} = (a, b, c)$ 直接決定平面方程式 $ax + by + cz = d$ 的係數。",
+        hint2: "步驟 1：依點法式設平面為 $a(x-x_0) + b(y-y_0) + c(z-z_0) = 0$。<br>步驟 2：將已知點坐標代入 $2x - y + 4z$ 求常數項即可。",
+        solution: "由法向量設平面為 $2x - y + 4z = d$，代入點 $P(1, 2, 3)$ 得 $d = 2(1) - 1(2) + 4(3) = 12$，故平面方程式為 $2x - y + 4z = 12$。故選 (A)。",
+        takeaway: "速解技巧：直接寫出法向量係數 $ax+by+cz$，再將點坐標代入求右側常數項。"
+      },
+      {
+        id: "q2_2",
+        unit: "u2",
+        level: 2,
+        type: "fill",
+        placeholder: "請輸入正整數或最簡分數（例如：5/3）",
+        stem: "求空間中一點 $P(3, -1, 2)$ 到平面 $E: 2x - 2y + z = 4$ 的距離。",
+        answer: ["2"],
+        hint1: "使用空間中「點到平面的距離公式」，注意需先將常數項移至等號同側。",
+        hint2: "步驟 1：將平面改寫為 $2x - 2y + z - 4 = 0$。<br>步驟 2：分子為點坐標代入左式取絕對值，分母為法向量長度 $\\sqrt{a^2+b^2+c^2}$。",
+        solution: "利用點到平面距離公式：$d(P, E) = \\dfrac{|2(3) - 2(-1) + 1(2) - 4|}{\\sqrt{2^2 + (-2)^2 + 1^2}} = \\dfrac{|6 + 2 + 2 - 4|}{\\sqrt{9}} = \\dfrac{6}{3} = 2$。",
+        takeaway: "常見陷阱：別忘了將方程式右側常數 $d$ 移項變成 $-d$ 再取絕對值！"
+      },
+      {
+        id: "q2_3",
+        unit: "u2",
+        level: 3,
+        type: "single",
+        stem: "包含空間中一點 $A(1, 3, 4)$，且包含直線 $L: \\dfrac{x+1}{4} = \\dfrac{y+1}{-1} = \\dfrac{z-1}{-3}$ 的平面方程式為下列哪一個選項？",
+        options: [
+          "$x - 2y = -5$",
+          "$x - 2y + 2z = 5$",
+          "$x - 2y + 2z = 3$",
+          "$2x - y + 2z = 7$",
+          "$x + 2y - 2z = -1$"
+        ],
+        answer: 2,
+        hint1: "要決定平面法向量，需要在該平面上找出兩個不平行的向量並作外積。",
+        hint2: "步驟 1：從直線 $L$ 讀出方向向量 $\\vec{v}$ 與直線上一個定點 $B$。<br>步驟 2：求向量 $\\vec{BA}$，再計算 $\\vec{v} \\times \\vec{BA}$ 得法向量，最後代入點 $A$ 求常數項。",
+        solution: "直線 $L$ 的方向向量 $\\vec{v} = (4, -1, -3)$，過點 $B(-1, -1, 1)$。得 $\\vec{BA} = (2, 4, 3)$，外積 $\\vec{v} \\times \\vec{BA} = (9, -18, 18) = 9(1, -2, 2)$。取法向量 $(1, -2, 2)$ 且過點 $A(1, 3, 4)$，得 $x - 2y + 2z = 1 - 6 + 8 = 3$。故選 (C)。",
+        takeaway: "檢驗捷徑：求出的平面方程式必須同時滿足點 $A$ 與點 $B$，且法向量與 $\\vec{v}$ 內積為 $0$。"
+      },
+      {
+        id: "q2_4",
+        unit: "u2",
+        level: 5,
+        type: "single",
+        stem: "空間中四點坐標為 $A(3, 1, 5)$、$B(k, 3, 1)$、$C(2k, 2, 7)$、$D(4k, 4, 3)$，若 $A, B, C, D$ 皆在平面 $\\Gamma$ 上，則平面 $\\Gamma$ 的方程式為何？",
+        options: [
+          "$x + y + z = 9$",
+          "$3x + y + 5z = 35$",
+          "$12x + 3y + 2z = 49$",
+          "$3x + 2y + 12z = 71$",
+          "$2x + 12y + 3z = 33$"
+        ],
+        answer: 4,
+        hint1: "四點共平面代表以 $A$ 為起點的三個向量所張成的「平行六面體體積為 $0$」，即其三階行列式為 $0$。",
+        hint2: "步驟 1：寫出 $\\vec{AB}, \\vec{AC}, \\vec{AD}$，令三階行列式等於 $0$ 解出 $k$。<br>步驟 2：代回 $k$ 值求 $\\vec{AB} \\times \\vec{AC}$ 作為法向量，再代入點 $A$ 寫出平面方程式。",
+        solution: "$\\vec{AB}=(k-3, 2, -4)$，$\\vec{AC}=(2k-3, 1, 2)$，$\\vec{AD}=(4k-3, 3, -2)$。四點共平面則行列式 $\\begin{vmatrix} k-3 & 2 & -4 \\\\ 2k-3 & 1 & 2 \\\\ 4k-3 & 3 & -2 \\end{vmatrix} = 8k + 24 = 0 \\Rightarrow k = -3$。代回得 $\\vec{AB}=(-6,2,-4)$、$\\vec{AC}=(-9,1,2)$，外積為 $(8, 48, 12) = 4(2, 12, 3)$，過 $A(3,1,5)$ 得 $2x + 12y + 3z = 33$。故選 (E)。",
+        takeaway: "四點共平面 $\\iff$ 三向量所成三階行列式為 $0$，先求參數再以外積找法向量是標準 SOP。"
+      },
+
+      // ---------- 單元 3：條件機率與貝氏定理 ----------
+      {
+        id: "q3_1",
+        unit: "u3",
+        level: 1,
+        type: "single",
+        stem: "已知事件 $A$ 與 $B$ 滿足 $P(A) = \\dfrac{1}{2}$，$P(A \\cap B) = \\dfrac{1}{4}$，則條件機率 $P(B \\mid A)$ 為何？",
+        options: ["$\\dfrac{1}{8}$", "$\\dfrac{1}{6}$", "$\\dfrac{1}{3}$", "$\\dfrac{1}{2}$", "$\\dfrac{3}{4}$"],
+        answer: 3,
+        hint1: "直接套用條件機率定義：在事件 $A$ 發生的前提下，事件 $B$ 發生的機率。",
+        hint2: "步驟 1：寫出公式 $P(B \\mid A) = \\dfrac{P(A \\cap B)}{P(A)}$。<br>步驟 2：將題目給定的兩個分數代入相除並約分。",
+        solution: "依條件機率定義，$P(B \\mid A) = \\dfrac{P(A \\cap B)}{P(A)} = \\dfrac{1/4}{1/2} = \\dfrac{1}{2}$。故選 (D)。",
+        takeaway: "口訣：條件機率 $P(B \\mid A)$ 就是「交集除以條件（後面的事件）」。"
+      },
+      {
+        id: "q3_2",
+        unit: "u3",
+        level: 2,
+        type: "multi",
+        stem: "設 $A$ 與 $B$ 為獨立事件，且 $P(A) = \\dfrac{1}{2}$，$P(B) = \\dfrac{1}{3}$。請選出所有正確的選項。",
+        options: [
+          "$P(A \\cup B) = \\dfrac{5}{6}$",
+          "$P(B \\mid A) = \\dfrac{1}{3}$",
+          "$P(A \\mid B) = \\dfrac{1}{3}$",
+          "$P(B \\mid A') = \\dfrac{1}{3}$",
+          "$P(A \\cap B) = \\dfrac{1}{6}$"
+        ],
+        answer: [1, 3, 4],
+        hint1: "兩事件獨立代表「其中一件發生與否，不影響另一件的機率」，且 $P(A \\cap B) = P(A)P(B)$。",
+        hint2: "步驟 1：計算 $P(A \\cap B)$ 與排容原理 $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$。<br>步驟 2：若 $A, B$ 獨立，則 $A'$ 與 $B$ 亦互相獨立。",
+        solution: "(A) 錯：$P(A \\cup B) = \\dfrac{1}{2} + \\dfrac{1}{3} - \\dfrac{1}{6} = \\dfrac{2}{3}$。<br>(B) 對：獨立事件滿足 $P(B \\mid A) = P(B) = \\dfrac{1}{3}$。<br>(C) 錯：$P(A \\mid B) = P(A) = \\dfrac{1}{2}$。<br>(D) 對：$A'$ 與 $B$ 亦獨立，故 $P(B \\mid A') = P(B) = \\dfrac{1}{3}$。<br>(E) 對：$P(A \\cap B) = P(A)P(B) = \\dfrac{1}{2} \\times \\dfrac{1}{3} = \\dfrac{1}{6}$。故選 (B)(D)(E)。",
+        takeaway: "切勿混淆「獨立」與「互斥」：獨立事件交集為乘積，互斥事件交集才為 $0$。"
+      },
+      {
+        id: "q3_3",
+        unit: "u3",
+        level: 3,
+        type: "fill",
+        placeholder: "請輸入最簡分數（例如：2/5）",
+        stem: "已知甲袋內有紅球 $1$ 顆、白球 $1$ 顆；乙袋內有白球 $2$ 顆。今從甲袋中任取一球放入乙袋，再從乙袋中任取一球放回甲袋。設每顆球被取到的機率都相等，求操作完後甲袋恰有 $2$ 顆白球的機率。",
+        answer: ["1/3"],
+        hint1: "分析球色數量的變化：甲袋原本只有 $1$ 紅 $1$ 白，要變成 $2$ 顆白球，必須是「拿出紅球、換回白球」。",
+        hint2: "步驟 1：求第一步從甲袋取出紅球的機率。<br>步驟 2：寫出此時乙袋內的紅、白球數量，求第二步從乙袋取出白球的條件機率，兩者相乘即得答案。",
+        solution: "第一步須從甲袋取出紅球放入乙袋（機率 $\\dfrac{1}{2}$），此時乙袋為 $1$ 紅 $2$ 白；第二步須從乙袋取出白球放回甲袋（機率 $\\dfrac{2}{3}$）。由乘法原理得總機率 $= \\dfrac{1}{2} \\times \\dfrac{2}{3} = \\dfrac{1}{3}$。",
+        takeaway: "兩階段抽球問題，畫出「樹狀圖」並追蹤袋中球數變化最不容易出錯。"
+      },
+      {
+        id: "q3_4",
+        unit: "u3",
+        level: 4,
+        type: "single",
+        stem: "某公司員工中有 $15\\%$ 為行政人員、$35\\%$ 為技術人員、$50\\%$ 為研發人員。已知這些人員中，擁有大學文憑的比例分別為 $60\\%$、$40\\%$、$80\\%$。今從有大學文憑的員工中隨機抽選一人，求此人是技術人員的機率為何？",
+        options: ["$\\dfrac{2}{9}$", "$\\dfrac{1}{7}$", "$\\dfrac{7}{20}$", "$\\dfrac{2}{5}$", "$\\dfrac{40}{63}$"],
+        answer: 0,
+        hint1: "這是標準的「貝氏定理」題型：已知結果（有大學文憑），反推原因（屬於技術人員）的機率。",
+        hint2: "步驟 1：先用全機率公式算出所有員工中「有大學文憑」的總比例（分母）。<br>步驟 2：將「技術人員且有大學文憑」的比例（分子）除以總比例並約分。",
+        solution: "有大學文憑的總機率 $P(B) = 0.15(0.60) + 0.35(0.40) + 0.50(0.80) = 0.09 + 0.14 + 0.40 = 0.63$。故所求條件機率 $= \\dfrac{0.14}{0.63} = \\dfrac{14}{63} = \\dfrac{2}{9}$。故選 (A)。",
+        takeaway: "貝氏定理實戰技巧：假設全公司有 $10000$ 人直接算人數比例，能有效避免小數點失誤。"
+      },
+
+      // ---------- 單元 4：矩陣 ----------
+      {
+        id: "q4_1",
+        unit: "u4",
+        level: 1,
+        type: "single",
+        stem: "設 $A$ 是 $3 \\times 2$ 階矩陣，$B$、$C$ 都是 $2 \\times 3$ 階矩陣，$D$ 是 $2 \\times 2$ 階矩陣，則下列哪一個運算<strong>沒有意義</strong>？",
+        options: ["$B + C$", "$AB$", "$BA$", "$BA + D$", "$AB + D$"],
+        answer: 4,
+        hint1: "矩陣加減法要求「階數完全相同」；矩陣乘法要求「前列之行數 $=$ 後矩陣之列數」。",
+        hint2: "步驟 1：先判斷 $AB$ 與 $BA$ 乘完後分別是幾階矩陣。<br>步驟 2：再檢查與 $D$（$2 \\times 2$ 階）相加時階數是否一致。",
+        solution: "$AB$ 為 $(3\\times 2)(2\\times 3) \\Rightarrow 3\\times 3$ 階；$BA$ 為 $(2\\times 3)(3\\times 2) \\Rightarrow 2\\times 2$ 階。因此 $AB$（$3\\times 3$）與 $D$（$2\\times 2$）不同階，無法相加。故選 (E)。",
+        takeaway: "乘法階數口訣：$(m \\times k)(k \\times n) = (m \\times n)$，中間相消、取兩端。"
+      },
+      {
+        id: "q4_2",
+        unit: "u4",
+        level: 2,
+        type: "multi",
+        stem: "設 $A, B, C$ 都是任意二階方陣，$O$ 是二階零矩陣，則下列哪些敘述<strong>恆正確</strong>？",
+        options: [
+          "$AB = BA$",
+          "$(2A)(3B) = 6AB$",
+          "若 $AB = O$，則 $A = O$ 或 $B = O$",
+          "若 $A + B = A + C$，則 $B = C$",
+          "若 $AB = AC$ 且 $A \\neq O$，則 $B = C$"
+        ],
+        answer: [1, 3],
+        hint1: "矩陣運算與實數運算最大的差異在於：矩陣乘法「不具交換律」，且「不具一般乘法消去律」。",
+        hint2: "步驟 1：檢驗加法與係數積的運算性質是否與實數相同。<br>步驟 2：思考非零矩陣相乘是否可能變成零矩陣 $O$（例如 $\\begin{bmatrix} 1 & 0 \\\\ 0 & 0 \\end{bmatrix}\\begin{bmatrix} 0 & 0 \\\\ 0 & 1 \\end{bmatrix}$）。",
+        solution: "(A) 錯：矩陣乘法無交換律。<br>(B) 對：純量係數可自由提出相乘。<br>(C) 錯：反例 $\\begin{bmatrix} 1 & 0 \\\\ 0 & 0 \\end{bmatrix}\\begin{bmatrix} 0 & 0 \\\\ 0 & 1 \\end{bmatrix} = O$。<br>(D) 對：矩陣加法具消去律。<br>(E) 錯：須 $A$ 存在反方陣 $A^{-1}$ 才能左乘消去。故選 (B)(D)。",
+        takeaway: "矩陣大考必考陷阱：無交換律、有零因子、無一般消去律。"
+      },
+      {
+        id: "q4_3",
+        unit: "u4",
+        level: 4,
+        type: "fill",
+        placeholder: "請輸入整數百分比數字（例如：60）",
+        stem: "某地區居民使用傳統第四台與串流機上盒的每年轉換率如下：原本使用第四台者，隔年有 $60\\%$ 改用串流機上盒、$40\\%$ 續用第四台；原本使用串流機上盒者，隔年有 $80\\%$ 續用、$20\\%$ 改回第四台。試問長期穩定下來，串流機上盒的市占率為多少 $\\%$？（僅填數字，不需輸入 $\\%$）",
+        answer: ["75"],
+        hint1: "寫出 $2 \\times 2$ 轉移矩陣 $M$（注意每一行元素總和為 $1$），穩定狀態滿足 $MX = X$。",
+        hint2: "步驟 1：設長期串流市占率為 $p$，則第四台為 $1-p$。<br>步驟 2：依「隔年串流比例 $=$ 今年流出入平衡」列出方程式 $0.6(1-p) + 0.8p = p$ 並求解。",
+        solution: "轉移矩陣 $M = \\begin{bmatrix} 0.4 & 0.2 \\\\ 0.6 & 0.8 \\end{bmatrix}$。由穩定狀態 $0.6(1-p) + 0.8p = p \\Rightarrow 0.6 + 0.2p = p \\Rightarrow 0.8p = 0.6 \\Rightarrow p = 0.75 = 75\\%$。",
+        takeaway: "二階穩定狀態速解：若轉移率為 $a$（1→2）與 $b$（2→1），長期比例恆為 $b : a$（本題 $20\\% : 60\\% = 1 : 3$，故占 $75\\%$）。"
+      },
+      {
+        id: "q4_4",
+        unit: "u4",
+        level: 5,
+        type: "single",
+        stem: "已知二階方陣 $A = \\begin{bmatrix} 1 & 4 \\\\ 3 & 2 \\end{bmatrix}$，若點 $P(x, y)$ 經由 $A$ 作線性變換後的對應點為 $Q(-3, 11)$，則點 $P$ 的坐標 $(x, y)$ 為何？",
+        options: ["$(-5, 2)$", "$(5, -2)$", "$(2, -5)$", "$(-2, 5)$", "$(3, -1)$"],
+        answer: 1,
+        hint1: "線性變換滿足 $A \\begin{bmatrix} x \\\\ y \\end{bmatrix} = \\begin{bmatrix} -3 \\\\ 11 \\end{bmatrix}$，可用反方陣 $A^{-1}$ 左乘兩側，或直接展開解二元一次聯立方程式。",
+        hint2: "步驟 1：計算行列式 $\\det(A) = ad - bc$，寫出反方陣 $A^{-1} = \\dfrac{1}{ad-bc}\\begin{bmatrix} d & -b \\\\ -c & a \\end{bmatrix}$。<br>步驟 2：計算 $A^{-1}\\begin{bmatrix} -3 \\\\ 11 \\end{bmatrix}$ 即得 $(x, y)$。",
+        solution: "$\\det(A) = 1(2) - 4(3) = -10$，故 $A^{-1} = -\\dfrac{1}{10}\\begin{bmatrix} 2 & -4 \\\\ -3 & 1 \\end{bmatrix}$。因此 $\\begin{bmatrix} x \\\\ y \\end{bmatrix} = -\\dfrac{1}{10}\\begin{bmatrix} 2 & -4 \\\\ -3 & 1 \\end{bmatrix}\\begin{bmatrix} -3 \\\\ 11 \\end{bmatrix} = -\\dfrac{1}{10}\\begin{bmatrix} -50 \\\\ 20 \\end{bmatrix} = \\begin{bmatrix} 5 \\\\ -2 \\end{bmatrix}$，即 $P(5, -2)$。故選 (B)。",
+        takeaway: "反方陣口訣：「主對角線互換，副對角線變號，最後除以行列式值」。"
+      }
+    ];
+
+    /* =========================================================================
+       3. 一頁重點觀念筆記資料
+    ========================================================================= */
+    const NOTES_DATA = [
+      {
+        unit: "u1",
+        title: "單元 1：空間向量",
+        formulas: [
+          "兩點距離：$\\overline{AB} = \\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2 + (z_2-z_1)^2}$",
+          "內積與垂直：$\\vec{a}\\cdot\\vec{b} = |\\vec{a}||\\vec{b}|\\cos\\theta = a_1b_1+a_2b_2+a_3b_3$；$\\vec{a}\\perp\\vec{b} \\iff \\vec{a}\\cdot\\vec{b}=0$",
+          "外積與面積：$\\vec{a}\\times\\vec{b}$ 同時垂直 $\\vec{a},\\vec{b}$；$\\triangle ABC = \\dfrac{1}{2}|\\vec{AB}\\times\\vec{AC}|$",
+          "三階行列式：平行六面體體積 $= |\\vec{a}\\cdot(\\vec{b}\\times\\vec{c})|$，體積為 $0 \\iff$ 三向量共平面"
+        ],
+        pitfalls: "外積不具交換律（$\\vec{a}\\times\\vec{b} = -\\vec{b}\\times\\vec{a}$）；線性組合 $x+y=1$ 代表共線而非整個平面。"
+      },
+      {
+        unit: "u2",
+        title: "單元 2：空間中的平面與直線",
+        formulas: [
+          "平面點法式：過 $(x_0,y_0,z_0)$、法向量 $(a,b,c)$ $\\Rightarrow a(x-x_0)+b(y-y_0)+c(z-z_0)=0$",
+          "點到平面距離：$d(P,E) = \\dfrac{|ax_0+by_0+cz_0-d|}{\\sqrt{a^2+b^2+c^2}}$",
+          "直線比例式：$\\dfrac{x-x_0}{a} = \\dfrac{y-y_0}{b} = \\dfrac{z-z_0}{c} = t$，方向向量 $\\vec{v}=(a,b,c)$",
+          "兩面角：$\\cos\\theta = \\pm\\dfrac{\\vec{n_1}\\cdot\\vec{n_2}}{|\\vec{n_1}||\\vec{n_2}|}$（銳角取正、鈍角取負）"
+        ],
+        pitfalls: "求點到平面距離時，務必將方程式化為一般式 $ax+by+cz+k=0$；找包含點與直線的平面，切記取直線上任一點與已知點連成第二個向量再作外積。"
+      },
+      {
+        unit: "u3",
+        title: "單元 3：條件機率與貝氏定理",
+        formulas: [
+          "條件機率：$P(B \\mid A) = \\dfrac{P(A \\cap B)}{P(A)}$（$P(A) > 0$）",
+          "獨立事件：$A, B$ 獨立 $\\iff P(A \\cap B) = P(A)P(B) \\iff P(B \\mid A) = P(B)$",
+          "排容原理：$P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$",
+          "貝氏定理：$P(A_i \\mid B) = \\dfrac{P(A_i)P(B \\mid A_i)}{\\sum_k P(A_k)P(B \\mid A_k)}$"
+        ],
+        pitfalls: "「獨立」不等於「互斥」！獨立事件與其補事件亦保持獨立；解貝氏定理時先畫樹狀圖列齊所有分枝最不易漏算。"
+      },
+      {
+        unit: "u4",
+        title: "單元 4：矩陣",
+        formulas: [
+          "乘法階數：$(m\\times k)(k\\times n) = (m\\times n)$，無交換律、無一般消去律",
+          "二階反方陣：$A=\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}$，$A^{-1}=\\dfrac{1}{ad-bc}\\begin{bmatrix}d&-b\\\\-c&a\\end{bmatrix}$（$ad-bc\\neq 0$）",
+          "轉移矩陣：各行元素非負且行和為 $1$；穩定狀態滿足 $MX = X$",
+          "線性變換：點 $(x,y)$ 變換至 $(x',y')$ 寫作 $\\begin{bmatrix}x'\\\\y'\\end{bmatrix} = A\\begin{bmatrix}x\\\\y\\end{bmatrix}$"
+        ],
+        pitfalls: "轉移矩陣的「行（直排）」和必為 $1$，切勿與列（橫排）搞混；求反方陣時別忘記乘上行列式倒數 $\\dfrac{1}{ad-bc}$。"
+      }
+    ];
+
+    /* =========================================================================
+       4. 應用程式狀態與音效引擎（Web Audio API）
+    ========================================================================= */
+    const state = {
+      scope: "all",
+      mode: "adaptive",
+      startLevel: 2,
+      soundEnabled: true,
+
+      // 測驗中狀態
+      currentLevel: 2,
+      targetCount: 10,
+      usedIds: [],
+      requiredUnits: [],
+      currentQ: null,
+      selectedSingle: null,
+      selectedMulti: [],
+      retryUsed: false,
+      hintStage: 0,
+      questionStartTime: 0,
+      timerInterval: null,
+
+      // 表現追蹤（近 2 題滑動視窗）
+      recentWindow: [],
+      streak: 0,
+      maxStreak: 0,
+      records: []
+    };
+
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const now = audioCtx.currentTime;
+        if (type === "correct") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "wrong") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(190, now + 0.18);
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(440, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+      } catch (err) {
+        // 忽略瀏覽器音效權限限制
+      }
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔊" : "🔇";
+      document.getElementById("sound-label").textContent = state.soundEnabled ? "音效開" : "靜音";
+    }
+
+    /* =========================================================================
+       5. 共用 UI 工具（Toast 與 KaTeX 渲染）
+    ========================================================================= */
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-slate-900 text-white border-slate-700",
+        success: "bg-emerald-600 text-white border-emerald-500",
+        warn: "bg-amber-500 text-white border-amber-400",
+        error: "bg-red-600 text-white border-red-500"
+      };
+      toast.className = "pointer-events-auto px-4 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold fade-in " + (colors[type] || colors.info);
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.3s ease";
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function renderMath(el) {
+      if (!el) return;
+      if (typeof renderMathInElement === "function") {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (err) {
+          // 忽略單次渲染例外
+        }
+      }
+    }
+
+    function showView(viewName) {
+      ["lobby", "quiz", "report"].forEach((v) => {
+        document.getElementById("view-" + v).classList.toggle("hidden", v !== viewName);
+      });
+      document.getElementById("btn-home-top").classList.toggle("hidden", viewName === "lobby");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* =========================================================================
+       6. 大廳初始化與設定互動
+    ========================================================================= */
+    function initLobby() {
+      const grid = document.getElementById("scope-grid");
+      const scopes = [
+        { id: "all", title: "🌟 第四冊數A 全冊綜合抽題", sub: "保底涵蓋單元 1～4 核心觀念（動態 10 題）" },
+        { id: "u1", title: UNITS.u1.name, sub: UNITS.u1.desc + "（4 題精選）" },
+        { id: "u2", title: UNITS.u2.name, sub: UNITS.u2.desc + "（4 題精選）" },
+        { id: "u3", title: UNITS.u3.name, sub: UNITS.u3.desc + "（4 題精選）" },
+        { id: "u4", title: UNITS.u4.name, sub: UNITS.u4.desc + "（4 題精選）" }
+      ];
+
+      grid.innerHTML = scopes.map((s) => {
+        const active = state.scope === s.id;
+        return (
+          '<button type="button" onclick="selectScope(\'' + s.id + '\')" id="scope-' + s.id + '" ' +
+          'class="text-left p-4 rounded-2xl border-2 transition ' +
+          (active ? "border-indigo-600 bg-indigo-50/70" : "border-slate-200 hover:border-slate-300 bg-white") +
+          (s.id === "all" ? " sm:col-span-2" : "") + '">' +
+          '<div class="font-extrabold text-sm text-slate-900">' + s.title + "</div>" +
+          '<div class="text-xs text-slate-500 mt-1">' + s.sub + "</div>" +
+          "</button>"
+        );
+      }).join("");
+    }
+
+    function selectScope(scopeId) {
+      state.scope = scopeId;
+      initLobby();
+    }
+
+    function selectMode(mode) {
+      state.mode = mode;
+      const adaptiveBtn = document.getElementById("mode-adaptive");
+      const examBtn = document.getElementById("mode-exam");
+      if (mode === "adaptive") {
+        adaptiveBtn.className = "text-left p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 transition";
+        examBtn.className = "text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-white transition";
+      } else {
+        examBtn.className = "text-left p-3.5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 transition";
+        adaptiveBtn.className = "text-left p-3.5 rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-white transition";
+      }
+    }
+
+    function updateStartLevel(val) {
+      state.startLevel = Number(val);
+      document.getElementById("start-level-badge").textContent = LEVEL_NAMES[state.startLevel];
+    }
+
+    function returnToLobby() {
+      stopTimer();
+      showView("lobby");
+    }
+
+    /* =========================================================================
+       7. 自適應出題與測驗流程核心
+    ========================================================================= */
+    function startQuiz() {
+      const pool = getPoolByScope();
+      state.currentLevel = state.startLevel;
+      state.targetCount = state.scope === "all" ? 10 : pool.length;
+      state.usedIds = [];
+      state.requiredUnits = state.scope === "all" ? ["u1", "u2", "u3", "u4"] : [state.scope];
+      state.recentWindow = [];
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.records = [];
+
+      showView("quiz");
+      loadNextQuestion();
+    }
+
+    function getPoolByScope() {
+      if (state.scope === "all") return QUESTION_BANK.slice();
+      return QUESTION_BANK.filter((q) => q.unit === state.scope);
+    }
+
+    function pickAdaptiveQuestion() {
+      const remaining = getPoolByScope().filter((q) => !state.usedIds.includes(q.id));
+      if (remaining.length === 0) return null;
+
+      // 保底覆蓋機制：若剩餘題數接近尚未覆蓋的單元數，優先挑選未覆蓋單元
+      const coveredUnits = new Set(state.records.map((r) => r.question.unit));
+      const uncoveredUnits = state.requiredUnits.filter((u) => !coveredUnits.has(u));
+      const questionsLeft = state.targetCount - state.records.length;
+
+      let candidates = remaining;
+      if (uncoveredUnits.length > 0 && questionsLeft <= uncoveredUnits.length + 1) {
+        const mustCover = remaining.filter((q) => uncoveredUnits.includes(q.unit));
+        if (mustCover.length > 0) candidates = mustCover;
+      } else if (
+        state.mode === "adaptive" &&
+        state.recentWindow.length >= 2 &&
+        !state.recentWindow[state.recentWindow.length - 1].isFullCorrect &&
+        !state.recentWindow[state.recentWindow.length - 2].isFullCorrect
+      ) {
+        // 連 2 題答錯降級時，優先補強同單元基礎題
+        const lastUnit = state.records[state.records.length - 1].question.unit;
+        const sameUnitPool = remaining.filter((q) => q.unit === lastUnit);
+        if (sameUnitPool.length > 0) candidates = sameUnitPool;
+      }
+
+      // 依最接近目前自適應難度的程度排序，並在同距離中隨機挑選
+      candidates.sort((a, b) => {
+        const diffA = Math.abs(a.level - state.currentLevel);
+        const diffB = Math.abs(b.level - state.currentLevel);
+        if (diffA !== diffB) return diffA - diffB;
+        return Math.random() - 0.5;
+      });
+
+      return candidates[0];
+    }
+
+    function loadNextQuestion() {
+      if (state.records.length >= state.targetCount) {
+        finishQuiz();
+        return;
+      }
+
+      const q = pickAdaptiveQuestion();
+      if (!q) {
+        finishQuiz();
+        return;
+      }
+
+      state.currentQ = q;
+      state.usedIds.push(q.id);
+      state.selectedSingle = null;
+      state.selectedMulti = [];
+      state.retryUsed = false;
+      state.hintStage = 0;
+
+      // 更新狀態列
+      const qIndex = state.records.length + 1;
+      document.getElementById("quiz-progress-badge").textContent = "第 " + qIndex + " / " + state.targetCount + " 題";
+      document.getElementById("quiz-unit-badge").textContent = UNITS[q.unit].name;
+      document.getElementById("quiz-level-badge").textContent = LEVEL_NAMES[q.level];
+      const typeMap = { single: "單選題", multi: "多選題（部分給分）", fill: "填充題" };
+      document.getElementById("quiz-type-badge").textContent = typeMap[q.type];
+      document.getElementById("quiz-streak").textContent = String(state.streak);
+      document.getElementById("quiz-progress-bar").style.width = Math.round((qIndex / state.targetCount) * 100) + "%";
+
+      // 顯示題幹
+      const stemEl = document.getElementById("question-stem");
+      stemEl.innerHTML = q.stem;
+
+      // 重置提示與回饋區
+      document.getElementById("hint-1-box").classList.add("hidden");
+      document.getElementById("hint-2-box").classList.add("hidden");
+      document.getElementById("hint-1-box").innerHTML = "";
+      document.getElementById("hint-2-box").innerHTML = "";
+      document.getElementById("btn-hint-1").disabled = false;
+      document.getElementById("btn-hint-1").className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition";
+      document.getElementById("btn-hint-2").disabled = true;
+      document.getElementById("btn-hint-2").className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed transition";
+
+      const fb = document.getElementById("feedback-box");
+      fb.classList.add("hidden");
+      fb.innerHTML = "";
+
+      document.getElementById("btn-submit").classList.remove("hidden");
+      document.getElementById("btn-submit").textContent = "送出答案";
+      document.getElementById("btn-next").classList.add("hidden");
+
+      // 渲染作答輸入區
+      renderQuestionInputs(q);
+
+      // 啟動計時器並渲染數學式
+      startTimer();
+      renderMath(document.getElementById("view-quiz"));
+    }
+
+    function renderQuestionInputs(q) {
+      const area = document.getElementById("question-input-area");
+      if (q.type === "single") {
+        area.innerHTML = q.options.map((opt, idx) => (
+          '<button type="button" onclick="pickSingle(' + idx + ')" id="opt-btn-' + idx + '" ' +
+          'class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white transition flex items-start gap-3">' +
+          '<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">' + OPTION_LABELS[idx] + "</span>" +
+          '<span class="text-sm sm:text-base text-slate-800 leading-relaxed">' + opt + "</span>" +
+          "</button>"
+        )).join("");
+      } else if (q.type === "multi") {
+        area.innerHTML =
+          '<div class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-3.5 py-2 rounded-xl">📌 多選題採台灣大考部分給分（全對 100%、錯 1 個選項 60%、錯 2 個選項 20%、錯 3 個以上 0%）</div>' +
+          q.options.map((opt, idx) => (
+            '<button type="button" onclick="toggleMulti(' + idx + ')" id="opt-btn-' + idx + '" ' +
+            'class="w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white transition flex items-start gap-3">' +
+            '<span id="opt-check-' + idx + '" class="w-7 h-7 rounded-lg border-2 border-slate-300 bg-white text-transparent font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">✓</span>' +
+            '<span class="font-bold text-slate-500 mr-1 mt-0.5">(' + OPTION_LABELS[idx] + ")</span>" +
+            '<span class="text-sm sm:text-base text-slate-800 leading-relaxed">' + opt + "</span>" +
+            "</button>"
+          )).join("");
+      } else {
+        area.innerHTML =
+          '<div class="space-y-2">' +
+          '<label for="fill-input" class="block text-xs font-bold text-slate-500">請輸入數值或最簡分數（如 1/2、-3）</label>' +
+          '<input id="fill-input" type="text" autocomplete="off" placeholder="' + (q.placeholder || "請輸入你的計算結果") + '" ' +
+          'class="w-full px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-indigo-600 focus:outline-none text-base font-bold text-slate-900 transition" />' +
+          "</div>";
+      }
+    }
+
+    function pickSingle(idx) {
+      state.selectedSingle = idx;
+      state.currentQ.options.forEach((_, i) => {
+        const btn = document.getElementById("opt-btn-" + i);
+        if (!btn) return;
+        if (i === idx) {
+          btn.className = "w-full text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 transition flex items-start gap-3";
+        } else {
+          btn.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white transition flex items-start gap-3";
+        }
+      });
+    }
+
+    function toggleMulti(idx) {
+      const pos = state.selectedMulti.indexOf(idx);
+      if (pos >= 0) {
+        state.selectedMulti.splice(pos, 1);
+      } else {
+        state.selectedMulti.push(idx);
+      }
+      state.selectedMulti.sort((a, b) => a - b);
+
+      state.currentQ.options.forEach((_, i) => {
+        const btn = document.getElementById("opt-btn-" + i);
+        const chk = document.getElementById("opt-check-" + i);
+        const selected = state.selectedMulti.includes(i);
+        if (selected) {
+          btn.className = "w-full text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50/70 transition flex items-start gap-3";
+          chk.className = "w-7 h-7 rounded-lg border-2 border-indigo-600 bg-indigo-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5";
+        } else {
+          btn.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-300 bg-white transition flex items-start gap-3";
+          chk.className = "w-7 h-7 rounded-lg border-2 border-slate-300 bg-white text-transparent font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5";
+        }
+      });
+    }
+
+    /* 兩階段解題提示（絕不洩露最終答案） */
+    function revealHint(stage) {
+      const q = state.currentQ;
+      if (!q) return;
+      playTone("click");
+      if (stage === 1) {
+        state.hintStage = Math.max(state.hintStage, 1);
+        const box1 = document.getElementById("hint-1-box");
+        box1.innerHTML = "<strong>💡 第一階段・觀念引導：</strong><br>" + q.hint1;
+        box1.classList.remove("hidden");
+        renderMath(box1);
+
+        const btn2 = document.getElementById("btn-hint-2");
+        btn2.disabled = false;
+        btn2.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 transition";
+      } else if (stage === 2) {
+        state.hintStage = 2;
+        const box2 = document.getElementById("hint-2-box");
+        box2.innerHTML = "<strong>🧭 第二階段・步驟指引：</strong><br>" + q.hint2;
+        box2.classList.remove("hidden");
+        renderMath(box2);
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.questionStartTime = Date.now();
+      document.getElementById("quiz-timer").textContent = "00:00";
+      state.timerInterval = setInterval(() => {
+        const sec = Math.floor((Date.now() - state.questionStartTime) / 1000);
+        const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+        const ss = String(sec % 60).padStart(2, "0");
+        document.getElementById("quiz-timer").textContent = mm + ":" + ss;
+      }, 500);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    /* =========================================================================
+       8. 評分、防猜題保護、免費重試與自適應調級
+    ========================================================================= */
+    function normalizeFillAnswer(raw) {
+      return raw.trim().replace(/\s+/g, "").replace(/％|%/g, "");
+    }
+
+    function evaluateCurrentAnswer() {
+      const q = state.currentQ;
+      if (q.type === "single") {
+        if (state.selectedSingle === null) return { empty: true };
+        const ok = state.selectedSingle === q.answer;
+        return {
+          empty: false,
+          ratio: ok ? 1 : 0,
+          userDisplay: "(" + OPTION_LABELS[state.selectedSingle] + ")",
+          correctDisplay: "(" + OPTION_LABELS[q.answer] + ")"
+        };
+      }
+      if (q.type === "multi") {
+        if (state.selectedMulti.length === 0) return { empty: true };
+        let diffCount = 0;
+        for (let i = 0; i < q.options.length; i++) {
+          const picked = state.selectedMulti.includes(i);
+          const should = q.answer.includes(i);
+          if (picked !== should) diffCount++;
+        }
+        let ratio = 0;
+        if (diffCount === 0) ratio = 1.0;
+        else if (diffCount === 1) ratio = 0.6;
+        else if (diffCount === 2) ratio = 0.2;
+        else ratio = 0;
+
+        return {
+          empty: false,
+          ratio: ratio,
+          diffCount: diffCount,
+          userDisplay: state.selectedMulti.map((i) => "(" + OPTION_LABELS[i] + ")").join(""),
+          correctDisplay: q.answer.map((i) => "(" + OPTION_LABELS[i] + ")").join("")
+        };
+      }
+      // 填充題
+      const inputEl = document.getElementById("fill-input");
+      const raw = inputEl ? inputEl.value : "";
+      const norm = normalizeFillAnswer(raw);
+      if (!norm) return { empty: true };
+
+      const accepted = q.answer.some((ans) => {
+        if (norm === ans) return true;
+        // 允許等價小數（如 0.333... 不自動放水，但如 1/2 與 0.5 可比對）
+        if (ans.includes("/")) {
+          const parts = ans.split("/");
+          const val = Number(parts[0]) / Number(parts[1]);
+          if (!Number.isNaN(Number(norm)) && Math.abs(Number(norm) - val) < 1e-6) return true;
+        }
+        return false;
+      });
+      return {
+        empty: false,
+        ratio: accepted ? 1 : 0,
+        userDisplay: norm,
+        correctDisplay: q.answer[0]
+      };
+    }
+
+    function submitAnswer() {
+      const q = state.currentQ;
+      const evalRes = evaluateCurrentAnswer();
+      if (evalRes.empty) {
+        showToast("請先選擇或輸入你的答案再送出！", "warn");
+        return;
+      }
+
+      const elapsedSec = (Date.now() - state.questionStartTime) / 1000;
+
+      // 防刷題／防猜題機制：5 秒內答錯不扣分也不消耗重試，溫和提醒
+      if (evalRes.ratio < 1 && elapsedSec < 5) {
+        playTone("click");
+        showToast("⏳ 作答不到 5 秒喔！先畫圖或列式檢查一下再送出（本次不扣分）", "warn");
+        return;
+      }
+
+      const fb = document.getElementById("feedback-box");
+      fb.classList.remove("hidden");
+
+      // 第一次答錯且尚未重試：提供 1 次免費重試機會（不扣連擊，基礎分降 20%）
+      if (evalRes.ratio < 1 && !state.retryUsed) {
+        state.retryUsed = true;
+        playTone("wrong");
+        fb.className = "rounded-2xl p-5 border-2 border-amber-300 bg-amber-50 text-amber-950 space-y-2 fade-in";
+        fb.innerHTML =
+          '<div class="font-extrabold text-sm sm:text-base">🧩 差一點點！系統提供你 1 次免費重試機會</div>' +
+          '<p class="text-xs sm:text-sm leading-relaxed">不扣連擊紀錄（重試答對仍可獲得該題 80% 分數）。建議先查看「第一階段觀念引導」再檢視一次計算與正負號！</p>';
+        document.getElementById("btn-submit").textContent = "再次送出答案";
+        if (state.hintStage === 0) revealHint(1);
+        return;
+      }
+
+      // 正式結算該題
+      stopTimer();
+      const penaltyFactor = state.retryUsed ? 0.8 : 1.0;
+      const finalRatio = evalRes.ratio * penaltyFactor;
+      const isFullCorrect = evalRes.ratio === 1;
+      const isFirstTryPerfect = isFullCorrect && !state.retryUsed;
+
+      if (isFullCorrect) {
+        state.streak++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+        playTone("correct");
+        const praises = ["✨ 觀念命中！推理非常清晰！", "🎯 漂亮！計算與邏輯完全正確！", "🔥 太棒了！精準掌握核心性質！"];
+        const praise = praises[state.records.length % praises.length];
+        fb.className = "rounded-2xl p-5 border-2 border-emerald-300 bg-emerald-50 text-emerald-950 space-y-2.5 fade-in";
+        fb.innerHTML =
+          '<div class="font-extrabold text-sm sm:text-base">' + praise + (state.retryUsed ? "（重試修正成功，得 80% 分）" : "") + "</div>" +
+          '<div class="text-xs sm:text-sm bg-white/80 rounded-xl p-3 border border-emerald-200 leading-relaxed"><strong>📘 核心整理：</strong>' + q.takeaway + "</div>" +
+          '<div class="text-xs sm:text-sm leading-relaxed"><strong>詳解：</strong>' + q.solution + "</div>";
+      } else {
+        state.streak = 0;
+        playTone("wrong");
+        fb.className = "rounded-2xl p-5 border-2 border-red-300 bg-red-50 text-red-950 space-y-2.5 fade-in";
+        const partialMsg = evalRes.ratio > 0 ? "（多選題獲得 " + Math.round(finalRatio * 100) + "% 部分給分）" : "";
+        fb.innerHTML =
+          '<div class="font-extrabold text-sm sm:text-base">📌 已自動收錄至錯題本' + partialMsg + "｜正確答案：" + evalRes.correctDisplay + "</div>" +
+          '<div class="text-xs sm:text-sm bg-white/80 rounded-xl p-3 border border-red-200 leading-relaxed"><strong>完整解析：</strong>' + q.solution + "</div>" +
+          '<div class="text-xs sm:text-sm font-semibold text-red-800">💡 ' + q.takeaway + "</div>";
+      }
+
+      document.getElementById("quiz-streak").textContent = String(state.streak);
+      renderMath(fb);
+
+      // 紀錄本題結果
+      state.records.push({
+        question: q,
+        userDisplay: evalRes.userDisplay,
+        correctDisplay: evalRes.correctDisplay,
+        rawRatio: evalRes.ratio,
+        finalRatio: finalRatio,
+        isFullCorrect: isFullCorrect,
+        isFirstTryPerfect: isFirstTryPerfect,
+        retryUsed: state.retryUsed,
+        elapsedSec: Math.round(elapsedSec)
+      });
+
+      // 更新近 2 題滑動視窗並調整自適應難度
+      state.recentWindow.push({ isFullCorrect: isFullCorrect, isFirstTryPerfect: isFirstTryPerfect });
+      if (state.recentWindow.length > 2) state.recentWindow.shift();
+
+      if (state.mode === "adaptive" && state.recentWindow.length === 2) {
+        const w0 = state.recentWindow[0];
+        const w1 = state.recentWindow[1];
+        if (w0.isFirstTryPerfect && w1.isFirstTryPerfect) {
+          if (state.currentLevel < 5) {
+            state.currentLevel++;
+            showToast("🚀 連續 2 題首答全對！難度提升至 " + LEVEL_NAMES[state.currentLevel], "success");
+          }
+          state.recentWindow = [];
+        } else if (!w0.isFullCorrect && !w1.isFullCorrect) {
+          if (state.currentLevel > 1) {
+            state.currentLevel--;
+            showToast("🛡️ 系統已為你調整至 " + LEVEL_NAMES[state.currentLevel] + "，優先鞏固基礎！", "info");
+          }
+          state.recentWindow = [];
+        }
+      }
+
+      // 鎖定選項按鈕並切換至「下一題」
+      lockInputs();
+      document.getElementById("btn-submit").classList.add("hidden");
+      const nextBtn = document.getElementById("btn-next");
+      nextBtn.classList.remove("hidden");
+      nextBtn.textContent = state.records.length >= state.targetCount ? "查看成績與一頁筆記 →" : "下一題 →";
+    }
+
+    function lockInputs() {
+      const area = document.getElementById("question-input-area");
+      area.querySelectorAll("button, input").forEach((el) => {
+        el.disabled = true;
+        el.classList.add("opacity-80", "cursor-not-allowed");
+      });
+    }
+
+    function nextQuestion() {
+      loadNextQuestion();
+    }
+
+    function finishQuizEarly() {
+      if (state.records.length === 0) {
+        showToast("你還沒有完成任何題目喔，先試著做一題吧！", "warn");
+        return;
+      }
+      finishQuiz();
+    }
+
+    /* =========================================================================
+       9. 交卷分析報告、錯題本與一頁重點觀念筆記
+    ========================================================================= */
+    function finishQuiz() {
+      stopTimer();
+      showView("report");
+      switchReportTab("summary");
+
+      const total = state.records.length;
+      let scoreSum = 0;
+      let weightedSum = 0;
+      let weightTotal = 0;
+      let fullCorrectCount = 0;
+
+      const unitStats = {};
+      Object.keys(UNITS).forEach((u) => {
+        unitStats[u] = { total: 0, ratioSum: 0 };
+      });
+
+      state.records.forEach((r) => {
+        scoreSum += r.finalRatio;
+        const w = 0.8 + r.question.level * 0.2;
+        weightedSum += r.finalRatio * w;
+        weightTotal += w;
+        if (r.isFullCorrect) fullCorrectCount++;
+        unitStats[r.question.unit].total++;
+        unitStats[r.question.unit].ratioSum += r.finalRatio;
+      });
+
+      const finalScore = total > 0
+        ? Math.round((state.mode === "adaptive" ? (weightedSum / weightTotal) : (scoreSum / total)) * 100)
+        : 0;
+
+      document.getElementById("report-score-label").textContent = state.mode === "adaptive" ? "綜合精通度（難度加權）" : "段考模擬得分";
+      document.getElementById("report-score-value").textContent = state.mode === "adaptive" ? finalScore + "%" : finalScore + " 分";
+
+      let rank = "向量見習生";
+      if (finalScore >= 90) rank = "🏆 空間矩陣大師";
+      else if (finalScore >= 75) rank = "🥇 幾何推理高手";
+      else if (finalScore >= 60) rank = "🥈 觀念穩健者";
+      else rank = "🌱 潛力探索者";
+      document.getElementById("report-rank-badge").textContent = rank;
+
+      document.getElementById("stat-total").textContent = String(total);
+      document.getElementById("stat-correct").textContent = String(fullCorrectCount);
+      document.getElementById("stat-max-streak").textContent = String(state.maxStreak);
+      document.getElementById("stat-final-level").textContent = "Lv." + state.currentLevel;
+
+      // 各單元答對率條狀圖 & 弱點單元偵測
+      const weakUnits = [];
+      const breakdownEl = document.getElementById("unit-breakdown");
+      const activeUnits = Object.keys(UNITS).filter((u) => unitStats[u].total > 0);
+
+      breakdownEl.innerHTML = activeUnits.map((u) => {
+        const pct = Math.round((unitStats[u].ratioSum / unitStats[u].total) * 100);
+        if (pct < 80) weakUnits.push(u);
+        const barColor = pct >= 80 ? "bg-emerald-500" : (pct >= 50 ? "bg-amber-500" : "bg-red-500");
+        return (
+          '<div class="space-y-1.5">' +
+          '<div class="flex items-center justify-between text-sm">' +
+          '<span class="font-bold text-slate-800">' + UNITS[u].name + "（" + unitStats[u].total + " 題）</span>" +
+          '<span class="font-extrabold ' + (pct < 80 ? "text-red-600" : "text-emerald-600") + '">' + pct + "%</span>" +
+          "</div>" +
+          '<div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">' +
+          '<div class="h-full ' + barColor + ' rounded-full transition-all duration-500" style="width:' + pct + '%;"></div>' +
+          "</div></div>"
+        );
+      }).join("");
+
+      // 學習回饋建議
+      const adviceEl = document.getElementById("report-advice");
+      if (weakUnits.length === 0) {
+        adviceEl.innerHTML =
+          "<p>🎉 太厲害了！本次測驗涵蓋的各單元表現都非常穩健。</p>" +
+          "<p>👉 建議點擊 <strong>「📝 一頁重點觀念筆記」</strong> 下載 PDF 留存，並可挑戰從 Lv.4 起跳的進階練習！</p>";
+      } else {
+        adviceEl.innerHTML =
+          "<p>本次測驗中，你在 <strong>" + weakUnits.map((u) => UNITS[u].short).join("、") + "</strong> 有失分紀錄。</p>" +
+          "<p>👉 建議先點擊上方 <strong>「📝 一頁重點觀念筆記」</strong>，系統已自動用紅框標註你的補強重點，並支援一鍵下載 PDF 筆記複習！</p>" +
+          "<p>👉 複習完公式後，可回到大廳針對弱點單元進行單一單元精準特訓。</p>";
+      }
+
+      renderReviewList();
+      renderOnePageNotes(weakUnits);
+    }
+
+    function renderReviewList() {
+      const onlyWrong = document.getElementById("filter-wrong-only").checked;
+      const list = state.records.filter((r) => !onlyWrong || !r.isFullCorrect);
+      const container = document.getElementById("review-list");
+
+      if (list.length === 0) {
+        container.innerHTML = '<div class="bg-white rounded-3xl p-8 text-center text-slate-500 border border-slate-200 font-bold">🎉 沒有符合條件的錯題紀錄！</div>';
+        return;
+      }
+
+      container.innerHTML = list.map((r, i) => {
+        const badge = r.isFullCorrect
+          ? '<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">✅ 答對</span>'
+          : '<span class="px-2.5 py-1 rounded-full bg-red-100 text-red-800 text-xs font-bold">📌 錯題本</span>';
+        return (
+          '<div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-3">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div class="flex items-center gap-2">' +
+          '<span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">#' + (i + 1) + "</span>" +
+          '<span class="text-xs font-bold text-indigo-700">' + UNITS[r.question.unit].short + "・" + LEVEL_NAMES[r.question.level] + "</span>" +
+          "</div>" + badge +
+          "</div>" +
+          '<div class="text-sm sm:text-base font-medium text-slate-900 leading-relaxed">' + r.question.stem + "</div>" +
+          '<div class="flex flex-wrap gap-3 text-xs sm:text-sm bg-slate-50 p-3 rounded-xl">' +
+          '<span>你的作答：<strong class="' + (r.isFullCorrect ? "text-emerald-700" : "text-red-600") + '">' + r.userDisplay + "</strong></span>" +
+          '<span>正確答案：<strong class="text-indigo-700">' + r.correctDisplay + "</strong></span>" +
+          '<span class="text-slate-500">耗時：' + r.elapsedSec + " 秒</span>" +
+          "</div>" +
+          '<div class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-indigo-50/40 p-3.5 rounded-xl border border-indigo-100">' +
+          "<strong>完整詳解：</strong>" + r.question.solution +
+          "</div></div>"
+        );
+      }).join("");
+
+      renderMath(container);
+    }
+
+    function renderOnePageNotes(weakUnitIds) {
+      const now = new Date();
+      document.getElementById("notes-date").textContent = "生成日期：" + now.toLocaleDateString("zh-TW");
+
+      const grid = document.getElementById("notes-grid");
+      grid.innerHTML = NOTES_DATA.map((n) => {
+        const isWeak = weakUnitIds.includes(n.unit);
+        return (
+          '<div class="avoid-break rounded-2xl p-5 border-2 ' + (isWeak ? "border-red-600 bg-red-50/40" : "border-slate-200 bg-slate-50/50") + ' space-y-3">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2 border-b ' + (isWeak ? "border-red-200" : "border-slate-200") + ' pb-2">' +
+          '<h3 class="text-base font-extrabold text-slate-900">' + n.title + "</h3>" +
+          (isWeak ? '<span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[11px] font-bold">🔥 優先補強</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-bold">核心速記</span>') +
+          "</div>" +
+          '<ul class="space-y-2 text-xs sm:text-sm text-slate-800 leading-relaxed list-disc pl-4">' +
+          n.formulas.map((f) => "<li>" + f + "</li>").join("") +
+          "</ul>" +
+          '<div class="text-xs p-3 rounded-xl ' + (isWeak ? "bg-red-100/70 text-red-950" : "bg-amber-50 text-amber-950") + ' leading-relaxed">' +
+          "<strong>⚠️ 常見易錯點：</strong>" + n.pitfalls +
+          "</div></div>"
+        );
+      }).join("");
+
+      renderMath(grid);
+    }
+
+    /* 直接將「一頁重點觀念筆記」匯出並下載為 A4 PDF 檔案 */
+    function downloadNotesPDF() {
+      const btn = document.getElementById("btn-print-notes");
+      const element = document.getElementById("printable-notes");
+
+      if (typeof html2pdf === "undefined") {
+        showToast("⚠️ 目前無法載入 PDF 套件，將改用瀏覽器列印（請選擇「另存為 PDF」）", "warn");
+        setTimeout(() => window.print(), 600);
+        return;
+      }
+
+      const originalText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳ PDF 生成中...";
+      btn.classList.add("opacity-70", "cursor-not-allowed");
+
+      renderMath(element);
+
+      const opt = {
+        margin: [10, 10, 10, 10],
+        filename: "高中數學4A_一頁重點觀念筆記.pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false
+        },
+        jsPDF: {
+          unit: "mm",
+          format: "a4",
+          orientation: "portrait"
+        },
+        pagebreak: { mode: ["avoid-all", "css", "legacy"] }
+      };
+
+      html2pdf()
+        .set(opt)
+        .from(element)
+        .save()
+        .then(() => {
+          showToast("✅ 已成功下載「高中數學4A_一頁重點觀念筆記.pdf」", "success");
+        })
+        .catch(() => {
+          showToast("⚠️ PDF 匯出失敗，將改用瀏覽器列印存成 PDF", "warn");
+          setTimeout(() => window.print(), 600);
+        })
+        .finally(() => {
+          btn.disabled = false;
+          btn.innerHTML = originalText;
+          btn.classList.remove("opacity-70", "cursor-not-allowed");
+        });
+    }
+
+    function switchReportTab(tab) {
+      ["summary", "review", "notes"].forEach((t) => {
+        document.getElementById("panel-" + t).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab-" + t);
+        if (t === tab) {
+          btn.className = "flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 text-white transition";
+        } else {
+          btn.className = "flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        }
+      });
+
+      const pdfBtn = document.getElementById("btn-print-notes");
+      pdfBtn.classList.toggle("hidden", tab !== "notes");
+
+      if (tab === "review") renderMath(document.getElementById("panel-review"));
+      if (tab === "notes") renderMath(document.getElementById("panel-notes"));
+    }
+
+    /* =========================================================================
+       10. 頁面載入初始化
+    ========================================================================= */
+    window.addEventListener("DOMContentLoaded", () => {
+      initLobby();
+      selectMode("adaptive");
+      updateStartLevel(2);
+    });
+  </script>
+</body>
+</html>
