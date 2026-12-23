@@ -1191,17 +1191,6 @@
             <h3 class="section-heading" style="margin:0;">一頁重點觀念筆記（個人化錯題補強版）</h3>
             <p class="control-hint" style="margin-top:var(--space-xs);">已自動將本次答錯或需加強的子單元標記為優先複習重點，可直接下載 A4 排版 PDF。</p>
             <p class="inline-status" id="pdf-download-status"></p>
-            <div id="pdf-fallback-actions" class="hidden" style="display:flex; flex-wrap:wrap; gap:var(--space-xs); margin-top:var(--space-xs);">
-              <a id="pdf-direct-link" class="btn btn-accent btn-compact" download="4-3對數_一頁重點觀念筆記.pdf" href="#">
-                手動下載 PDF（若未自動下載請點此）
-              </a>
-              <a id="pdf-open-tab-link" class="btn btn-secondary btn-compact" target="_blank" rel="noopener noreferrer" href="#">
-                在新分頁開啟 PDF
-              </a>
-              <a id="png-direct-link" class="btn btn-secondary btn-compact" download="4-3對數_一頁重點觀念筆記.png" href="#">
-                改下載 A4 圖片 (PNG)
-              </a>
-            </div>
           </div>
           <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm);">
             <button type="button" class="btn" id="btn-download-pdf" onclick="generateAndDownloadPdf()">
@@ -2062,4 +2051,1442 @@
 
       if (statusMeta) {
         if (viewName === 'setup') statusMeta.textContent = `自適應測驗系統｜五核心單元全覆蓋`;
-        else if (viewName === 'quiz' && quizState) statusMeta.textContent =
+        else if (viewName === 'quiz' && quizState) statusMeta.textContent = `測驗進行中｜${quizState.scoringMode === 'mastery' ? '自適應精通模式' : '段考模擬配分模式'}`;
+        else if (viewName === 'report') statusMeta.textContent = `診斷報告與一頁重點觀念筆記`;
+      }
+    }
+
+    // =========================================================================
+    // 6. ADAPTIVE ENGINE, BALANCED SHUFFLE & DEDUPLICATION
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function buildBalancedSingleDeck(count) {
+      const deck = [];
+      const cycles = Math.ceil(count / 5) + 2;
+      for (let c = 0; c < cycles; c++) {
+        const block = shuffleArray([0, 1, 2, 3, 4]);
+        deck.push(...block);
+      }
+      return deck;
+    }
+
+    function startNewQuiz() {
+      const total = appConfig.totalQuestions;
+      quizState = {
+        totalQuestions: total,
+        startLevel: appConfig.startLevel,
+        scoringMode: appConfig.scoringMode,
+        currentLevel: appConfig.startLevel,
+        usedIds: [],
+        subUnitCounts: {
+          def_meaning: 0,
+          basic_prop: 0,
+          add_sub: 0,
+          change_chain: 0,
+          apply_word: 0
+        },
+        recentWindow: [], // tracks recent valid outcomes: 'first_correct' | 'retry_correct' | 'wrong'
+        prioritySubUnit: null,
+        preferDifferentTypeFrom: null,
+        adaptiveBannerText: `已依你的設定從 ${LEVEL_NAMES[appConfig.startLevel]} 出發，加油！`,
+        singleAnswerDeck: buildBalancedSingleDeck(total + 5),
+        history: [],
+        activeQuestionId: null,
+        activeShuffledOptions: null,
+        completed: false
+      };
+
+      selectAndPresentNextQuestion();
+      showView('quiz');
+      persistState();
+    }
+
+    function resumeSavedSession() {
+      if (!quizState || quizState.completed) return;
+      if (quizState.activeQuestionId) {
+        const q = QUESTION_BANK.find((item) => item.id === quizState.activeQuestionId);
+        if (q) {
+          presentQuestion(q, quizState.activeShuffledOptions);
+          showView('quiz');
+          return;
+        }
+      }
+      selectAndPresentNextQuestion();
+      showView('quiz');
+    }
+
+    function restartSameSettings() {
+      startNewQuiz();
+    }
+
+    function returnToSetupFromReport() {
+      showView('setup');
+      updateResumeBanner();
+    }
+
+    function viewLastReport() {
+      if (!lastCompletedReport) return;
+      renderReportFromData(lastCompletedReport);
+      showView('report');
+    }
+
+    function selectAndPresentNextQuestion() {
+      if (!quizState) return;
+      if (quizState.history.length >= quizState.totalQuestions) {
+        finishQuiz();
+        return;
+      }
+
+      const usedSet = new Set(quizState.usedIds);
+      const candidates = QUESTION_BANK.filter((q) => !usedSet.has(q.id));
+      if (candidates.length === 0) {
+        finishQuiz();
+        return;
+      }
+
+      const remainingSlots = quizState.totalQuestions - quizState.history.length;
+      const uncoveredUnits = Object.keys(quizState.subUnitCounts).filter(
+        (u) => quizState.subUnitCounts[u] === 0
+      );
+
+      // Guaranteed coverage rule: if uncovered sub-units >= remaining slots, restrict to uncovered
+      let pool = candidates;
+      if (uncoveredUnits.length >= remainingSlots) {
+        const uncoveredPool = candidates.filter((q) => uncoveredUnits.includes(q.subUnit));
+        if (uncoveredPool.length > 0) pool = uncoveredPool;
+      }
+
+      // Score each candidate for best adaptive fit
+      const targetLv = quizState.currentLevel;
+      const scored = pool.map((q) => {
+        let score = 0;
+
+        // 1. Level proximity (strongest factor unless remedial priority overrides)
+        const lvDiff = Math.abs(q.level - targetLv);
+        score -= lvDiff * 40;
+        if (q.level === targetLv) score += 25;
+
+        // 2. Remedial priority after 2 consecutive wrongs
+        if (quizState.prioritySubUnit && q.subUnit === quizState.prioritySubUnit) {
+          score += 55;
+          if (q.level <= targetLv) score += 20;
+        }
+
+        // 3. Uncovered sub-unit gentle boost so coverage spreads evenly
+        if (uncoveredUnits.includes(q.subUnit)) {
+          score += 18;
+        } else {
+          // Slight penalty for over-represented sub-units
+          score -= (quizState.subUnitCounts[q.subUnit] || 0) * 6;
+        }
+
+        // 4. Question type rotation if requested (mixed outcomes or retry success)
+        if (quizState.preferDifferentTypeFrom && q.type !== quizState.preferDifferentTypeFrom) {
+          score += 28;
+        }
+
+        // 5. Ensure we include all 3 question types (single, multi, fill) across the quiz
+        const typeCounts = { single: 0, multi: 0, fill: 0 };
+        quizState.history.forEach((h) => { typeCounts[h.type] = (typeCounts[h.type] || 0) + 1; });
+        if (typeCounts[q.type] === 0) {
+          score += 16;
+        }
+
+        // Small tie-breaker jitter so runs feel fresh
+        score += Math.random() * 4;
+        return { q, score };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      const chosen = scored[0].q;
+
+      // Mark ID used immediately to guarantee zero repetition
+      quizState.usedIds.push(chosen.id);
+      quizState.subUnitCounts[chosen.subUnit] = (quizState.subUnitCounts[chosen.subUnit] || 0) + 1;
+      quizState.activeQuestionId = chosen.id;
+      quizState.activeShuffledOptions = buildShuffledOptionsForQuestion(chosen);
+
+      presentQuestion(chosen, quizState.activeShuffledOptions);
+      persistState();
+    }
+
+    function buildShuffledOptionsForQuestion(q) {
+      if (q.type === 'single') {
+        const targetIndex = quizState.singleAnswerDeck.length > 0
+          ? quizState.singleAnswerDeck.shift()
+          : Math.floor(Math.random() * 5);
+        const shuffledDistractors = shuffleArray(q.distractors);
+        const opts = [];
+        let dPtr = 0;
+        for (let i = 0; i < 5; i++) {
+          if (i === targetIndex) {
+            opts.push({ text: q.correctOption, correct: true });
+          } else {
+            opts.push({ text: shuffledDistractors[dPtr++], correct: false });
+          }
+        }
+        return opts;
+      }
+      if (q.type === 'multi') {
+        return shuffleArray(q.options.map((o) => ({ text: o.text, correct: o.correct })));
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 7. PRESENTING QUESTION & INTERACTION HANDLERS
+    // =========================================================================
+    function presentQuestion(q, preparedOptions) {
+      const letters = [`A`, `B`, `C`, `D`, `E`];
+      currentQuestionView = {
+        question: q,
+        options: preparedOptions || buildShuffledOptionsForQuestion(q),
+        selectedIndices: [],
+        attemptCount: 0,
+        usedHint1: false,
+        usedHint2: false,
+        resolved: false,
+        under5sTriggered: false
+      };
+      questionStartTimeMs = Date.now();
+
+      // Update telemetry
+      const qIndex = quizState.history.length + 1;
+      const total = quizState.totalQuestions;
+      const kpiProgress = document.getElementById('kpi-progress');
+      const kpiLevel = document.getElementById('kpi-level');
+      const kpiScoreLabel = document.getElementById('kpi-score-label');
+      const kpiScore = document.getElementById('kpi-score');
+      const kpiStreak = document.getElementById('kpi-streak');
+      const progFill = document.getElementById('quiz-progress-fill');
+
+      if (kpiProgress) kpiProgress.textContent = `${qIndex} / ${total}`;
+      if (kpiLevel) kpiLevel.textContent = `Lv.${quizState.currentLevel}`;
+      if (kpiScoreLabel) kpiScoreLabel.textContent = quizState.scoringMode === 'mastery' ? `累計精通度` : `目前段考得分`;
+      if (kpiScore) kpiScore.textContent = computeRunningScoreLabel();
+      if (kpiStreak) {
+        const firstCount = quizState.history.filter((h) => h.status === 'first_correct').length;
+        const retryCount = quizState.history.filter((h) => h.status === 'retry_correct').length;
+        kpiStreak.textContent = `${firstCount} / ${retryCount}`;
+      }
+      if (progFill) progFill.style.width = `${Math.round(((qIndex - 1) / total) * 100)}%`;
+
+      const adaptiveBanner = document.getElementById('adaptive-banner');
+      if (adaptiveBanner) {
+        if (quizState.adaptiveBannerText) {
+          adaptiveBanner.textContent = quizState.adaptiveBannerText;
+          adaptiveBanner.classList.remove('hidden');
+        } else {
+          adaptiveBanner.classList.add('hidden');
+        }
+      }
+
+      // Badges & Prompt
+      const unitBadge = document.getElementById('q-unit-badge');
+      const levelBadge = document.getElementById('q-level-badge');
+      const typeBadge = document.getElementById('q-type-badge');
+      const idMeta = document.getElementById('q-id-meta');
+      const promptEl = document.getElementById('q-prompt');
+      const multiRule = document.getElementById('multi-rule-banner');
+
+      if (unitBadge) unitBadge.textContent = SUB_UNITS[q.subUnit].name;
+      if (levelBadge) levelBadge.textContent = LEVEL_NAMES[q.level];
+      if (typeBadge) {
+        typeBadge.textContent = q.type === 'single' ? `單選題（5 選 1）` : (q.type === 'multi' ? `多選題（大考給分）` : `填充題`);
+      }
+      if (idMeta) idMeta.textContent = `第 ${qIndex} 題・${q.id}`;
+      if (promptEl) promptEl.innerHTML = q.prompt;
+      if (multiRule) multiRule.classList.toggle('hidden', q.type !== 'multi');
+
+      // Options vs Fill
+      const optContainer = document.getElementById('options-container');
+      const fillContainer = document.getElementById('fill-container');
+      const fillInput = document.getElementById('fill-answer-input');
+      const fillPrev = document.getElementById('fill-preview-label');
+
+      if (q.type === 'fill') {
+        if (optContainer) {
+          optContainer.classList.add('hidden');
+          optContainer.innerHTML = ``;
+        }
+        if (fillContainer) fillContainer.classList.remove('hidden');
+        if (fillInput) {
+          fillInput.value = ``;
+          fillInput.disabled = false;
+        }
+        if (fillPrev) fillPrev.textContent = `輸入預覽：尚未輸入`;
+      } else {
+        if (fillContainer) fillContainer.classList.add('hidden');
+        if (optContainer) {
+          optContainer.classList.remove('hidden');
+          optContainer.innerHTML = currentQuestionView.options.map((opt, idx) => `
+            <button type="button" class="option-btn" data-opt-idx="${idx}" aria-checked="false" onclick="toggleOption(${idx})">
+              <span class="option-letter">${letters[idx]}</span>
+              <span class="option-text">${opt.text}</span>
+            </button>
+          `).join('');
+        }
+      }
+
+      // Reset Hints & Feedback & Buttons
+      const h1Btn = document.getElementById('btn-hint-1');
+      const h2Btn = document.getElementById('btn-hint-2');
+      const h1Box = document.getElementById('hint-1-box');
+      const h2Box = document.getElementById('hint-2-box');
+      const fbBox = document.getElementById('quiz-feedback');
+      const submitBtn = document.getElementById('btn-submit-answer');
+      const nextBtn = document.getElementById('btn-next-question');
+      const timerHint = document.getElementById('timer-hint');
+
+      if (h1Btn) { h1Btn.disabled = false; h1Btn.textContent = `💡 階段一：觀念引導`; }
+      if (h2Btn) { h2Btn.disabled = false; h2Btn.textContent = `🧭 階段二：引導式步驟`; }
+      if (h1Box) { h1Box.classList.add('hidden'); h1Box.innerHTML = ``; }
+      if (h2Box) { h2Box.classList.add('hidden'); h2Box.innerHTML = ``; }
+      if (fbBox) { fbBox.classList.add('hidden'); fbBox.className = `feedback-box hidden`; fbBox.innerHTML = ``; }
+      if (submitBtn) {
+        submitBtn.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = `送出答案`;
+      }
+      if (nextBtn) {
+        nextBtn.classList.add('hidden');
+        nextBtn.textContent = qIndex >= total ? `查看診斷報告 →` : `下一題 →`;
+      }
+      if (timerHint) timerHint.textContent = `請先在腦中或紙上列式推導，再送出作答`;
+
+      renderMath(document.getElementById('question-card'));
+    }
+
+    function toggleOption(idx) {
+      if (!currentQuestionView || currentQuestionView.resolved) return;
+      const q = currentQuestionView.question;
+      if (q.type === 'single') {
+        currentQuestionView.selectedIndices = [idx];
+      } else {
+        const pos = currentQuestionView.selectedIndices.indexOf(idx);
+        if (pos >= 0) currentQuestionView.selectedIndices.splice(pos, 1);
+        else currentQuestionView.selectedIndices.push(idx);
+      }
+
+      document.querySelectorAll('#options-container .option-btn').forEach((btn) => {
+        const bIdx = Number(btn.dataset.optIdx);
+        const checked = currentQuestionView.selectedIndices.includes(bIdx);
+        btn.setAttribute('aria-checked', checked ? 'true' : 'false');
+      });
+    }
+
+    function onFillInputChange(val) {
+      const prev = document.getElementById('fill-preview-label');
+      if (prev) {
+        prev.textContent = val.trim() ? `輸入預覽：${val.trim()}` : `輸入預覽：尚未輸入`;
+      }
+    }
+
+    function onFillKeyDown(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        if (currentQuestionView && !currentQuestionView.resolved) {
+          submitCurrentAnswer();
+        }
+      }
+    }
+
+    function insertSymbolBtn(btn) {
+      if (btn && btn.dataset && btn.dataset.sym) {
+        insertSymbol(btn.dataset.sym);
+      }
+    }
+
+    function insertSymbol(sym) {
+      const input = document.getElementById('fill-answer-input');
+      if (!input || input.disabled) return;
+      const start = input.selectionStart || input.value.length;
+      const end = input.selectionEnd || input.value.length;
+      const before = input.value.slice(0, start);
+      const after = input.value.slice(end);
+      input.value = before + sym + after;
+      const cursor = sym === 'sqrt()' ? start + 5 : start + sym.length;
+      input.focus();
+      input.setSelectionRange(cursor, cursor);
+      onFillInputChange(input.value);
+    }
+
+    function revealHint(stage) {
+      if (!currentQuestionView) return;
+      const q = currentQuestionView.question;
+      if (stage === 1) {
+        currentQuestionView.usedHint1 = true;
+        const box = document.getElementById('hint-1-box');
+        if (box) {
+          box.innerHTML = `<strong>階段一・觀念引導：</strong><span>${q.hint1}</span>`;
+          box.classList.remove('hidden');
+          renderMath(box);
+        }
+      } else {
+        currentQuestionView.usedHint2 = true;
+        const box = document.getElementById('hint-2-box');
+        if (box) {
+          box.innerHTML = `<strong>階段二・引導式步驟：</strong><span>${q.hint2}</span>`;
+          box.classList.remove('hidden');
+          renderMath(box);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. ANSWER EVALUATION, ANTI-GUESSING & GRADED FEEDBACK
+    // =========================================================================
+    function normalizeMathExpression(raw) {
+      if (!raw) return ``;
+      let s = String(raw).trim();
+      // Convert full-width chars to ASCII
+      s = s.replace(/[Ａ-Ｚａ-ｚ０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0));
+      s = s.replace(/－/g, `-`).replace(/＋/g, `+`).replace(/／/g, `/`).replace(/（/g, `(`).replace(/）/g, `)`);
+      s = s.replace(/√(\d+)/g, `sqrt($1)`);
+      s = s.replace(/√\(([^)]+)\)/g, `sqrt($1)`);
+      s = s.replace(/\s+/g, ``);
+      s = s.toLowerCase();
+      return s;
+    }
+
+    function evaluateFillEquivalence(userRaw, acceptedList) {
+      const normUser = normalizeMathExpression(userRaw);
+      if (!normUser) return false;
+
+      for (let i = 0; i < acceptedList.length; i++) {
+        if (normUser === normalizeMathExpression(acceptedList[i])) return true;
+      }
+
+      // Check numeric fraction/decimal equivalence (e.g. 0.5 vs 1/2, 16/9 vs 1.777...)
+      const parseFractionOrFloat = (expr) => {
+        if (/^-?\d+(\.\d+)?$/.test(expr)) return Number(expr);
+        const m = expr.match(/^(-?\d+)\/(-?\d+)$/);
+        if (m && Number(m[2]) !== 0) return Number(m[1]) / Number(m[2]);
+        return null;
+      };
+      const userNum = parseFractionOrFloat(normUser);
+      if (userNum !== null) {
+        for (let i = 0; i < acceptedList.length; i++) {
+          const accNum = parseFractionOrFloat(normalizeMathExpression(acceptedList[i]));
+          if (accNum !== null && Math.abs(userNum - accNum) < 1e-6) return true;
+        }
+      }
+
+      // Strip redundant outer parentheses for simple algebraic comparison
+      const stripOuter = (expr) => expr.replace(/^\(([^()]+)\)$/, `$1`);
+      for (let i = 0; i < acceptedList.length; i++) {
+        const acc = normalizeMathExpression(acceptedList[i]);
+        if (stripOuter(normUser) === stripOuter(acc)) return true;
+      }
+      return false;
+    }
+
+    function detectSignOrReciprocalSlip(userRaw, acceptedList) {
+      const normUser = normalizeMathExpression(userRaw);
+      if (!normUser) return false;
+      for (let i = 0; i < acceptedList.length; i++) {
+        const acc = normalizeMathExpression(acceptedList[i]);
+        if (normUser === `-${acc}` || `-${normUser}` === acc) return true;
+        const m = acc.match(/^(-?\d+)\/(-?\d+)$/);
+        if (m && normUser === `${m[2]}/${m[1]}`) return true;
+      }
+      return false;
+    }
+
+    function submitCurrentAnswer() {
+      if (!currentQuestionView || currentQuestionView.resolved) return;
+      const q = currentQuestionView.question;
+      const fbBox = document.getElementById('quiz-feedback');
+      const letters = [`A`, `B`, `C`, `D`, `E`];
+
+      // Validate input non-empty
+      let studentAnswerText = ``;
+      if (q.type === 'fill') {
+        const fillInput = document.getElementById('fill-answer-input');
+        studentAnswerText = fillInput ? fillInput.value.trim() : ``;
+        if (!studentAnswerText) {
+          if (fbBox) {
+            fbBox.className = `feedback-box feedback-warn`;
+            fbBox.innerHTML = `<strong>請先輸入答案</strong><span>填充題欄位目前是空的喔！試著輸入數值或代數式後再送出。</span>`;
+            fbBox.classList.remove('hidden');
+          }
+          return;
+        }
+      } else {
+        if (currentQuestionView.selectedIndices.length === 0) {
+          if (fbBox) {
+            fbBox.className = `feedback-box feedback-warn`;
+            fbBox.innerHTML = `<strong>請先選擇作答選項</strong><span>請點選至少一個選項（${q.type === 'multi' ? '多選題可複選' : '單選題擇一'}）再送出。</span>`;
+            fbBox.classList.remove('hidden');
+          }
+          return;
+        }
+        studentAnswerText = currentQuestionView.selectedIndices
+          .slice()
+          .sort((a, b) => a - b)
+          .map((i) => `${letters[i]}: ${currentQuestionView.options[i].text}`)
+          .join(`、`);
+      }
+
+      // Evaluate correctness & ratio
+      let isExactCorrect = false;
+      let earnedRatio = 0;
+      let multiMismatches = 0;
+
+      if (q.type === 'single') {
+        const chosenIdx = currentQuestionView.selectedIndices[0];
+        isExactCorrect = Boolean(currentQuestionView.options[chosenIdx] && currentQuestionView.options[chosenIdx].correct);
+        earnedRatio = isExactCorrect ? 1.0 : 0;
+      } else if (q.type === 'multi') {
+        const chosenSet = new Set(currentQuestionView.selectedIndices);
+        currentQuestionView.options.forEach((opt, idx) => {
+          const isPicked = chosenSet.has(idx);
+          if (isPicked !== opt.correct) multiMismatches++;
+        });
+        if (multiMismatches === 0) {
+          isExactCorrect = true;
+          earnedRatio = 1.0;
+        } else if (multiMismatches === 1) {
+          earnedRatio = 0.6;
+        } else if (multiMismatches === 2) {
+          earnedRatio = 0.2;
+        } else {
+          earnedRatio = 0;
+        }
+      } else {
+        isExactCorrect = evaluateFillEquivalence(studentAnswerText, q.accepted);
+        earnedRatio = isExactCorrect ? 1.0 : 0;
+      }
+
+      const elapsedMs = Date.now() - questionStartTimeMs;
+
+      // Anti-guessing mechanism (< 5 seconds and not fully correct)
+      if (elapsedMs < 5000 && !isExactCorrect) {
+        currentQuestionView.under5sTriggered = true;
+        playChime('retry');
+        if (fbBox) {
+          fbBox.className = `feedback-box feedback-warn`;
+          fbBox.innerHTML = `
+            <strong>⏱️ 先畫圖或列式再送出！（作答少於 5 秒防猜保護）</strong>
+            <span>老師發現你作答只花了 ${(elapsedMs / 1000).toFixed(1)} 秒，這次<strong>不計入失誤也不扣分</strong>。請先在紙上寫下指對數轉換或運算式，思考清楚後再送出一次！</span>
+          `;
+          fbBox.classList.remove('hidden');
+        }
+        return;
+      }
+
+      // Valid attempt!
+      currentQuestionView.attemptCount += 1;
+      const attemptNum = currentQuestionView.attemptCount;
+
+      if (isExactCorrect) {
+        // Fully correct!
+        const finalRatio = attemptNum === 1 ? 1.0 : 0.8;
+        const status = attemptNum === 1 ? `first_correct` : `retry_correct`;
+        playChime('correct');
+        resolveQuestion({
+          status,
+          earnedRatio: finalRatio,
+          studentAnswer: studentAnswerText,
+          elapsedMs
+        });
+        return;
+      }
+
+      // Not exact correct on Attempt 1 -> Graded error handling!
+      if (attemptNum === 1) {
+        playChime('retry');
+        const isCalcSlip = q.errorType === 'calc' || (q.type === 'fill' && detectSignOrReciprocalSlip(studentAnswerText, q.accepted));
+
+        if (isCalcSlip) {
+          if (fbBox) {
+            fbBox.className = `feedback-box feedback-warn`;
+            fbBox.innerHTML = `
+              <strong>🔍 計算／符號失誤提醒（免費重試 1 次・基礎分 -20%）</strong>
+              <span>你的核心方向很接近，但可能在正負號、分數分子分母或次方計算上有一點小失誤！請運用「${q.hint2}」再檢查算式一次，重試答對仍可獲得 <strong>80% 基礎分</strong>。</span>
+            `;
+            fbBox.classList.remove('hidden');
+            renderMath(fbBox);
+          }
+        } else {
+          if (fbBox) {
+            fbBox.className = `feedback-box feedback-info`;
+            fbBox.innerHTML = `
+              <strong>💡 觀念提示卡（先修正觀念再試一次）</strong>
+              <span>${q.misconceptionTip}</span>
+              <span style="font-size:0.875rem; color:var(--on-surface-variant);">老師先不直接公布答案——請依這張觀念提示卡重新檢查一次（修正成功可得 80% 基礎分；若再錯才會顯示完整詳解並收錄進錯題本）。</span>
+            `;
+            fbBox.classList.remove('hidden');
+            renderMath(fbBox);
+          }
+        }
+        const submitBtn = document.getElementById('btn-submit-answer');
+        if (submitBtn) submitBtn.textContent = `送出修正答案`;
+        return;
+      }
+
+      // Attempt 2 still not exact correct -> Finalize (multi gets partial credit if earnedRatio > 0)
+      const finalRatio = q.type === 'multi' ? Number((earnedRatio * 0.8).toFixed(3)) : 0;
+      const status = (q.type === 'multi' && earnedRatio > 0) ? `partial_wrong` : `wrong`;
+      playChime('wrong');
+      resolveQuestion({
+        status,
+        earnedRatio: finalRatio,
+        studentAnswer: studentAnswerText,
+        elapsedMs,
+        multiMismatches
+      });
+    }
+
+    function resolveQuestion({ status, earnedRatio, studentAnswer, elapsedMs, multiMismatches }) {
+      const q = currentQuestionView.question;
+      currentQuestionView.resolved = true;
+      const letters = [`A`, `B`, `C`, `D`, `E`];
+
+      // Lock inputs and highlight options
+      if (q.type === 'fill') {
+        const fillInput = document.getElementById('fill-answer-input');
+        if (fillInput) fillInput.disabled = true;
+      } else {
+        const chosenSet = new Set(currentQuestionView.selectedIndices);
+        document.querySelectorAll('#options-container .option-btn').forEach((btn) => {
+          const idx = Number(btn.dataset.optIdx);
+          const opt = currentQuestionView.options[idx];
+          btn.disabled = true;
+          if (opt.correct) {
+            btn.classList.add('opt-correct');
+          } else if (chosenSet.has(idx)) {
+            btn.classList.add('opt-wrong');
+          }
+        });
+      }
+
+      // Determine canonical correct answer string for review
+      const correctDisplay = q.type === 'fill'
+        ? q.displayAnswer
+        : currentQuestionView.options
+            .map((o, idx) => (o.correct ? `${letters[idx]}: ${o.text}` : null))
+            .filter(Boolean)
+            .join(`、`);
+
+      // Record in history
+      const record = {
+        index: quizState.history.length + 1,
+        id: q.id,
+        subUnit: q.subUnit,
+        level: q.level,
+        type: q.type,
+        errorType: q.errorType,
+        prompt: q.prompt,
+        optionsSnapshot: currentQuestionView.options ? currentQuestionView.options.map((o) => ({ text: o.text, correct: o.correct })) : null,
+        studentAnswer,
+        correctAnswer: correctDisplay,
+        status, // 'first_correct' | 'retry_correct' | 'partial_wrong' | 'wrong'
+        earnedRatio,
+        weight: LEVEL_WEIGHTS[q.level] || 1.0,
+        elapsedSec: Math.max(1, Math.round(elapsedMs / 1000)),
+        usedHints: currentQuestionView.usedHint1 || currentQuestionView.usedHint2,
+        theorem: q.theorem,
+        altMethod: q.altMethod,
+        solution: q.solution
+      };
+      quizState.history.push(record);
+      quizState.activeQuestionId = null;
+      quizState.activeShuffledOptions = null;
+
+      // Update sliding window & adaptive difficulty for NEXT question
+      const windowStatus = status === 'first_correct'
+        ? 'first_correct'
+        : (status === 'retry_correct' ? 'retry_correct' : 'wrong');
+      quizState.recentWindow.push(windowStatus);
+      if (quizState.recentWindow.length > 2) {
+        quizState.recentWindow.shift();
+      }
+
+      const prevLv = quizState.currentLevel;
+      quizState.prioritySubUnit = null;
+      quizState.preferDifferentTypeFrom = null;
+
+      if (windowStatus === 'retry_correct') {
+        quizState.preferDifferentTypeFrom = q.type;
+        quizState.adaptiveBannerText = `上一題成功修正！維持 ${LEVEL_NAMES[prevLv]}，下一題為你切換不同題型加強熟練度。`;
+      } else if (quizState.recentWindow.length === 2) {
+        const [a, b] = quizState.recentWindow;
+        if (a === 'first_correct' && b === 'first_correct') {
+          quizState.currentLevel = Math.min(5, prevLv + 1);
+          quizState.recentWindow = [];
+          quizState.adaptiveBannerText = quizState.currentLevel > prevLv
+            ? `🔥 連 2 題首次答對！難度自動升級至 ${LEVEL_NAMES[quizState.currentLevel]}。`
+            : `🔥 連 2 題首次答對！你已穩定站在最高難度 ${LEVEL_NAMES[5]}。`;
+        } else if (a === 'wrong' && b === 'wrong') {
+          quizState.currentLevel = Math.max(1, prevLv - 1);
+          quizState.prioritySubUnit = q.subUnit;
+          quizState.recentWindow = [];
+          quizState.adaptiveBannerText = `🌱 偵測到連續 2 題答錯，系統自動調降至 ${LEVEL_NAMES[quizState.currentLevel]} 並優先補強「${SUB_UNITS[q.subUnit].short}」基礎觀念。`;
+        } else {
+          quizState.preferDifferentTypeFrom = q.type;
+          quizState.adaptiveBannerText = `近 2 題穩健推進中：維持 ${LEVEL_NAMES[prevLv]} 並更換不同題型。`;
+        }
+      } else {
+        quizState.adaptiveBannerText = `維持 ${LEVEL_NAMES[prevLv]}，持續蒐集推理表現中。`;
+      }
+
+      // Show resolution feedback box
+      const fbBox = document.getElementById('quiz-feedback');
+      if (fbBox) {
+        if (status === 'first_correct') {
+          fbBox.className = `feedback-box feedback-correct`;
+          fbBox.innerHTML = `
+            <strong>🎉 太棒了！首次作答就完全正確（100% 得分）</strong>
+            <div><strong>核心定理：</strong>${q.theorem}</div>
+            <div><strong>替代解法／秒殺口訣：</strong>${q.altMethod}</div>
+          `;
+        } else if (status === 'retry_correct') {
+          fbBox.className = `feedback-box feedback-correct`;
+          fbBox.innerHTML = `
+            <strong>👏 知錯能改，修正成功！（獲得 80% 基礎分）</strong>
+            <span>把剛才的小陷阱立刻修正過來，這正是數學進步最快的方式！</span>
+            <div><strong>核心定理：</strong>${q.theorem}</div>
+            <div><strong>替代解法／秒殺口訣：</strong>${q.altMethod}</div>
+          `;
+        } else {
+          fbBox.className = `feedback-box feedback-error`;
+          const partialMsg = (q.type === 'multi' && earnedRatio > 0)
+            ? `多選題錯 ${multiMismatches} 個選項，依大考給分公式保留部分分數（${Math.round(earnedRatio * 100)}%）。`
+            : `沒關係，已為你貼上「錯題本標籤」，交卷後會在個人一頁筆記中重點標註。`;
+          fbBox.innerHTML = `
+            <strong>📌 已加入錯題本・完整詳解與修正重點</strong>
+            <span>${partialMsg}</span>
+            <div><strong>正確答案：</strong>${correctDisplay}</div>
+            <div><strong>完整詳解：</strong>${q.solution}</div>
+            <div><strong>核心定理：</strong>${q.theorem}</div>
+          `;
+        }
+        fbBox.classList.remove('hidden');
+        renderMath(fbBox);
+      }
+
+      // Update KPI & toggle Next button
+      const kpiScore = document.getElementById('kpi-score');
+      const kpiStreak = document.getElementById('kpi-streak');
+      const progFill = document.getElementById('quiz-progress-fill');
+      const submitBtn = document.getElementById('btn-submit-answer');
+      const nextBtn = document.getElementById('btn-next-question');
+
+      if (kpiScore) kpiScore.textContent = computeRunningScoreLabel();
+      if (kpiStreak) {
+        const firstCount = quizState.history.filter((h) => h.status === 'first_correct').length;
+        const retryCount = quizState.history.filter((h) => h.status === 'retry_correct').length;
+        kpiStreak.textContent = `${firstCount} / ${retryCount}`;
+      }
+      if (progFill) progFill.style.width = `${Math.round((quizState.history.length / quizState.totalQuestions) * 100)}%`;
+      if (submitBtn) submitBtn.classList.add('hidden');
+      if (nextBtn) nextBtn.classList.remove('hidden');
+
+      persistState();
+    }
+
+    function computeRunningScoreLabel() {
+      if (!quizState || quizState.history.length === 0) return quizState && quizState.scoringMode === 'exam' ? `0 分` : `0%`;
+      if (quizState.scoringMode === 'exam') {
+        const perQ = 100 / quizState.totalQuestions;
+        const earned = quizState.history.reduce((acc, h) => acc + perQ * h.earnedRatio, 0);
+        return `${Math.round(earned)} 分`;
+      }
+      const totalW = quizState.history.reduce((acc, h) => acc + h.weight, 0);
+      const earnedW = quizState.history.reduce((acc, h) => acc + h.weight * h.earnedRatio, 0);
+      const pct = totalW > 0 ? Math.round((earnedW / totalW) * 100) : 0;
+      return `${pct}%`;
+    }
+
+    function goNextQuestion() {
+      if (!quizState) return;
+      if (quizState.history.length >= quizState.totalQuestions) {
+        finishQuiz();
+      } else {
+        selectAndPresentNextQuestion();
+      }
+    }
+
+    // =========================================================================
+    // 9. REPORT ANALYTICS, CHARTS & ONE-PAGE CONCEPT NOTE
+    // =========================================================================
+    function finishQuiz() {
+      quizState.completed = true;
+      const history = quizState.history;
+      const totalQ = history.length || 1;
+
+      const totalWeight = history.reduce((acc, h) => acc + h.weight, 0);
+      const earnedWeight = history.reduce((acc, h) => acc + h.weight * h.earnedRatio, 0);
+      const masteryPct = totalWeight > 0 ? Math.round((earnedWeight / totalWeight) * 100) : 0;
+
+      const examRaw = history.reduce((acc, h) => acc + (100 / totalQ) * h.earnedRatio, 0);
+      const examScore = Math.round(examRaw);
+
+      const firstCorrectCount = history.filter((h) => h.status === 'first_correct').length;
+      const retryCorrectCount = history.filter((h) => h.status === 'retry_correct').length;
+      const wrongCount = history.filter((h) => h.status === 'wrong' || h.status === 'partial_wrong').length;
+      const avgTime = Math.round(history.reduce((acc, h) => acc + h.elapsedSec, 0) / totalQ);
+      const solvedHighLv = history.some((h) => h.level >= 4 && h.earnedRatio >= 0.8);
+
+      // Rank & Badges
+      let rankTitle = `C 級・基礎築底學徒`;
+      let rankSubtitle = `你已經踏出理解對數的第一步！建議先跟著下方的「一頁重點筆記」把紅框單元補齊，馬上就會大幅進步。`;
+      if (masteryPct >= 90 && solvedHighLv) {
+        rankTitle = `S+ 傳奇對數大師`;
+        rankSubtitle = `無論基礎公式還是 Lv.4–5 跨觀念素養題都游刃有餘！老師為你的邏輯推理喝采！`;
+      } else if (masteryPct >= 80) {
+        rankTitle = `A+ 精準推理解析師`;
+        rankSubtitle = `整體掌握度極高！只要把少數粗心或高階換底題微調好，段考拿高分絕對沒問題。`;
+      } else if (masteryPct >= 65) {
+        rankTitle = `B+ 穩健運算實踐家`;
+        rankSubtitle = `基本觀念已經上軌道了！多練習幾題「加減合併」與「換底公式」就能跨入頂尖行列。`;
+      }
+
+      const badges = [];
+      if (solvedHighLv) badges.push(`🏆 高難度攻堅者（Lv.4+ 過關）`);
+      if (retryCorrectCount >= 1) badges.push(`🔧 知錯能改勳章（成功修正 ${retryCorrectCount} 題）`);
+      if (firstCorrectCount >= Math.ceil(totalQ * 0.7)) badges.push(`⚡ 精準首答達人`);
+      if (wrongCount === 0) badges.push(`🌟 零錯題滿貫王`);
+
+      // Weak sub-units calculation
+      const unitStats = {};
+      Object.keys(SUB_UNITS).forEach((u) => {
+        const items = history.filter((h) => h.subUnit === u);
+        const wSum = items.reduce((a, b) => a + b.weight, 0);
+        const eSum = items.reduce((a, b) => a + b.weight * b.earnedRatio, 0);
+        const pct = wSum > 0 ? Math.round((eSum / wSum) * 100) : 100;
+        const missed = items.filter((h) => h.status === 'wrong' || h.status === 'partial_wrong');
+        unitStats[u] = { count: items.length, pct, missedCount: missed.length };
+      });
+
+      lastCompletedReport = {
+        timestamp: new Date().toLocaleString('zh-TW', { hour12: false }),
+        scoringMode: quizState.scoringMode,
+        masteryPct,
+        examScore,
+        firstCorrectCount,
+        retryCorrectCount,
+        wrongCount,
+        avgTime,
+        rankTitle,
+        rankSubtitle,
+        badges,
+        unitStats,
+        history
+      };
+
+      persistState();
+      renderReportFromData(lastCompletedReport);
+      showView('report');
+    }
+
+    function renderReportFromData(rep) {
+      const tsEl = document.getElementById('report-timestamp');
+      const rankTitleEl = document.getElementById('report-rank-title');
+      const rankSubEl = document.getElementById('report-rank-subtitle');
+      const badgesEl = document.getElementById('report-badges');
+      const pLabel = document.getElementById('rep-primary-label');
+      const pScore = document.getElementById('rep-primary-score');
+      const cLabel = document.getElementById('rep-compare-label');
+      const cScore = document.getElementById('rep-compare-score');
+      const breakdownEl = document.getElementById('rep-breakdown');
+      const avgTimeEl = document.getElementById('rep-avg-time');
+
+      if (tsEl) tsEl.textContent = `完成時間：${rep.timestamp}`;
+      if (rankTitleEl) rankTitleEl.textContent = rep.rankTitle;
+      if (rankSubEl) rankSubEl.textContent = rep.rankSubtitle;
+      if (badgesEl) {
+        badgesEl.innerHTML = rep.badges.length > 0
+          ? rep.badges.map((b) => `<span class="earned-badge">${b}</span>`).join('')
+          : `<span class="warm-chip">持續累積錯題修正即可解鎖徽章</span>`;
+      }
+
+      if (rep.scoringMode === 'exam') {
+        if (pLabel) pLabel.textContent = `段考模擬固定配分成績`;
+        if (pScore) pScore.textContent = `${rep.examScore} 分`;
+        if (cLabel) cLabel.textContent = `自適應精通度對照`;
+        if (cScore) cScore.textContent = `${rep.masteryPct}%`;
+      } else {
+        if (pLabel) pLabel.textContent = `綜合精通度（Mastery %）`;
+        if (pScore) pScore.textContent = `${rep.masteryPct}%`;
+        if (cLabel) cLabel.textContent = `段考模擬固定配分對照`;
+        if (cScore) cScore.textContent = `${rep.examScore} 分`;
+      }
+      if (breakdownEl) breakdownEl.textContent = `${rep.firstCorrectCount} / ${rep.retryCorrectCount} / ${rep.wrongCount}`;
+      if (avgTimeEl) avgTimeEl.textContent = `${rep.avgTime} 秒`;
+
+      renderReportCharts(rep);
+      renderTeacherAdvice(rep);
+      renderReviewList(rep);
+      renderOnePageConceptNote(rep);
+    }
+
+    function renderReportCharts(rep) {
+      if (typeof Chart === 'undefined') return;
+
+      const subLabels = Object.keys(SUB_UNITS).map((k) => SUB_UNITS[k].short);
+      const subData = Object.keys(SUB_UNITS).map((k) => rep.unitStats[k] ? rep.unitStats[k].pct : 0);
+
+      const ctxSub = document.getElementById('chart-subunits');
+      if (ctxSub) {
+        if (chartSubunitsInstance) chartSubunitsInstance.destroy();
+        chartSubunitsInstance = new Chart(ctxSub, {
+          type: 'bar',
+          data: {
+            labels: subLabels,
+            datasets: [{
+              label: `單元精通率 (%)`,
+              data: subData,
+              backgroundColor: subData.map((v) => v >= 80 ? `#2b6e52` : (v >= 60 ? `#d99000` : `#b84a39`)),
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { callback: (v) => `${v}%` } }
+            },
+            plugins: {
+              legend: { display: false }
+            }
+          }
+        });
+      }
+
+      const qLabels = rep.history.map((h) => `Q${h.index}`);
+      const lvSeries = rep.history.map((h) => h.level);
+      const ptColors = rep.history.map((h) =>
+        h.status === 'first_correct' ? `#2b6e52` : (h.status === 'retry_correct' ? `#d99000` : `#b84a39`)
+      );
+
+      const ctxTraj = document.getElementById('chart-trajectory');
+      if (ctxTraj) {
+        if (chartTrajectoryInstance) chartTrajectoryInstance.destroy();
+        chartTrajectoryInstance = new Chart(ctxTraj, {
+          type: 'line',
+          data: {
+            labels: qLabels,
+            datasets: [{
+              label: `題目難度 (Lv.1–5)`,
+              data: lvSeries,
+              borderColor: `#1f4e5f`,
+              backgroundColor: `rgba(31, 78, 95, 0.1)`,
+              tension: 0.25,
+              pointRadius: 6,
+              pointBackgroundColor: ptColors,
+              pointBorderColor: `#ffffff`,
+              pointBorderWidth: 1.5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { min: 1, max: 5, ticks: { stepSize: 1, callback: (v) => `Lv.${v}` } }
+            },
+            plugins: {
+              legend: { display: true }
+            }
+          }
+        });
+      }
+    }
+
+    function renderTeacherAdvice(rep) {
+      const box = document.getElementById('report-advice-body');
+      if (!box) return;
+      const weakUnits = Object.keys(SUB_UNITS).filter((k) => rep.unitStats[k].pct < 80 || rep.unitStats[k].missedCount > 0);
+      const calcMissed = rep.history.filter((h) => (h.status === 'wrong' || h.status === 'retry_correct') && h.errorType === 'calc').length;
+      const conceptMissed = rep.history.filter((h) => h.status === 'wrong' && h.errorType === 'concept').length;
+
+      const lines = [];
+      if (weakUnits.length === 0) {
+        lines.push(`<p style="margin:0;"><strong>單元掌握均衡：</strong>五大核心單元均達到 80% 以上精通率！建議下一步挑戰「混合指對數不等式」與「統測進階素養題」。</p>`);
+      } else {
+        const names = weakUnits.map((u) => `「${SUB_UNITS[u].name}（${rep.unitStats[u].pct}%）」`).join(`、`);
+        lines.push(`<p style="margin:0;"><strong>優先補強單元：</strong>建議優先複習 ${names}，已在下方一頁筆記中用紅色邊框標出。</p>`);
+      }
+      if (calcMissed > 0) {
+        lines.push(`<p style="margin:0;"><strong>運算精準度提醒：</strong>本次有 ${calcMissed} 題屬於計算或正負號／分子分母失誤。列式時建議把底數次方與真數次方分別圈出來再提出比例。</p>`);
+      }
+      if (conceptMissed > 0) {
+        lines.push(`<p style="margin:0;"><strong>觀念核心釐清：</strong>本次有 ${conceptMissed} 題觸發觀念誤區（例如三要素限制、換底位置或真數合併乘除）。請將錯題抄錄並對照筆記口訣複習一次。</p>`);
+      }
+      if (rep.retryCorrectCount > 0) {
+        lines.push(`<p style="margin:0;"><strong>修正力肯定：</strong>你在提示或檢查後成功修正了 ${rep.retryCorrectCount} 題！這表示你已經具備自我除錯的能力。</p>`);
+      }
+      box.innerHTML = lines.join('');
+    }
+
+    function filterReview(mode) {
+      reviewFilterMode = mode;
+      const allBtn = document.getElementById('filter-all');
+      const missedBtn = document.getElementById('filter-missed');
+      if (allBtn) allBtn.setAttribute('aria-pressed', mode === 'all' ? 'true' : 'false');
+      if (missedBtn) missedBtn.setAttribute('aria-pressed', mode === 'missed' ? 'true' : 'false');
+      if (lastCompletedReport) renderReviewList(lastCompletedReport);
+    }
+
+    function renderReviewList(rep) {
+      const container = document.getElementById('review-list');
+      if (!container) return;
+      const items = reviewFilterMode === 'missed'
+        ? rep.history.filter((h) => h.status !== 'first_correct')
+        : rep.history;
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="aside-box">太棒了！你在本次測驗中沒有錯題或需修正題目，全部一次答對！</div>`;
+        return;
+      }
+
+      const letters = [`A`, `B`, `C`, `D`, `E`];
+      container.innerHTML = items.map((h) => {
+        const cls = h.status === 'first_correct' ? `status-correct` : (h.status === 'retry_correct' ? `status-retry` : `status-wrong`);
+        const statusBadge = h.status === 'first_correct'
+          ? `首次答對（100%）`
+          : (h.status === 'retry_correct' ? `修正成功（80%）` : `錯題本（${Math.round(h.earnedRatio * 100)}%）`);
+
+        const optsHtml = h.optionsSnapshot
+          ? `<div style="display:flex; flex-wrap:wrap; gap:var(--space-xs); font-size:0.875rem; color:var(--on-surface-variant);">
+              ${h.optionsSnapshot.map((o, i) => `<span style="padding:0.15rem 0.4rem; border-radius:4px; border:1px solid var(--outline-variant); ${o.correct ? 'background:var(--positive-bg); font-weight:700; color:var(--positive);' : ''}">(${letters[i]}) ${o.text}</span>`).join('')}
+            </div>`
+          : ``;
+
+        return `
+          <article class="review-item ${cls}">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-xs);">
+              <div class="badge-row">
+                <span class="index-tag">第 ${h.index} 題</span>
+                <span class="dossier-pill">${SUB_UNITS[h.subUnit].short}</span>
+                <span class="warm-chip">${LEVEL_NAMES[h.level]}</span>
+              </div>
+              <span class="dossier-meta">${statusBadge}・耗時 ${h.elapsedSec} 秒</span>
+            </div>
+            <div style="font-weight:600;">${h.prompt}</div>
+            ${optsHtml}
+            <div style="display:grid; gap:0.25rem; font-size:0.9375rem; background:var(--background); padding:var(--space-sm); border-radius:var(--rounded);">
+              <div><strong>你的作答：</strong>${h.studentAnswer}</div>
+              <div><strong>正確答案：</strong>${h.correctAnswer}</div>
+              <div><strong>完整詳解：</strong>${h.solution}</div>
+              <div style="color:var(--secondary);"><strong>核心定理：</strong>${h.theorem}</div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      renderMath(container);
+    }
+
+    function renderOnePageConceptNote(rep) {
+      const metaEl = document.getElementById('note-meta-line');
+      const prioText = document.getElementById('note-priority-text');
+      if (metaEl) metaEl.textContent = `精通度：${rep.masteryPct}%｜段考模擬：${rep.examScore} 分｜${rep.rankTitle}`;
+
+      const weakUnits = [];
+      Object.keys(SUB_UNITS).forEach((u) => {
+        const block = document.getElementById(`note-block-${u}`);
+        const tag = document.getElementById(`note-tag-${u}`);
+        const stat = rep.unitStats[u];
+        const isWeak = stat && (stat.missedCount > 0 || stat.pct < 75);
+        if (isWeak) weakUnits.push(u);
+        if (block) block.classList.toggle('is-weak', Boolean(isWeak));
+        if (tag) {
+          tag.textContent = isWeak ? `★ 優先補強 (${stat.pct}%)` : `精通 ${stat ? stat.pct : 100}%`;
+          tag.style.background = isWeak ? `var(--error)` : `var(--surface-container)`;
+          tag.style.color = isWeak ? `var(--on-error)` : `var(--secondary)`;
+        }
+      });
+
+      const wrongQuestions = rep.history.filter((h) => h.status === 'wrong' || h.status === 'partial_wrong');
+      if (prioText) {
+        if (weakUnits.length === 0 && wrongQuestions.length === 0) {
+          prioText.textContent = `本次測驗表現極佳，五大核心單元均已穩定精通！可將本頁作為考前快速公式複習清單。`;
+        } else {
+          const unitStr = weakUnits.map((u) => `【${SUB_UNITS[u].name}】`).join(`、`);
+          const qStr = wrongQuestions.map((h) => `第 ${h.index} 題(${SUB_UNITS[h.subUnit].short})`).join(`、`);
+          prioText.textContent = `${unitStr ? `需優先加強單元：${unitStr}。` : ``}${qStr ? `本次錯題標記：${qStr}，請特別注意下方紅框區塊的公式與易錯提醒。` : ``}`;
+        }
+      }
+
+      renderMath(document.getElementById('one-page-note'));
+    }
+
+    // =========================================================================
+    // 10. PURE-JS HIGH-DPI A4 CANVAS RENDERER + PDF 1.4 BINARY EXPORT
+    // =========================================================================
+    function drawMathLineOnCanvas(ctx, tokens, startX, startY, fontSize, color) {
+      // Tokens: string | { frac: [num, den] } | { sup: [base, exp] } | { log: [base, arg] } | { sqrt: inner } | { bold: text }
+      let x = startX;
+      ctx.fillStyle = color;
+      ctx.strokeStyle = color;
+      ctx.textBaseline = 'middle';
+
+      const drawText = (txt, size, isBold, isItalic, px, py) => {
+        ctx.font = `${isBold ? '700' : '400'} ${isItalic ? 'italic ' : ''}${size}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+        ctx.fillText(txt, px, py);
+        return ctx.measureText(txt).width;
+      };
+
+      for (let i = 0; i < tokens.length; i++) {
+        const tok = tokens[i];
+        if (typeof tok === 'string') {
+          x += drawText(tok, fontSize, false, false, x, startY);
+        } else if (tok.bold) {
+          x += drawText(tok.bold, fontSize, true, false, x, startY);
+        } else if (tok.sup) {
+          x += drawText(tok.sup[0], fontSize, false, true, x, startY);
+          x += drawText(tok.sup[1], Math.round(fontSize * 0.68), false, false, x, startY - fontSize * 0.34);
+        } else if (tok.log) {
+          x += drawText(`log`, fontSize, false, false, x, startY);
+          x += drawText(tok.log[0], Math.round(fontSize * 0.66), false, false, x + 1, startY + fontSize * 0.28);
+          x += drawText(tok.log[1], fontSize, false, true, x + 3, startY);
+        } else if (tok.frac) {
+          const small = Math.round(fontSize * 0.78);
+          ctx.font = `500 ${small}px "Noto Sans TC", sans-serif`;
+          const w1 = ctx.measureText(tok.frac[0]).width;
+          const w2 = ctx.measureText(tok.frac[1]).width;
+          const boxW = Math.max(w1, w2) + 8;
+          drawText(tok.frac[0], small, false, false, x + (boxW - w1) / 2, startY - fontSize * 0.42);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(x + 2, startY);
+          ctx.lineTo(x + boxW - 2, startY);
+          ctx.stroke();
+          drawText(tok.frac[1], small, false, false, x + (boxW - w2) / 2, startY + fontSize * 0.46);
+          x += boxW + 2;
+        } else if (tok.sqrt) {
+          const innerW = (function () {
+            ctx.font = `400 ${fontSize}px "Noto Sans TC", sans-serif`;
+            return ctx.measureText(tok.sqrt).width;
+          })();
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(x + 2, startY + 2);
+          ctx.lineTo(x + 6, startY + fontSize * 0.35);
+          ctx.lineTo(x + 11, startY - fontSize * 0.48);
+          ctx.lineTo(x + 14 + innerW, startY - fontSize * 0.48);
+          ctx.stroke();
+          x += 13;
+          x += drawText(tok.sqrt, fontSize, false, false, x, startY);
+        }
+      }
+    }
+
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+      let line = ``;
+      let curY = y;
+      for (let i = 0; i < text.length; i++) {
+        const test = line + text[i];
+        if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+          ctx.fillText(line, x, curY);
+          line = text[i];
+          curY += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      if (line) {
+        ctx.fillText(line, x, curY);
+        curY += lineHeight;
+      }
+      return curY;
+    }
+
+    function buildA4NoteCanvas(rep) {
+      // A4 at 150 DPI: 1240 x 1754 px
+      const W = 1240;
+      const H = 1754;
+      const canvas = document.createElement('canvas');
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      // Paper background
+      ctx.fillStyle = `#faf9f5`;
+      ctx.fillRect(0, 0, W, H);
+
+      // Outer margin & top bar
+      const M = 56;
+      const CW = W - M * 2;
+      let y = 52;
+
+      // Dossier pill
+      ctx.fillStyle = `#f2b705`;
+      ctx.fillRect(M, y, 290, 32);
+      ctx.fillStyle = `#17181a`;
+      ctx.font = `700 18px "Noto Sans TC", sans-serif`;
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`數學 B3｜4-3 對數・一頁重點筆記`, M + 12, y + 16);
+
+      ctx.fillStyle = `#56585c`;
+      ctx.font = `500 17px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`產生時間：${rep.timestamp}`, W - M - 330, y + 16);
+      y += 50;
+
+      // Title & Metrics
+      ctx.fillStyle = `#17181a`;
+      ctx.font = `700 34px "Noto Serif TC", "Noto Sans TC", serif`;
+      ctx.fillText(`第四章 4-3 對數 核心公式與個人錯題診療筆記`, M, y + 18);
+      y += 52;
+
+      ctx.fillStyle = `#1f4e5f`;
+      ctx.font = `600 20px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`精通度：${rep.masteryPct}%   ｜   段考模擬對照：${rep.examScore} 分   ｜   評定：${rep.rankTitle}`, M, y);
+      y += 22;
+
+      // Rule
+      ctx.strokeStyle = `#17181a`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(M, y);
+      ctx.lineTo(W - M, y);
+      ctx.stroke();
+      y += 22;
+
+      // Priority Weaknesses Box
+      const weakUnits = Object.keys(SUB_UNITS).filter((u) => rep.unitStats[u] && (rep.unitStats[u].missedCount > 0 || rep.unitStats[u].pct < 75));
+      const wrongQs = rep.history.filter((h) => h.status === 'wrong' || h.status === 'partial_wrong');
+      const prioStr = (weakUnits.length === 0 && wrongQs.length === 0)
+        ? `本次測驗五大核心單元皆達標！建議考前依下方卡片快速複習口訣與易錯警戒。`
+        : `優先補強單元：${weakUnits.map((u) => `【${SUB_UNITS[u].name} (${rep.unitStats[u].pct}%)】`).join('、') || '無'}。${wrongQs.length ? `錯題標記：${wrongQs.map((h) => `第${h.index}題(${SUB_UNITS[h.subUnit].short})`).join('、')}。` : ''}`;
+
+      ctx.fillStyle = `#fdf5e3`;
+      ctx.fillRect(M, y, CW, 92);
+      ctx.fillStyle = `#b42318`;
+      ctx.fillRect(M, y, 7, 92);
+      ctx.strokeStyle = `#d99000`;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(M, y, CW, 92);
+
+      ctx.fillStyle = `#b42318`;
+      ctx.font = `700 19px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`★ 本次測驗個人補強重點標註`, M + 20, y + 24);
+      ctx.fillStyle = `#17181a`;
+      ctx.font = `400 17px "Noto Sans TC", sans-serif`;
+      wrapCanvasText(ctx, prioStr, M + 20, y + 52, CW - 40, 24);
+      y += 116;
+
+      // Helper to draw a structured card
+      const drawNoteCard = (cx, cy, cw, ch, unitKey, title, lines) => {
+        const isWeak = weakUnits.includes(unitKey);
+        ctx.fillStyle = isWeak ? `#fef2f1` : `#ffffff`;
+        ctx.fillRect(cx, cy, cw, ch);
+        ctx.strokeStyle = isWeak ? `#b42318` : `#dedad0`;
+        ctx.lineWidth = isWeak ? 2.5 : 1.5;
+        ctx.strokeRect(cx, cy, cw, ch);
+
+        // Card header
+        ctx.fillStyle = isWeak ? `#b42318` : `#1f4e5f`;
+        ctx.font = `700 21px "Noto Sans TC", sans-serif`;
+        ctx.fillText(title, cx + 18, cy + 28);
+
+        if (isWeak) {
+          ctx.fillStyle = `#b42318`;
+          ctx.fillRect(cx + cw - 118, cy + 12, 102, 28);
+          ctx.fillStyle = `#ffffff`;
+          ctx.font = `700 15px "Noto Sans TC", sans-serif`;
+          ctx.fillText(`★ 重點補強`, cx + cw - 108, cy + 26);
+        }
+
+        ctx.strokeStyle = `#dedad0`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(cx + 16, cy + 48);
+        ctx.lineTo(cx + cw - 16, cy + 48);
+        ctx.stroke();
+
+        let ly = cy + 78;
+        lines.forEach((lineTokens) => {
+          drawMathLineOnCanvas(ctx, lineTokens, cx + 18, ly, 18, `#17181a`);
+          ly += 42;
+        });
+      };
+
+      const colGap = 24;
+      const colW = (CW - colGap) / 2;
+
+      // Row 1: Unit 1 & Unit 2 (height 340)
+      drawNoteCard(M, y, colW, 345, `def_meaning`, `01｜對數定義與有意義三要素`, [
+        [{ bold: `轉換定義：` }, { sup: [`a`, `x`] }, ` = b  ⇔  x = `, { log: [`a`, `b`] }],
+        [{ bold: `核心口訣：` }, `底數恆為底數（底不變，指數與真數互換）`],
+        [{ bold: `要素(1)(2)：` }, `底數 a > 0 且 a ≠ 1（底正不為一）`],
+        [{ bold: `要素(3)：` }, `真數 b > 0（真數必須嚴格大於 0）`],
+        [{ bold: `指數必備：` }, { sup: [`a`, `0`] }, ` = 1，`, { frac: [`1`, `a^n`] }, ` = `, { sup: [`a`, `-n`] }, `，n次方根 `, { sqrt: `a^m` }, ` = `, { sup: [`a`, `m/n`] }],
+        [{ bold: `範例：` }, { log: [`2`, `8`] }, ` = 3 ⇔ `, { sup: [`2`, `3`] }, ` = 8`]
+      ]);
+
+      drawNoteCard(M + colW + colGap, y, colW, 345, `basic_prop`, `02｜對數四大基本性質`, [
+        [{ bold: `(1) ` }, { log: [`a`, `1`] }, ` = 0   （因為 `, { sup: [`a`, `0`] }, ` = 1）`],
+        [{ bold: `(2) ` }, { log: [`a`, `a`] }, ` = 1   （因為 `, { sup: [`a`, `1`] }, ` = a）`],
+        [{ bold: `(3) ` }, { log: [`a`, `a^r`] }, ` = r   （對任意實數 r 恆成立）`],
+        [{ bold: `(4) ` }, { sup: [`a`, `log_a(M)`] }, ` = M   （對任意正實數 M 恆成立）`],
+        [{ bold: `記憶提醒：` }, `真數為 1 值必為 0；底真相同必為 1`],
+        [{ bold: `範例：` }, { log: [`6`, `6^5`] }, ` + `, { sup: [`7`, `log_7(3)`] }, ` = 5 + 3 = 8`]
+      ]);
+      y += 369;
+
+      // Row 2: Unit 3 & Unit 4 (height 395)
+      drawNoteCard(M, y, colW, 395, `add_sub`, `03｜運算公式（加減乘除與次方）`, [
+        [{ bold: `加法：` }, { log: [`a`, `x`] }, ` + `, { log: [`a`, `y`] }, ` = `, { log: [`a`, `(xy)`] }, ` （分開相加＝合併相乘）`],
+        [{ bold: `減法：` }, { log: [`a`, `x`] }, ` - `, { log: [`a`, `y`] }, ` = `, { log: [`a`, `(x/y)`] }, ` （分開相減＝合併相除）`],
+        [{ bold: `次方比：` }, { log: [`a^m`, `x^n`] }, ` = `, { frac: [`n`, `m`] }, ` `, { log: [`a`, `x`] }],
+        [{ bold: `次方口訣：` }, `真數次方放分子，底數次方放分母`],
+        [{ bold: `係數還原：` }, `n `, { log: [`a`, `x`] }, ` = `, { log: [`a`, `x^n`] }],
+        [{ bold: `注意限制：` }, `同底且係數為 1 才可合併乘除！`],
+        [{ bold: `範例：` }, { log: [`8`, `4`] }, ` = `, { log: [`2^3`, `2^2`] }, ` = `, { frac: [`2`, `3`] }]
+      ]);
+
+      drawNoteCard(M + colW + colGap, y, colW, 395, `change_chain`, `04｜換底公式、連鎖律與易錯警戒`, [
+        [{ bold: `換底公式：` }, { log: [`a`, `x`] }, ` = `, { frac: [`log_c x`, `log_c a`] }, ` （分子放真數，分母放底數）`],
+        [{ bold: `連鎖律：` }, { log: [`a`, `b`] }, ` · `, { log: [`b`, `c`] }, ` · `, { log: [`c`, `d`] }, ` = `, { log: [`a`, `d`] }],
+        [{ bold: `倒數關係：` }, { log: [`a`, `b`] }, ` = `, { frac: [`1`, `log_b a`] }],
+        [{ bold: `警戒 ①：` }, `誤把 `, { log: [`a`, `(x+y)`] }, ` 拆成 `, { log: [`a`, `x`] }, ` + `, { log: [`a`, `y`] }, `（大錯！）`],
+        [{ bold: `警戒 ②：` }, `忘記檢驗底數 a ≠ 1 或真數 b > 0`],
+        [{ bold: `警戒 ③：` }, `負底數如 `, { log: [`1/3`, `2`] }, ` = -`, { log: [`3`, `2`] }, ` 正負號勿漏`],
+        [{ bold: `範例：` }, { log: [`2`, `3`] }, ` · `, { log: [`3`, `4`] }, ` · `, { log: [`4`, `8`] }, ` = `, { log: [`2`, `8`] }, ` = 3`]
+      ]);
+      y += 419;
+
+      // Row 3: Unit 5 full width (height 265)
+      drawNoteCard(M, y, CW, 265, `apply_word`, `05｜代數表徵與素養解題策略`, [
+        [{ bold: `策略 ① 統換底數：` }, `遇見條件與所求「底數不同」時，用換底公式統一換成已知底數（多為 10、2 或 3）。`],
+        [{ bold: `策略 ② 逢 5 必變：` }, { log: [`10`, `5`] }, ` = `, { log: [`10`, `(10/2)`] }, ` = 1 - `, { log: [`10`, `2`] }, `（極高頻統測必考變形！）`],
+        [{ bold: `策略 ③ 素養實境：` }, `先代入已知數據 → 化簡成 `, { log: [`a`, `(式)`] }, ` = k → 轉指數式 `, { sup: [`a`, `k`] }, ` = 式 → 移項求解。`],
+        [{ bold: `統測例題：` }, `若 `, { log: [`10`, `2`] }, ` = x, `, { log: [`10`, `3`] }, ` = y，則 `, { log: [`12`, `15`] }, ` = `, { frac: [`y + 1 - x`, `2x + y`] }, `；火箭問題：1 + M/m = `, { sup: [`2`, `4`] }, ` ⇒ M/m = 15。`]
+      ]);
+      y += 290;
+
+      // Footer
+      ctx.fillStyle = `#56585c`;
+      ctx.font = `500 16px "Noto Sans TC", sans-serif`;
+      ctx.fillText(`高職數學 B3 第四章 4-3 對數｜自適應診斷系統自動生成 A4 學習單（對應課本、Light/Super講義、習作簿重點）`, M, H - 38);
+
+      return canvas;
+    }
+
+    function createPdfFromJpegCanvas(canvas) {
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+      const b64 = dataUrl.split(',')[1];
+      const binStr = atob(b64);
+      const imgBytes = new Uint8Array(binStr.length);
+      for (let i = 0; i < binStr.length; i++) {
+        imgBytes[i] = binStr.charCodeAt(i);
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+      // A4 size in PDF points: 595.28 x 841.89
+      const pageW = 595.28;
+      const pageH = 841.89;
+
+      const encoder = new TextEncoder();
+      const parts = [];
+      const offsets = [0];
+      let byteLen = 0;
+
+      const pushStr = (s) => {
+        const bytes = encoder.encode(s);
+        parts.push(bytes);
+        byteLen += bytes.length;
+      };
+      const pushBytes = (u8) => {
+        parts.push(u8);
+        byteLen += u8.length;
+      };
+
+      pushStr(`%PDF-1.4\n`);
+      pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+      // Object 1: Catalog
+      offsets.push(byteLen);
+      pushStr(`1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n`);
+
+      // Object 2: Pages
+      offsets.push(byteLen);
+      pushStr(`2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n`);
+
+      // Object 3: Page
+      offsets.push(byteLen);
+      pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+
+      // Object 4: Image XObject (DCTDecode JPEG)
+      offsets.push(byteLen);
+      pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+      pushBytes(imgBytes);
+      pushStr(`\nendstream\nendobj\n`);
+
+      // Object 5: Contents stream drawing Im1 across full A4 page
+      const contentStream = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im1 Do\nQ\n`;
+      offsets.push(byteLen);
+      pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+      // Xref table
+      const xrefOffset = byteLen;
+      pushStr(`xref\n0 6\n0000000000 65535 f \n`);
+      for (let i = 1; i <= 5; i++) {
+        const offStr = String(offsets[i]).padStart(10, '0');
+        pushStr(`${offStr} 00000 n \n`);
+      }
+
+      pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+      const pdfBlob = new Blob(parts, { type: 'application/pdf' });
+      return pdfBlob;
+    }
+
+    function generateAndDownloadPdf() {
+      const statusEl = document.getElementById('pdf-download-status');
+      if (!lastCompletedReport) {
+        if (statusEl) statusEl.textContent = `請先完成測驗後再產生個人 PDF 筆記。`;
+        return;
+      }
+
+      try {
+        if (statusEl) statusEl.textContent = `正在排版並產生 A4 PDF 筆記…`;
+        const canvas = buildA4NoteCanvas(lastCompletedReport);
+        const pdfBlob = createPdfFromJpegCanvas(canvas);
+        const url = URL.createObjectURL(pdfBlob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `4-3對數_一頁重點觀念筆記.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+
+        if (statusEl) {
+          statusEl.textContent = `已產生並觸發下載「4-3對數_一頁重點觀念筆記.pdf」（A4 單頁排版）。若預覽環境限制直接下載，請點右側「列印 / 另存 PDF（備援）」。`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `產生 PDF 遇到環境限制，請改點「列印 / 另存 PDF（備援）」透過系統列印另存 A4 PDF。`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      renderMath(document.getElementById('setup-unit-list'));
+      await loadSavedState();
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    });
+  </script>
+</body>
+</html>
