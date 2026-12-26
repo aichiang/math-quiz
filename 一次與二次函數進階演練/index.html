@@ -1,0 +1,1470 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一次與二次函數進階演練｜線上互動測驗系統</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX CDN -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+    body {
+      font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .katex { font-size: 1.08em; }
+    .fade-in { animation: fadeIn 0.3s ease-in-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen w-full flex flex-col justify-between bg-gradient-to-br from-slate-50 via-blue-50/40 to-indigo-50/60">
+
+  <!-- Top Navigation Bar -->
+  <header class="w-full bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="goHome()">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-xl shadow-md shadow-indigo-200">
+          $f(x)$
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">一次與二次函數進階演練</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">高中數學｜自適應題庫與學習診斷平台</p>
+        </div>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span id="nav-status" class="text-xs sm:text-sm font-medium px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+          準備開始測驗
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-grow w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- ==================== VIEW 1: SETUP / HOME ==================== -->
+    <section id="view-setup" class="fade-in max-w-3xl mx-auto">
+      <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+        <!-- Banner -->
+        <div class="bg-gradient-to-r from-indigo-600 via-blue-600 to-sky-600 px-6 sm:px-10 py-8 text-white">
+          <div class="inline-flex items-center px-3 py-1 rounded-full bg-white/20 text-xs font-semibold tracking-wider uppercase mb-3">
+            EdTech 自適應評量系統
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black mb-2">單元 9：一次與二次函數</h2>
+          <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+            完整收錄經典試題、名校段考與素養混合題。系統依據黃金難度比例（$50\%$ 基礎、$30\%$ 進階、$20\%$ 挑戰）自動組卷，並提供兩階段蘇格拉底式解題引導。
+          </p>
+        </div>
+
+        <!-- Configuration Form -->
+        <div class="p-6 sm:p-10 space-y-8">
+          <!-- Step 1: Topic Selection -->
+          <div>
+            <label class="block text-base font-bold text-slate-800 mb-3 flex items-center">
+              <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center mr-2">1</span>
+              選擇測驗單元範圍
+            </label>
+            <div id="topic-selector" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- Dynamically rendered topic cards -->
+            </div>
+          </div>
+
+          <!-- Step 2: Question Count Selection -->
+          <div>
+            <label class="block text-base font-bold text-slate-800 mb-3 flex items-center">
+              <span class="w-6 h-6 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold flex items-center justify-center mr-2">2</span>
+              選擇測驗題數（自適應黃金配比）
+            </label>
+            <div class="grid grid-cols-2 gap-4">
+              <button type="button" onclick="selectCount(5)" id="btn-count-5"
+                class="count-btn relative p-4 sm:p-5 rounded-2xl border-2 border-indigo-600 bg-indigo-50/60 text-left transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xl sm:text-2xl font-black text-indigo-700">5 題</span>
+                  <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-indigo-600 text-white">快速檢測</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600">配比：3 易・1 中・1 難</p>
+              </button>
+
+              <button type="button" onclick="selectCount(10)" id="btn-count-10"
+                class="count-btn relative p-4 sm:p-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-300 text-left transition-all">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-xl sm:text-2xl font-black text-slate-800">10 題</span>
+                  <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-slate-600">完整演練</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600">配比：5 易・3 中・2 難</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bank Stats Summary -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-slate-600">
+            <div class="flex items-center space-x-2">
+              <svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+              <span>目前選定範圍題庫總數：<strong id="available-count" class="text-indigo-700 text-base">0</strong> 題</span>
+            </div>
+            <div id="difficulty-breakdown" class="flex items-center space-x-2"></div>
+          </div>
+
+          <!-- Start Button -->
+          <button type="button" onclick="startQuiz()"
+            class="w-full py-4 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-lg shadow-lg shadow-indigo-200 transition-all flex items-center justify-center space-x-2">
+            <span>開始線上測驗</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"></path></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: QUIZ IN PROGRESS ==================== -->
+    <section id="view-quiz" class="hidden fade-in space-y-6">
+      <!-- Top Control & Progress Bar -->
+      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center space-x-4">
+          <button type="button" onclick="confirmExit()" class="text-sm text-slate-500 hover:text-slate-800 font-medium flex items-center">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+            返回設定
+          </button>
+          <div class="h-4 w-[1px] bg-slate-200"></div>
+          <span class="text-sm font-bold text-slate-700">作答進度：<span id="progress-text" class="text-indigo-600">0 / 5</span></span>
+        </div>
+
+        <!-- Question Navigator Pills -->
+        <div id="question-pills" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Questions Container -->
+      <div id="questions-list" class="space-y-6"></div>
+
+      <!-- Submit Footer -->
+      <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <p class="text-sm text-slate-600">
+          請確認所有題目皆已完成作答，交卷後將立即進行多維度診斷與詳解分析。
+        </p>
+        <div class="flex items-center space-x-3 w-full sm:w-auto">
+          <button type="button" onclick="redrawQuiz()"
+            class="flex-1 sm:flex-none px-5 py-3 rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50 font-bold text-sm transition-all">
+            重新抽題
+          </button>
+          <button type="button" onclick="submitQuiz()"
+            class="flex-1 sm:flex-none px-8 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-200 transition-all">
+            完成交卷
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: RESULTS & DIAGNOSTICS ==================== -->
+    <section id="view-result" class="hidden fade-in space-y-8">
+      <!-- Score & Overview Card -->
+      <div class="bg-white rounded-3xl shadow-xl shadow-slate-200/60 border border-slate-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 sm:p-10 text-white">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/30 border border-indigo-400/30 text-indigo-200 text-xs font-bold mb-3">
+                測驗診斷報告
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-black mb-2" id="result-headline">測驗完成！</h2>
+              <p class="text-slate-300 text-sm sm:text-base" id="result-subtext">以下是您的作答表現與觀念強弱項分析</p>
+            </div>
+
+            <div class="flex items-center space-x-6 bg-white/10 backdrop-blur-md px-6 py-4 rounded-2xl border border-white/15">
+              <div class="text-center">
+                <div class="text-xs text-indigo-200 font-medium mb-1">總得分</div>
+                <div class="text-4xl sm:text-5xl font-black text-amber-400" id="result-score">0</div>
+              </div>
+              <div class="h-12 w-[1px] bg-white/20"></div>
+              <div class="text-center">
+                <div class="text-xs text-indigo-200 font-medium mb-1">答對題數</div>
+                <div class="text-2xl sm:text-3xl font-bold text-white" id="result-correct-count">0 / 0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analytics Grid -->
+        <div class="p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <!-- Topic Accuracy -->
+          <div class="space-y-4">
+            <h3 class="text-base font-bold text-slate-800 flex items-center">
+              <span class="w-2 h-5 bg-indigo-600 rounded-full mr-2.5"></span>
+              各章節／單元答對率
+            </h3>
+            <div id="topic-analytics" class="space-y-3"></div>
+          </div>
+
+          <!-- Difficulty Accuracy -->
+          <div class="space-y-4">
+            <h3 class="text-base font-bold text-slate-800 flex items-center">
+              <span class="w-2 h-5 bg-sky-500 rounded-full mr-2.5"></span>
+              各難易度層級表現
+            </h3>
+            <div id="difficulty-analytics" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Personalized Learning Feedback -->
+        <div class="px-6 sm:px-8 pb-8">
+          <div class="bg-amber-50/80 border border-amber-200/80 rounded-2xl p-5 sm:p-6">
+            <h3 class="text-base font-bold text-amber-900 mb-2 flex items-center">
+              <svg class="w-5 h-5 text-amber-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+              個人化學習診斷與複習建議
+            </h3>
+            <div id="diagnostic-advice" class="text-sm text-amber-950/90 space-y-2 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="px-6 sm:px-8 py-4 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-end gap-3">
+          <button type="button" onclick="goHome()"
+            class="px-5 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm transition-all">
+            返回設定頁
+          </button>
+          <button type="button" onclick="retrySameConfig()"
+            class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md shadow-indigo-200 transition-all">
+            再測一次（同條件重抽）
+          </button>
+        </div>
+      </div>
+
+      <!-- Detailed Question Review -->
+      <div class="space-y-4">
+        <h3 class="text-xl font-black text-slate-800 px-1">逐題作答檢視與完整詳解</h3>
+        <div id="review-list" class="space-y-6"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="w-full border-t border-slate-200/80 bg-white/60 py-5 text-center text-xs text-slate-500">
+    一次與二次函數進階演練｜內建 KaTeX 數學引擎與自適應診斷系統
+  </footer>
+
+  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+  <script>
+    // =========================================================================
+    // 1. 完整題庫資料 (嚴格萃取自試卷，涵蓋一次函數、二次函數圖形與極值、應用問題)
+    // =========================================================================
+    const questionBank = [
+      // --- 小試身手卷（中偏易）單選題 ---
+      {
+        id: "Q01",
+        topic: "一次函數與線性圖形",
+        difficulty: "easy",
+        source: "小試身手卷 第14回",
+        type: "single",
+        question: "已知 $a > 0$，$b < 0$，則一次函數 $y = ax + b$ 的圖形必通過哪些象限？",
+        options: [
+          "(A) 第一、二、三象限",
+          "(B) 第二、三、四象限",
+          "(C) 第一、三、四象限",
+          "(D) 第一、二、四象限",
+          "(E) 第二、四象限"
+        ],
+        answer: "C",
+        acceptable_answers: ["C"],
+        hint1: "觀察一次函數 $y = ax + b$ 中，斜率 $a$ 的正負決定直線的傾斜方向，$y$ 截距 $b$ 則決定直線與 $y$ 軸交點的位置。",
+        hint2: "因為斜率 $a > 0$，直線由左下往右上傾斜；又因為 $y$ 截距 $b < 0$，直線與 $y$ 軸交於負向 $(0, b)$。試著在坐標平面上畫出這條直線，看看它會經過哪三個象限。"
+        ,
+        explanation: "一次函數 $y = ax + b$ 的斜率 $a > 0$，表示圖形為由左下往右上上升的直線；又 $y$ 截距 $b < 0$，表示直線與 $y$ 軸交於 $(0, b)$（在 $x$ 軸下方）。因此直線必通過第一、三、四象限，故選 $(C)$。"
+      },
+      {
+        id: "Q02",
+        topic: "二次函數圖形與極值",
+        difficulty: "easy",
+        source: "小試身手卷 第14回",
+        type: "single",
+        question: "已知二次函數 $y = 2(x - 3)^2 - 5$，下列敘述何者正確？",
+        options: [
+          "(A) 當 $x = -3$ 時，$y$ 有最大值 $-5$",
+          "(B) 當 $x = -3$ 時，$y$ 有最小值 $-5$",
+          "(C) 當 $x = 3$ 時，$y$ 有最大值 $-5$",
+          "(D) 當 $x = 3$ 時，$y$ 有最小值 $-5$",
+          "(E) $y$ 有最大值 $2$"
+        ],
+        answer: "D",
+        acceptable_answers: ["D"],
+        hint1: "二次函數的頂點式 $y = a(x - h)^2 + k$ 中，$a$ 的正負決定拋物線的開口方向，而 $(h, k)$ 即為頂點坐標。",
+        hint2: "本題領導係數 $a = 2 > 0$，拋物線開口向上，因此頂點處會產生函數的「最小值」；接著找出使完全平方項 $(x - 3)^2 = 0$ 的 $x$ 值即可。"
+        ,
+        explanation: "二次函數 $y = 2(x - 3)^2 - 5$ 的領導係數 $a = 2 > 0$，拋物線開口向上，頂點坐標為 $(3, -5)$。因此當 $x = 3$ 時，$y$ 有最小值 $-5$，故選 $(D)$。"
+      },
+      {
+        id: "Q03",
+        topic: "二次函數圖形與極值",
+        difficulty: "easy",
+        source: "小試身手卷 第14回",
+        type: "single",
+        question: "二次函數 $y = a(x - 2)^2 + k$ 的圖形通過點 $(0, 1)$ 與 $(4, 1)$，且頂點在 $x$ 軸上，下列何者正確？",
+        options: [
+          "(A) $a = 1$",
+          "(B) $k = 1$",
+          "(C) 頂點坐標為 $(0, 2)$",
+          "(D) 頂點坐標為 $(2, 0)$",
+          "(E) 圖形通過 $(1, 1)$"
+        ],
+        answer: "D",
+        acceptable_answers: ["D"],
+        hint1: "回想二次函數頂點式 $y = a(x - h)^2 + k$ 的頂點坐標表示法，以及「頂點在 $x$ 軸上」代表頂點的 $y$ 坐標為何。",
+        hint2: "由方程式形式可知頂點為 $(2, k)$，既然頂點落在 $x$ 軸上，則 $k$ 值必為 $0$，由此可直接判斷頂點坐標。"
+        ,
+        explanation: "由頂點式 $y = a(x - 2)^2 + k$ 可知對稱軸為 $x = 2$，頂點為 $(2, k)$。因為頂點在 $x$ 軸上，所以 $k = 0$，即頂點坐標為 $(2, 0)$。代入 $(0, 1)$ 可得 $1 = a(0 - 2)^2 + 0 \\Rightarrow a = \\frac{1}{4}$，故選 $(D)$。"
+      },
+      {
+        id: "Q04",
+        topic: "二次函數恆正與判別式",
+        difficulty: "medium",
+        source: "小試身手卷 第14回",
+        type: "single",
+        question: "對所有的實數 $x$，二次函數 $y = x^2 + 3x + k$ 的圖形都在 $x$ 軸上方，則 $k$ 可以是下列何數值？",
+        options: [
+          "(A) $3$",
+          "(B) $2$",
+          "(C) $1$",
+          "(D) $0$",
+          "(E) $-1$"
+        ],
+        answer: "A",
+        acceptable_answers: ["A"],
+        hint1: "二次函數圖形恆在 $x$ 軸上方（即函數值恆正），代表拋物線開口向上且與 $x$ 軸沒有任何交點，請利用判別式 $D = b^2 - 4ac$ 列出不等式。",
+        hint2: "拋物線與 $x$ 軸無交點時，判別式必須小於 $0$（即 $3^2 - 4 \\cdot 1 \\cdot k < 0$），解出 $k$ 的範圍後再比對選項。"
+        ,
+        explanation: "二次函數 $y = x^2 + 3x + k$ 的領導係數為 $1 > 0$（開口向上），圖形恆在 $x$ 軸上方代表與 $x$ 軸無交點，故判別式 $D = 3^2 - 4(1)(k) < 0 \\Rightarrow 9 - 4k < 0 \\Rightarrow k > \\frac{9}{4} = 2.25$。選項中只有 $3 > 2.25$，故選 $(A)$。"
+      },
+      // --- 小試身手卷 多選題 ---
+      {
+        id: "Q05",
+        topic: "二次函數圖形與極值",
+        difficulty: "easy",
+        source: "小試身手卷 第14回",
+        type: "multiple",
+        question: "已知二次函數 $y = x^2 - 4x + 1$ 可利用配方法找出其頂點及對稱軸，試選出正確的選項。（多選）",
+        options: [
+          "(A) 頂點為 $(2, -3)$",
+          "(B) 直線 $x = -2$ 為對稱軸",
+          "(C) 圖形通過 $(0, 1)$",
+          "(D) 函數的最小值為 $-3$",
+          "(E) 函數的最小值為 $1$"
+        ],
+        answer: ["A", "C", "D"],
+        acceptable_answers: ["ACD"],
+        hint1: "利用配方法將一般式 $y = x^2 - 4x + 1$ 化為頂點式 $y = (x - h)^2 + k$，即可同時讀出頂點、對稱軸與極值。",
+        hint2: "將一次項係數 $-4$ 的一半平方加進括號中：$y = (x^2 - 4x + 4) + 1 - 4$，整理後即可判斷 $(A)(B)(D)(E)$；另外將 $x = 0$ 代入原式可驗證 $(C)$。"
+        ,
+        explanation: "配方法：$y = x^2 - 4x + 1 = (x^2 - 4x + 4) + 1 - 4 = (x - 2)^2 - 3$。<br>由頂點式可知：<br>$(A)$ 正確，頂點為 $(2, -3)$；<br>$(B)$ 錯誤，對稱軸為直線 $x = 2$；<br>$(C)$ 正確，當 $x = 0$ 時，$y = 0^2 - 4(0) + 1 = 1$，故通過 $(0, 1)$；<br>$(D)$ 正確、$(E)$ 錯誤，因開口向上，當 $x = 2$ 時有最小值 $-3$。<br>故選 $(A)(C)(D)$。"
+      },
+      // --- 小試身手卷 填充題 ---
+      {
+        id: "Q06",
+        topic: "一次函數與線性圖形",
+        difficulty: "easy",
+        source: "小試身手卷 第14回",
+        type: "fill",
+        question: "若一次函數 $f(x) = 3x + k$，其中 $k$ 為某常數，在 $-2 \\le x \\le 4$ 的範圍內，求「最大值 $-$ 最小值」之值為何？",
+        answer: "18",
+        acceptable_answers: ["18"],
+        hint1: "一次函數的圖形為斜直線，在閉區間 $[a, b]$ 上，其最大值與最小值必定發生在區間的兩個端點處。",
+        hint2: "因為斜率 $3 > 0$，函數為嚴格遞增，所以最大值出現在右端點 $x = 4$，最小值出現在左端點 $x = -2$。分別求出 $f(4)$ 與 $f(-2)$ 後相減，常數 $k$ 會自然消去。"
+        ,
+        explanation: "因為 $f(x) = 3x + k$ 的斜率為 $3 > 0$，函數隨 $x$ 增加而遞增。<br>在 $-2 \\le x \\le 4$ 範圍內：<br>最大值為 $f(4) = 3(4) + k = 12 + k$；<br>最小值為 $f(-2) = 3(-2) + k = -6 + k$。<br>故最大值 $-$ 最小值 $= (12 + k) - (-6 + k) = 18$。"
+      },
+      {
+        id: "Q07",
+        topic: "二次函數圖形與極值",
+        difficulty: "easy",
+        source: "小試身手卷 第14回",
+        type: "fill",
+        question: "已知 $b$、$c$ 為實數，且二次函數 $y = 2x^2 + bx + c$ 的頂點坐標為 $(1, -3)$，則數對 $(b, c) =$？（請以 $(b,c)$ 格式作答）",
+        answer: "(-4, -1)",
+        acceptable_answers: ["(-4,-1)", "(-4, -1)", "-4,-1"],
+        hint1: "已知二次函數的領導係數與頂點坐標 $(h, k)$，可先寫出頂點式 $y = a(x - h)^2 + k$，再展開與原式比較係數。",
+        hint2: "將頂點 $(1, -3)$ 與領導係數 $2$ 代入頂點式得 $y = 2(x - 1)^2 - 3$，將平方式展開並合併常數項後，即可對照出 $b$ 與 $c$ 的值。"
+        ,
+        explanation: "已知領導係數為 $2$ 且頂點為 $(1, -3)$，可設二次函數為：<br>$y = 2(x - 1)^2 - 3 = 2(x^2 - 2x + 1) - 3 = 2x^2 - 4x - 1$。<br>與 $y = 2x^2 + bx + c$ 比較係數，得 $b = -4$，$c = -1$，故數對 $(b, c) = (-4, -1)$。"
+      },
+      {
+        id: "Q08",
+        topic: "二次函數圖形與極值",
+        difficulty: "medium",
+        source: "小試身手卷 第14回",
+        type: "fill",
+        question: "若 $a$、$b$ 均為實數，已知 $y = ax^2 - 4x + b$ 在 $x = 1$ 時有最小值 $2$，則數對 $(a, b) =$？（請以 $(a,b)$ 格式作答）",
+        answer: "(2, 4)",
+        acceptable_answers: ["(2,4)", "(2, 4)", "2,4"],
+        hint1: "函數在 $x = 1$ 時有最小值 $2$，這同時告訴我們拋物線的開口方向（$a$ 的正負）以及頂點坐標 $(1, 2)$。",
+        hint2: "利用頂點公式 $x = -\\frac{b_{\\text{一次項}}}{2a} = 1$ 先求出領導係數 $a$，再將頂點 $(1, 2)$ 代入原函數方程式即可求得 $b$。"
+        ,
+        explanation: "因為在 $x = 1$ 時有最小值 $2$，所以拋物線開口向上（$a > 0$）且頂點為 $(1, 2)$。<br>由頂點 $x$ 坐標公式：$-\\frac{-4}{2a} = 1 \\Rightarrow \\frac{4}{2a} = 1 \\Rightarrow a = 2$（合於 $a > 0$）。<br>再將點 $(1, 2)$ 代入 $y = 2x^2 - 4x + b$，得 $2 = 2(1)^2 - 4(1) + b \\Rightarrow b = 4$。<br>故數對 $(a, b) = (2, 4)$。"
+      },
+      {
+        id: "Q09",
+        topic: "二次函數圖形與極值",
+        difficulty: "medium",
+        source: "小試身手卷 第14回",
+        type: "fill",
+        question: "求以 $x = 1$ 為對稱軸，並通過 $(2, 5)$ 及 $(3, 11)$ 的二次函數 $f(x) =$？（以降冪排列展開）",
+        answer: "2x^2-4x+5",
+        acceptable_answers: ["2x^2-4x+5", "2x²-4x+5"],
+        hint1: "已知對稱軸為 $x = h$ 時，最適合使用頂點式 $f(x) = a(x - h)^2 + k$ 來假設二次函數，這樣只需解兩個未知數 $a$ 與 $k$。",
+        hint2: "設 $f(x) = a(x - 1)^2 + k$，將 $(2, 5)$ 與 $(3, 11)$ 分別代入得到關於 $a, k$ 的二元一次聯立方程式，解出後展開成 $ax^2 + bx + c$ 的形式。"
+        ,
+        explanation: "因為對稱軸為 $x = 1$，設 $f(x) = a(x - 1)^2 + k$。<br>將 $(2, 5)$ 代入得：$a(2 - 1)^2 + k = 5 \\Rightarrow a + k = 5$ …… ①<br>將 $(3, 11)$ 代入得：$a(3 - 1)^2 + k = 11 \\Rightarrow 4a + k = 11$ …… ②<br>② $-$ ① 得 $3a = 6 \\Rightarrow a = 2$，代回 ① 得 $k = 3$。<br>因此 $f(x) = 2(x - 1)^2 + 3 = 2(x^2 - 2x + 1) + 3 = 2x^2 - 4x + 5$。"
+      },
+      {
+        id: "Q10",
+        topic: "二次函數圖形與極值",
+        difficulty: "medium",
+        source: "小試身手卷 第14回",
+        type: "fill",
+        question: "二次函數 $f(x) = -x^2 + bx + c$ 通過 $(1, 4)$ 及 $(3, 4)$，且頂點在直線 $y = 2x + 1$ 上，則 $f(x)$ 的最大值為何？",
+        answer: "5",
+        acceptable_answers: ["5"],
+        hint1: "拋物線上若存在兩個高度（$y$ 坐標）相同的相異點，則這兩點的中點 $x$ 坐標就是拋物線的對稱軸！",
+        hint2: "點 $(1, 4)$ 與 $(3, 4)$ 的 $y$ 坐標相同，由此可先求出對稱軸 $x = h$；又因為頂點在直線 $y = 2x + 1$ 上，將 $x = h$ 代入直線方程式即可求得頂點的 $y$ 坐標（即最大值）。"
+        ,
+        explanation: "因為 $f(1) = f(3) = 4$，由拋物線的對稱性可知對稱軸為 $x = \\frac{1 + 3}{2} = 2$，即頂點的 $x$ 坐標為 $2$。<br>又頂點在直線 $y = 2x + 1$ 上，將 $x = 2$ 代入得頂點 $y$ 坐標為 $2(2) + 1 = 5$。<br>由於領導係數 $-1 < 0$（開口向下），頂點即為最高點，故 $f(x)$ 的最大值為 $5$。"
+      },
+
+      // --- 講義與進階精選試題 ---
+      {
+        id: "Q11",
+        topic: "一次函數與線性圖形",
+        difficulty: "easy",
+        source: "講義範例 3",
+        type: "fill",
+        question: "某次考試，龍騰班的數學成績低落，最高分為 $40$ 分，最低分為 $15$ 分。為了避免補考人數過多，老師決定採用線型函數 $f(x) = ax + b$ 來調整分數，使 $40$ 分變成 $100$ 分，$15$ 分變成 $60$ 分。若李生原考 $20$ 分，則加分後應得幾分？",
+        answer: "68",
+        acceptable_answers: ["68", "68分"],
+        hint1: "線型函數調整分數的意義是：原始分數 $x$ 與調整後分數 $y$ 滿足一次函數關係 $y = f(x) = ax + b$。",
+        hint2: "根據題意可得 $f(40) = 100$ 與 $f(15) = 60$，利用這兩組條件列出聯立方程式求出斜率 $a$ 與常數 $b$，最後再計算 $f(20)$。"
+        ,
+        explanation: "設線型函數為 $f(x) = ax + b$，由題意得：<br>$\\begin{cases} 40a + b = 100 \\\\ 15a + b = 60 \\end{cases}$<br>兩式相減得 $25a = 40 \\Rightarrow a = \\frac{8}{5}$，代回得 $b = 100 - 40 \\times \\frac{8}{5} = 36$。<br>故 $f(x) = \\frac{8}{5}x + 36$。當 $x = 20$ 時，$f(20) = \\frac{8}{5} \\times 20 + 36 = 32 + 36 = 68$（分）。"
+      },
+      {
+        id: "Q12",
+        topic: "一次函數與線性圖形",
+        difficulty: "easy",
+        source: "講義範例 3 類題",
+        type: "fill",
+        question: "期末考試，班上同學的最高分為 $45$ 分，最低分為 $15$ 分，老師決定用一個線型函數來加分，使 $45$ 分者變成 $100$ 分，$15$ 分者變成 $60$ 分。今已知甲原考 $21$ 分，則調整後為幾分？",
+        answer: "68",
+        acceptable_answers: ["68", "68分"],
+        hint1: "同線性調分模型，可透過斜率公式 $m = \\frac{\\Delta y}{\\Delta x}$ 快速求得每增加 $1$ 分原始分數所對應的調分幅度。",
+        hint2: "原始分數從 $15$ 分到 $45$ 分共增加 $30$ 分，對應調分從 $60$ 分到 $100$ 分共增加 $40$ 分。計算斜率後，利用點斜式 $y - 60 = m(x - 15)$ 代入 $x = 21$ 即可。"
+        ,
+        explanation: "設線型函數為 $f(x) = ax + b$，由 $f(45) = 100$ 且 $f(15) = 60$，可得斜率：<br>$a = \\frac{100 - 60}{45 - 15} = \\frac{40}{30} = \\frac{4}{3}$。<br>代入 $f(15) = 60$ 得 $\\frac{4}{3}(15) + b = 60 \\Rightarrow b = 40$，故 $f(x) = \\frac{4}{3}x + 40$。<br>當 $x = 21$ 時，$f(21) = \\frac{4}{3}(21) + 40 = 28 + 40 = 68$（分）。"
+      },
+      {
+        id: "Q13",
+        topic: "一次函數與線性圖形",
+        difficulty: "easy",
+        source: "講義素養 POWER UP",
+        type: "single",
+        question: "假設市場價格可用函數圖形表示，其中需求曲線為 $d(x) = 100 - 8x$，供給曲線為 $s(x) = 35 + 5x$（當商品單價為 $s(a)$ 元時，生產者願意提供 $x = a$ 個商品）。若商品單價為 $70$ 元，生產者願意生產多少個商品？",
+        options: [
+          "(A) $5$",
+          "(B) $6$",
+          "(C) $7$",
+          "(D) $8$",
+          "(E) $9$"
+        ],
+        answer: "C",
+        acceptable_answers: ["C"],
+        hint1: "題目問「生產者願意生產多少個商品」，因此應該使用「供給曲線」$s(x)$ 來建立方程式。",
+        hint2: "已知商品單價為 $70$ 元，令 $s(a) = 35 + 5a = 70$，解此一元一次方程式即可求得數量 $a$。"
+        ,
+        explanation: "由供給曲線 $s(x) = 35 + 5x$，令 $s(a) = 70$，得 $35 + 5a = 70 \\Rightarrow 5a = 35 \\Rightarrow a = 7$，故選 $(C)$。"
+      },
+      {
+        id: "Q14",
+        topic: "一次函數與線性圖形",
+        difficulty: "medium",
+        source: "講義素養 POWER UP",
+        type: "fill",
+        question: "承接市場供需模型：需求曲線為 $d(x) = 100 - 8x$，供給曲線為 $s(x) = 35 + 5x$。當 $x = t$ 時滿足 $d(t) = s(t)$，則稱 $t$ 為市場的均衡數量，$d(t)$ 為均衡價格。此外，需求曲線、均衡價格水平線與 $x = 0$ 所圍成的三角形區域面積稱為「消費者剩餘」。試求消費者剩餘為多少元？",
+        answer: "100",
+        acceptable_answers: ["100", "100元"],
+        hint1: "先解聯立方程式 $d(t) = s(t)$ 找出市場均衡點 $(t, p)$，再畫出需求曲線與均衡價格水平線所圍成的直角三角形。",
+        hint2: "求出均衡數量 $t$（三角形的底）與均衡價格 $p$ 後，找出需求曲線在 $x = 0$ 時的最高願付價格 $d(0)$，三角形的高即為 $d(0) - p$，最後利用 $\\frac{1}{2} \\times \\text{底} \\times \\text{高}$ 計算面積。"
+        ,
+        explanation: "1. 求均衡點：令 $d(t) = s(t) \\Rightarrow 100 - 8t = 35 + 5t \\Rightarrow 13t = 65 \\Rightarrow t = 5$（個），此時均衡價格 $p = d(5) = 100 - 8(5) = 60$（元）。<br>2. 求消費者剩餘：當 $x = 0$ 時，$d(0) = 100$。圍成區域為底 $= 5$、高 $= 100 - 60 = 40$ 的直角三角形，其面積為 $\\frac{1}{2} \\times 5 \\times 40 = 100$（元）。"
+      },
+      {
+        id: "Q15",
+        topic: "一次函數與線性圖形",
+        difficulty: "easy",
+        source: "精選試題 1",
+        type: "multiple",
+        question: "設 $f(x)$ 為一次函數，每當 $x$ 增加 $1$ 單位時，其對應的函數值增加 $3$ 單位，且 $f(-4) = 0$，則下列何者正確？（多選）",
+        options: [
+          "(A) $f(x)$ 的圖形之斜率為 $3$",
+          "(B) $f(x)$ 的圖形為一由左上向右下傾斜之直線",
+          "(C) $f(x)$ 的圖形不通過第二象限",
+          "(D) $f(x)$ 的圖形與 $y$ 軸交於點 $(0, 12)$",
+          "(E) $f(-3) = 3$"
+        ],
+        answer: ["A", "D", "E"],
+        acceptable_answers: ["ADE"],
+        hint1: "根據直線斜率的定義：$m = \\frac{\\Delta y}{\\Delta x}$，當 $x$ 增加 $1$ 單位時函數值的變化量即為斜率 $m$。",
+        hint2: "由斜率 $m = 3$ 與通過點 $(-4, 0)$，可寫出點斜式 $y - 0 = 3(x + 4)$，整理成 $f(x) = 3x + 12$ 後，逐一檢驗各選項。"
+        ,
+        explanation: "因為 $x$ 每增加 $1$ 單位，函數值增加 $3$ 單位，故斜率 $m = 3$，$(A)$ 正確；<br>斜率為正，圖形為由左下向右上上升之直線，$(B)$ 錯誤；<br>又 $f(-4) = 0$，得 $f(x) = 3(x + 4) = 3x + 12$，圖形通過第一、二、三象限，$(C)$ 錯誤；<br>當 $x = 0$ 時，$f(0) = 12$，與 $y$ 軸交於 $(0, 12)$，$(D)$ 正確；<br>當 $x = -3$ 時，$f(-3) = 3(-3) + 12 = 3$，$(E)$ 正確。<br>故選 $(A)(D)(E)$。"
+      },
+      {
+        id: "Q16",
+        topic: "一次函數與線性圖形",
+        difficulty: "easy",
+        source: "精選試題 2",
+        type: "fill",
+        question: "設一次函數 $f(x) = \\frac{5}{3}x - 210$，求 $\\frac{f(2005) - f(2025)}{2025 - 2005}$ 之值為何？（請以最簡分數作答）",
+        answer: "-5/3",
+        acceptable_answers: ["-5/3", "-\\frac{5}{3}"],
+        hint1: "觀察所求分式的結構，它與直線的斜率公式 $m = \\frac{f(x_2) - f(x_1)}{x_2 - x_1}$ 非常相似，但請特別留意分子與分母的相減順序！",
+        hint2: "一次函數的斜率為 $m = \\frac{5}{3}$，而題目所求的分子是 $f(2005) - f(2025)$，分母卻是 $2025 - 2005$，兩者差了一個負號，完全不需要真的把 $2005$ 和 $2025$ 代入計算。"
+        ,
+        explanation: "一次函數 $f(x) = \\frac{5}{3}x - 210$ 的斜率為 $m = \\frac{5}{3}$。<br>根據斜率公式：$\\frac{f(2025) - f(2005)}{2025 - 2005} = \\frac{5}{3}$。<br>故所求 $\\frac{f(2005) - f(2025)}{2025 - 2005} = -\\frac{f(2025) - f(2005)}{2025 - 2005} = -\\frac{5}{3}$。"
+      },
+      {
+        id: "Q17",
+        topic: "二次函數應用問題",
+        difficulty: "hard",
+        source: "北一女中段考題",
+        type: "multiple",
+        question: "團結 Band 想舉辦專場表演，須從 The Wall（租金 $15$ 萬元、容納上限 $600$ 人）與 Legacy（租金 $20$ 萬元、容納上限 $900$ 人）兩個場館擇一，且器材與人力固定成本皆為 $5$ 萬元。若預期票價訂為 $800$ 元時會有 $720$ 位觀眾，每漲 $50$ 元便少 $60$ 位觀眾；每降 $50$ 元則多 $60$ 位觀眾。請問下列敘述哪些正確？（多選）",
+        options: [
+          "(A) 當票價訂為 $800 + 50x$ 元時，會有 $720 + 60x$ 位觀眾",
+          "(B) 如不考慮場館容量，當票價訂為 $700$ 元時會有最高收入",
+          "(C) 如果表演想辦在 Legacy 場館，則當票價訂為 $700$ 元會有最高利潤",
+          "(D) 如果表演想辦在 The Wall 場館，則當票價訂為 $700$ 元會有最高利潤",
+          "(E) 如欲獲最高利潤，須選擇 The Wall 場館"
+        ],
+        answer: ["B", "C", "E"],
+        acceptable_answers: ["BCE"],
+        hint1: "設調整了 $x$ 個 $50$ 元（$x$ 可正可負），寫出「票價」與「觀眾人數」的一次式，兩者相乘即為總收入的二次函數，但務必檢查「觀眾人數不能超過場館容納上限」！",
+        hint2: "票價為 $800 + 50x$ 時，人數應為 $720 - 60x$。總收入 $R(x) = (800 + 50x)(720 - 60x)$ 的頂點在 $x = -2$（票價 $700$ 元、人數 $840$ 人）。注意 $840$ 人超過了 The Wall 的 $600$ 人上限，因此 The Wall 最多只能賣 $600$ 張票！"
+        ,
+        explanation: "$(A)$ 錯誤，票價漲 $50x$ 元時，觀眾減少 $60x$ 人，故觀眾人數為 $720 - 60x$ 位；<br>$(B)$ 正確，總收入 $R(x) = (800 + 50x)(720 - 60x) = -3000(x + 2)^2 + 588000$，當 $x = -2$（即票價 $800 - 100 = 700$ 元）時，有最高收入 $588000$ 元，此時觀眾人數為 $720 - 60(-2) = 840$ 人；<br>$(C)$ 正確，Legacy 上限 $900$ 人可容納 $840$ 人，故票價 $700$ 元時有最高利潤 $588000 - (200000 + 50000) = 338000$ 元；<br>$(D)$ 錯誤、$(E)$ 正確，The Wall 上限僅 $600$ 人，令 $720 - 60x \\le 600 \\Rightarrow x \\ge 2$。當 $x = 2$（票價 $900$ 元、滿場 $600$ 人）時，The Wall 最高收入為 $900 \\times 600 = 540000$ 元，扣除總成本 $150000 + 50000 = 200000$ 元後，最高利潤為 $340000$ 元，高於 Legacy 的 $338000$ 元。<br>故選 $(B)(C)(E)$。"
+      },
+      {
+        id: "Q18",
+        topic: "二次函數應用問題",
+        difficulty: "medium",
+        source: "臺南女中段考題",
+        type: "fill",
+        question: "設線段 $\\overline{AB} = 10$，且 $P$ 為 $\\overline{AB}$ 上之任一點，以 $\\overline{AP}$ 為斜邊作等腰直角三角形，以 $\\overline{BP}$ 為一邊作正方形，試求此三角形與正方形面積和的最小值為何？",
+        answer: "20",
+        acceptable_answers: ["20"],
+        hint1: "設 $\\overline{AP} = x$（則 $\\overline{BP} = 10 - x$），將等腰直角三角形的面積與正方形的面積分別用 $x$ 表示出來。",
+        hint2: "斜邊長為 $x$ 的等腰直角三角形，其斜邊上的高為 $\\frac{x}{2}$，故面積為 $\\frac{1}{2} \\cdot x \\cdot \\frac{x}{2} = \\frac{1}{4}x^2$。將兩個面積相加後利用配方法求極小值。"
+        ,
+        explanation: "設 $\\overline{AP} = x$，則 $\\overline{BP} = 10 - x$（其中 $0 \\le x \\le 10$）。<br>以 $\\overline{AP}$ 為斜邊的等腰直角三角形，斜邊上的高為 $\\frac{x}{2}$，面積為 $\\frac{1}{2} \\times x \\times \\frac{x}{2} = \\frac{1}{4}x^2$。<br>以 $\\overline{BP}$ 為邊長的正方形面積為 $(10 - x)^2$。<br>面積和 $S(x) = \\frac{1}{4}x^2 + (10 - x)^2 = \\frac{5}{4}x^2 - 20x + 100 = \\frac{5}{4}(x - 8)^2 + 20$。<br>當 $x = 8$ 時，面積和有最小值 $20$。"
+      },
+      {
+        id: "Q19",
+        topic: "二次函數應用問題",
+        difficulty: "hard",
+        source: "高雄女中段考題",
+        type: "fill",
+        question: "有一拋物線型拱橋，經測量目前橋下的水面寬 $6$ 公尺；若水位上升 $1$ 公尺，則橋下的水面寬變為 $5$ 公尺。現有一長方體型船垂直橋身過橋下，則能順利通過之船體截面長方形周長最大值為多少公尺？（答案化成最簡分數，設船體截面長方形上面兩頂角剛好碰觸橋身仍可順利通過）",
+        answer: "265/22",
+        acceptable_answers: ["265/22", "\\frac{265}{22}"],
+        hint1: "先建立直角坐標系！以目前水面為 $x$ 軸、拱橋的對稱軸為 $y$ 軸，則目前水面與拱橋的兩交點為 $(-3, 0)$ 與 $(3, 0)$，可設拋物線為 $y = ax^2 + k$。",
+        hint2: "水位上升 $1$ 公尺時水面寬 $5$ 公尺，代表拋物線通過點 $(\\frac{5}{2}, 1)$，代入求出 $a$ 與 $k$。接著設船寬為 $2t$，則船高為拋物線在 $x = t$ 處的 $y$ 坐標，列出周長函數 $2(2t + y)$ 並配方求最大值。"
+        ,
+        explanation: "建立坐標系，以目前水面為 $x$ 軸，對稱軸為 $y$ 軸，設拋物線為 $y = ax^2 + k$。<br>由題意知拋物線通過 $(3, 0)$ 與 $(\\frac{5}{2}, 1)$，代入得：<br>$\\begin{cases} 9a + k = 0 \\\\ \\frac{25}{4}a + k = 1 \\end{cases} \\Rightarrow a = -\\frac{4}{11},\\; k = \\frac{36}{11}$，故拋物線為 $y = -\\frac{4}{11}x^2 + \\frac{36}{11}$。<br>設船寬為 $2t$（$0 < t < 3$），則船高為 $-\\frac{4}{11}t^2 + \\frac{36}{11}$。<br>船體截面長方形周長 $L(t) = 2\\left(2t - \\frac{4}{11}t^2 + \\frac{36}{11}\\right) = -\\frac{8}{11}\\left(t^2 - \\frac{11}{2}t\\right) + \\frac{72}{11} = -\\frac{8}{11}\\left(t - \\frac{11}{4}\\right)^2 + \\frac{265}{22}$。<br>當 $t = \\frac{11}{4}$ 時，周長有最大值 $\\frac{265}{22}$ 公尺。"
+      },
+      {
+        id: "Q20",
+        topic: "二次函數恆正與判別式",
+        difficulty: "medium",
+        source: "綜合練習 11",
+        type: "single",
+        question: "若二次函數 $f(x) = 3x^2 + 6x + (8 - a)$ 的值恆正，則滿足條件的正整數 $a$ 值有幾個？",
+        options: [
+          "(A) $1$",
+          "(B) $2$",
+          "(C) $3$",
+          "(D) $4$",
+          "(E) $5$"
+        ],
+        answer: "D",
+        acceptable_answers: ["D"],
+        hint1: "二次函數 $f(x) = Ax^2 + Bx + C$ 的值對所有實數 $x$ 恆正，充要條件為領導係數 $A > 0$ 且判別式 $D = B^2 - 4AC < 0$。",
+        hint2: "已知 $A = 3 > 0$，只需列出 $6^2 - 4 \\cdot 3 \\cdot (8 - a) < 0$，解出 $a$ 的上界後，數一數有幾個「正整數」符合條件。"
+        ,
+        explanation: "因為領導係數 $3 > 0$，要使 $f(x)$ 的值恆正，須判別式 $D < 0$：<br>$6^2 - 4 \\times 3 \\times (8 - a) < 0 \\Rightarrow 36 - 12(8 - a) < 0 \\Rightarrow 3 - (8 - a) < 0 \\Rightarrow a < 5$。<br>滿足 $a < 5$ 的正整數 $a$ 有 $1, 2, 3, 4$，共 $4$ 個，故選 $(D)$。"
+      },
+      {
+        id: "Q21",
+        topic: "一次函數與線性圖形",
+        difficulty: "medium",
+        source: "綜合練習 11",
+        type: "multiple",
+        question: "若一次函數 $f(x)$ 的圖形通過 $A(5, 5)$、$B(-3, 1)$、$C(a, 3)$、$D(2, b)$ 四點，則下列選項哪些是正確的？（多選）",
+        options: [
+          "(A) $a = 1$",
+          "(B) $b = 7$",
+          "(C) $a + b = \\frac{9}{2}$",
+          "(D) $a - b = \\frac{9}{2}$",
+          "(E) $ab = \\frac{7}{2}$"
+        ],
+        answer: ["A", "C", "E"],
+        acceptable_answers: ["ACE"],
+        hint1: "四個點都在同一個一次函數的圖形上，代表這四點「共線」，任意兩點所決定的斜率都相等。",
+        hint2: "先利用已知坐標的 $A(5, 5)$ 與 $B(-3, 1)$ 算出直線斜率 $m_{AB}$，再分別令 $m_{AC} = m_{AB}$ 與 $m_{AD} = m_{AB}$ 即可解出 $a$ 與 $b$。"
+        ,
+        explanation: "因為 $A, B, C, D$ 共線，所以斜率 $m_{AB} = m_{AC} = m_{AD}$：<br>$m_{AB} = \\frac{5 - 1}{5 - (-3)} = \\frac{4}{8} = \\frac{1}{2}$。<br>由 $m_{AC} = \\frac{3 - 5}{a - 5} = \\frac{1}{2} \\Rightarrow a - 5 = -4 \\Rightarrow a = 1$；<br>由 $m_{AD} = \\frac{b - 5}{2 - 5} = \\frac{1}{2} \\Rightarrow \\frac{b - 5}{-3} = \\frac{1}{2} \\Rightarrow b = 5 - \\frac{3}{2} = \\frac{7}{2}$。<br>檢驗選項：$(A)$ $a = 1$ 正確；$(B)$ $b = \\frac{7}{2}$ 錯誤；$(C)$ $a + b = 1 + \\frac{7}{2} = \\frac{9}{2}$ 正確；$(D)$ $a - b = -\\frac{5}{2}$ 錯誤；$(E)$ $ab = 1 \\times \\frac{7}{2} = \\frac{7}{2}$ 正確。<br>故選 $(A)(C)(E)$。"
+      },
+      {
+        id: "Q22",
+        topic: "二次函數圖形與極值",
+        difficulty: "medium",
+        source: "綜合練習 11",
+        type: "multiple",
+        question: "設 $f(x) = a(x + 2)^2 + b$，其中 $a, b$ 為實數，且 $f(-5) < 0$，$f(-7) > 0$，$f(\\alpha) = f(\\beta) = 0$，請選出正確的選項。（多選）",
+        options: [
+          "(A) $a < 0$",
+          "(B) $b < 0$",
+          "(C) $f(0) > 0$",
+          "(D) $f(3) > 0$",
+          "(E) $\\alpha + \\beta < 0$"
+        ],
+        answer: ["B", "D", "E"],
+        acceptable_answers: ["BDE"],
+        hint1: "從頂點式 $f(x) = a(x + 2)^2 + b$ 可直接看出拋物線的對稱軸為 $x = -2$，且頂點為 $(-2, b)$。比較離對稱軸較遠與較近的函數值大小，就能判斷開口方向！",
+        hint2: "$x = -7$ 距離對稱軸 $x = -2$ 有 $5$ 個單位，而 $x = -5$ 距離對稱軸只有 $3$ 個單位。離對稱軸越遠函數值反而越大（$f(-7) > 0 > f(-5)$），代表拋物線開口向上（$a > 0$），且對稱點與兩根 $\\alpha, \\beta$ 都對稱於 $x = -2$。"
+        ,
+        explanation: "由 $f(x) = a(x + 2)^2 + b$ 知對稱軸為 $x = -2$。<br>因為 $|-7 - (-2)| = 5 > |-5 - (-2)| = 3$，且 $f(-7) > 0 > f(-5)$，可知離對稱軸越遠函數值越大，故拋物線開口向上（$a > 0$），$(A)$ 錯誤；<br>頂點 $(-2, b)$ 為最低點，故 $b = f(-2) < f(-5) < 0$，$(B)$ 正確；<br>利用對稱性：$x = 0$ 距對稱軸 $2$ 單位，$f(0) = f(-4)$，因 $-5 < -4 < -2$ 且開口向上，故 $f(-4) < f(-5) < 0$，$(C)$ 錯誤；<br>$x = 3$ 距對稱軸 $5$ 單位，故 $f(3) = f(-7) > 0$，$(D)$ 正確；<br>兩根 $\\alpha, \\beta$ 對稱於 $x = -2$，故 $\\frac{\\alpha + \\beta}{2} = -2 \\Rightarrow \\alpha + \\beta = -4 < 0$，$(E)$ 正確。<br>故選 $(B)(D)(E)$。"
+      },
+      {
+        id: "Q23",
+        topic: "二次函數圖形與極值",
+        difficulty: "easy",
+        source: "綜合練習 11",
+        type: "fill",
+        question: "設二次函數 $y = f(x)$ 之圖形通過 $(-1, 0)$、$(0, 3)$、$(2, 3)$ 三點，則 $f(x) =$？（以降冪排列展開）",
+        answer: "-x^2+2x+3",
+        acceptable_answers: ["-x^2+2x+3", "-x²+2x+3"],
+        hint1: "這三點中有兩點的 $y$ 坐標同為 $3$，且包含與 $y$ 軸的交點 $(0, 3)$，可直接設一般式 $f(x) = ax^2 + bx + c$ 求解。",
+        hint2: "因為通過 $(0, 3)$，所以常數項 $c = 3$；將另兩點 $(-1, 0)$ 與 $(2, 3)$ 代入 $f(x) = ax^2 + bx + 3$，解出 $a$ 與 $b$ 即可。"
+        ,
+        explanation: "設 $f(x) = ax^2 + bx + c$，由通過 $(0, 3)$ 得 $c = 3$。<br>將 $(-1, 0)$ 與 $(2, 3)$ 代入得：<br>$\\begin{cases} a - b + 3 = 0 \\\\ 4a + 2b + 3 = 3 \\end{cases} \\Rightarrow \\begin{cases} a - b = -3 \\\\ 2a + b = 0 \\end{cases}$<br>兩式相加得 $3a = -3 \\Rightarrow a = -1$，進而得 $b = 2$。故 $f(x) = -x^2 + 2x + 3$。"
+      },
+      {
+        id: "Q24",
+        topic: "二次函數圖形與極值",
+        difficulty: "easy",
+        source: "綜合練習 11",
+        type: "fill",
+        question: "將 $y = 2x^2 - 4x + 4$ 的圖形向右平移 $2$ 單位，再向下平移 $3$ 單位，得到新圖形，則新圖形的頂點坐標為何？（請以 $(x,y)$ 格式作答）",
+        answer: "(3, -1)",
+        acceptable_answers: ["(3,-1)", "(3, -1)", "3,-1"],
+        hint1: "拋物線的平移只會改變頂點的位置，不會改變開口大小與方向，因此只要先找出原拋物線的頂點坐標即可。",
+        hint2: "先將 $y = 2x^2 - 4x + 4$ 配方找出原頂點 $(h, k)$，再依據「右加、下減」的坐標平移規則計算新頂點。"
+        ,
+        explanation: "配方法：$y = 2x^2 - 4x + 4 = 2(x^2 - 2x + 1) + 2 = 2(x - 1)^2 + 2$，原頂點為 $(1, 2)$。<br>向右平移 $2$ 單位（$x$ 坐標 $+2$），再向下平移 $3$ 單位（$y$ 坐標 $-3$），得新頂點為 $(1 + 2, 2 - 3) = (3, -1)$。"
+      },
+      {
+        id: "Q25",
+        topic: "二次函數圖形與極值",
+        difficulty: "medium",
+        source: "綜合練習 11",
+        type: "fill",
+        question: "已知二次函數 $f(x) = (x + 1)^2 + (x + 3)^2 + (x + 8)^2$，當 $x = a$ 時，$f(x)$ 有最小值 $b$，則數對 $(a, b) =$？（請以 $(a,b)$ 格式作答）",
+        answer: "(-4, 26)",
+        acceptable_answers: ["(-4,26)", "(-4, 26)", "-4,26"],
+        hint1: "將三個完全平方式展開並合併同類項，化簡為標準的二次函數一般式 $Ax^2 + Bx + C$，再配方求極值（小技巧：最小值發生在三個零點 $-1, -3, -8$ 的算術平均數處）。",
+        hint2: "展開後可得 $f(x) = 3x^2 + 24x + 74$，提出領導係數 $3$ 進行配方法，即可求出頂點 $(a, b)$。"
+        ,
+        explanation: "$f(x) = (x^2 + 2x + 1) + (x^2 + 6x + 9) + (x^2 + 16x + 64) = 3x^2 + 24x + 74$。<br>配方法：$f(x) = 3(x^2 + 8x + 16) + 74 - 48 = 3(x + 4)^2 + 26$。<br>因此當 $x = -4$ 時，$f(x)$ 有最小值 $26$，故數對 $(a, b) = (-4, 26)$。"
+      },
+      {
+        id: "Q26",
+        topic: "二次函數圖形與極值",
+        difficulty: "medium",
+        source: "綜合練習 11",
+        type: "fill",
+        question: "設二次函數 $y = f(x)$ 的頂點為 $(3, -2)$，且 $y = f(x)$ 之圖形與 $x$ 軸交於 $A, B$ 兩點，若線段 $\\overline{AB} = 6$，則 $f(x) =$？（以降冪排列展開，係數以最簡分數表示）",
+        answer: "2/9x^2-4/3x",
+        acceptable_answers: ["2/9x^2-4/3x", "\\frac{2}{9}x^2-\\frac{4}{3}x", "2/9x²-4/3x"],
+        hint1: "拋物線與 $x$ 軸的兩個交點 $A, B$ 必對稱於對稱軸 $x = 3$，因此從對稱軸往左右各走 $\\frac{\\overline{AB}}{2}$ 的距離，就是 $A, B$ 兩點的坐標！",
+        hint2: "由頂點 $(3, -2)$ 可設 $f(x) = a(x - 3)^2 - 2$；又 $\\overline{AB} = 6$，可知兩交點為 $(0, 0)$ 與 $(6, 0)$，將 $(0, 0)$ 代入即可求出 $a$。"
+        ,
+        explanation: "由頂點 $(3, -2)$ 可設 $f(x) = a(x - 3)^2 - 2$，且對稱軸為 $x = 3$。<br>因為與 $x$ 軸交於 $A, B$ 兩點且 $\\overline{AB} = 6$，由對稱性知兩交點分別為 $(3 - 3, 0) = (0, 0)$ 與 $(3 + 3, 0) = (6, 0)$。<br>將 $(0, 0)$ 代入得 $a(0 - 3)^2 - 2 = 0 \\Rightarrow 9a = 2 \\Rightarrow a = \\frac{2}{9}$。<br>故 $f(x) = \\frac{2}{9}(x - 3)^2 - 2 = \\frac{2}{9}(x^2 - 6x + 9) - 2 = \\frac{2}{9}x^2 - \\frac{4}{3}x$。"
+      },
+      // --- 素養混合題與進階挑戰題 ---
+      {
+        id: "Q27",
+        topic: "二次函數應用問題",
+        difficulty: "medium",
+        source: "素養混合題（自由落體與上拋）",
+        type: "single",
+        question: "小龍與小騰分別在教室頂樓與地面進行實驗：小龍讓物體作自由落體，其高度 $h_1(t) = 15 - 5t^2$（公尺）；小騰同時在正下方地面將物體鉛直上拋，其高度 $h_2(t) = 10t - 5t^2$（公尺），其中 $t$ 為時間（秒）。在兩物體碰撞前，它們之間的距離 $L(t)$（公尺）與時間 $t$ 的關係可用下列哪個函數表示？",
+        options: [
+          "(A) $L(t) = 15 + 10t - 10t^2$",
+          "(B) $L(t) = 15 - 10t + 10t^2$",
+          "(C) $L(t) = 10t - 15$",
+          "(D) $L(t) = 15 - 10t$",
+          "(E) $L(t) = 10t$"
+        ],
+        answer: "D",
+        acceptable_answers: ["D"],
+        hint1: "在兩物體尚未碰撞之前，從樓頂落下的物體位置較高，從地面上拋的物體位置較低，兩者的鉛直距離即為「上方高度 $-$ 下方高度」。",
+        hint2: "計算 $L(t) = h_1(t) - h_2(t)$，注意減去多項式時的變號，二次項 $-5t^2$ 會互相抵消！"
+        ,
+        explanation: "碰撞前，自由落體的高度 $h_1(t)$ 恆大於鉛直上拋的高度 $h_2(t)$，因此兩物體距離為：<br>$L(t) = h_1(t) - h_2(t) = (15 - 5t^2) - (10t - 5t^2) = 15 - 10t$，故選 $(D)$。"
+      },
+      {
+        id: "Q28",
+        topic: "二次函數應用問題",
+        difficulty: "medium",
+        source: "素養混合題（自由落體與上拋）",
+        type: "fill",
+        question: "承上題，自由落體高度為 $h_1(t) = 15 - 5t^2$（公尺），鉛直上拋高度為 $h_2(t) = 10t - 5t^2$（公尺）。當兩物體於空中碰撞時，它們所在的高度為多少公尺？（請以最簡分數或小數作答）",
+        answer: "15/4",
+        acceptable_answers: ["15/4", "3.75", "\\frac{15}{4}"],
+        hint1: "兩物體在空中「碰撞」，代表在該時刻 $t$ 兩者的高度相同（即距離 $L(t) = 0$）。",
+        hint2: "先解 $15 - 10t = 0$ 求出碰撞發生的時間 $t$，再將此時間 $t$ 代回 $h_1(t)$ 或 $h_2(t)$ 即可算出碰撞時的高度。"
+        ,
+        explanation: "當兩物體碰撞時，距離 $L(t) = 0 \\Rightarrow 15 - 10t = 0 \\Rightarrow t = \\frac{3}{2} = 1.5$（秒）。<br>將 $t = \\frac{3}{2}$ 代入 $h_1(t)$，得碰撞高度為：<br>$h_1\\left(\\frac{3}{2}\\right) = 15 - 5\\left(\\frac{3}{2}\\right)^2 = 15 - \\frac{45}{4} = \\frac{15}{4}$（或 $3.75$）公尺。"
+      },
+      {
+        id: "Q29",
+        topic: "二次函數應用問題",
+        difficulty: "medium",
+        source: "高速公路煞車距離混合題",
+        type: "single",
+        question: "阿高的汽車在時速 $x$ 公里時，踩下煞車到完全停止所移動的距離為 $f(x)$ 公尺，已知 $f(x)$ 為二次函數且 $f(0) = 0$。實測發現：時速 $40$ 公里時煞車距離為 $6$ 公尺；時速 $60$ 公里時煞車距離為 $12$ 公尺。下列何者為 $f(x)$？",
+        options: [
+          "(A) $\\frac{1}{100}x^2 + \\frac{1}{10}x$",
+          "(B) $\\frac{1}{200}x^2 + \\frac{1}{10}x$",
+          "(C) $\\frac{1}{200}x^2 + \\frac{1}{20}x$",
+          "(D) $\\frac{1}{400}x^2 + \\frac{1}{20}x$",
+          "(E) $\\frac{1}{400}x^2 + \\frac{1}{40}x$"
+        ],
+        answer: "D",
+        acceptable_answers: ["D"],
+        hint1: "因為 $f(x)$ 為二次函數且 $f(0) = 0$，常數項為 $0$，因此可設 $f(x) = ax^2 + bx$。",
+        hint2: "將 $f(40) = 6$ 與 $f(60) = 12$ 分別代入 $f(x) = ax^2 + bx$，解關於 $a$ 與 $b$ 的二元一次聯立方程式即可。"
+        ,
+        explanation: "設 $f(x) = ax^2 + bx$，由題意得：<br>$\\begin{cases} 1600a + 40b = 6 \\\\ 3600a + 60b = 12 \\end{cases} \\Rightarrow \\begin{cases} 800a + 20b = 3 \\\\ 600a + 10b = 2 \\end{cases}$<br>第二式乘以 $2$ 減去第一式：$400a = 1 \\Rightarrow a = \\frac{1}{400}$，代回得 $b = \\frac{1}{20}$。<br>故 $f(x) = \\frac{1}{400}x^2 + \\frac{1}{20}x$，選 $(D)$。"
+      },
+      {
+        id: "Q30",
+        topic: "二次函數圖形與極值",
+        difficulty: "hard",
+        source: "進階挑戰題",
+        type: "fill",
+        question: "已知在 $2 \\le x \\le 5$ 的範圍內，二次函數 $f(x) = ax^2 - 8ax + b$（$a > 0$）的最大值為 $6$，最小值為 $2$，求數對 $(a, b) =$？（請以 $(a,b)$ 格式作答）",
+        answer: "(1, 18)",
+        acceptable_answers: ["(1,18)", "(1, 18)", "1,18"],
+        hint1: "先透過配方法找出拋物線的對稱軸 $x = h$，再檢查這個對稱軸有沒有落在題目給定的限制範圍 $2 \\le x \\le 5$ 裡面！",
+        hint2: "配方可得 $f(x) = a(x - 4)^2 + (b - 16a)$，對稱軸 $x = 4$ 確實落在 $[2, 5]$ 內。因為 $a > 0$ 開口向上，最小值發生在頂點 $x = 4$，最大值則發生在距離對稱軸較遠的端點 $x = 2$。"
+        ,
+        explanation: "配方法：$f(x) = a(x^2 - 8x + 16) + b - 16a = a(x - 4)^2 + b - 16a$。<br>因為 $a > 0$ 且對稱軸 $x = 4$ 落在範圍 $2 \\le x \\le 5$ 內：<br>1. 最小值發生在頂點 $x = 4$：$f(4) = b - 16a = 2$ …… ①<br>2. 比較端點距離：$|2 - 4| = 2 > |5 - 4| = 1$，故最大值發生在 $x = 2$：$f(2) = 4a - 16a + b = b - 12a = 6$ …… ②<br>② $-$ ① 得 $4a = 4 \\Rightarrow a = 1$，代回 ① 得 $b = 18$，故數對 $(a, b) = (1, 18)$。"
+      },
+      {
+        id: "Q31",
+        topic: "二次函數圖形與極值",
+        difficulty: "hard",
+        source: "進階挑戰題",
+        type: "fill",
+        question: "設 $f(x)$ 為二次函數，且 $y = f(x)$ 的圖形與 $x$ 軸交於相異兩點 $P$ 與 $Q$。將 $y = f(x)$ 的圖形右移 $1$ 單位並形成另一個函數 $y = g(x)$ 的圖形。已知 $y = f(x) + g(x)$ 的圖形與 $x$ 軸至多只有一個交點，試求線段 $\\overline{PQ}$ 長度的最大值為何？",
+        answer: "1",
+        acceptable_answers: ["1"],
+        hint1: "不失一般性，可將座標系平移使拋物線 $y = f(x)$ 的對稱軸為 $y$ 軸（即設 $f(x) = a(x^2 - r^2)$，此時兩根為 $\\pm r$，線段 $\\overline{PQ} = 2r$）。",
+        hint2: "將 $f(x)$ 右移 $1$ 單位得到 $g(x) = f(x - 1) = a((x - 1)^2 - r^2)$。將 $f(x) + g(x)$ 展開整理為二次函數，利用「與 $x$ 軸至多只有一個交點」（判別式 $D \\le 0$）即可求出 $r$ 的上限。"
+        ,
+        explanation: "不失一般性，將拋物線平移使 $y = f(x)$ 的對稱軸為 $x = 0$，可設 $f(x) = a(x^2 - r^2)$（$a \\neq 0, r > 0$），則與 $x$ 軸交於 $P(-r, 0), Q(r, 0)$，故 $\\overline{PQ} = 2r$。<br>將圖形右移 $1$ 單位得 $g(x) = a[(x - 1)^2 - r^2]$。<br>相加得 $f(x) + g(x) = a(2x^2 - 2x + 1 - 2r^2)$。<br>因為 $y = f(x) + g(x)$ 與 $x$ 軸至多只有一個交點，其判別式 $D \\le 0$：<br>$(-2)^2 - 4(2)(1 - 2r^2) \\le 0 \\Rightarrow 4 - 8 + 16r^2 \\le 0 \\Rightarrow 16r^2 \\le 4 \\Rightarrow r^2 \\le \\frac{1}{4} \\Rightarrow r \\le \\frac{1}{2}$。<br>因此 $\\overline{PQ} = 2r \\le 1$，最大值為 $1$。"
+      },
+      {
+        id: "Q32",
+        topic: "二次函數應用問題",
+        difficulty: "medium",
+        source: "幾何極值挑戰題",
+        type: "fill",
+        question: "已知正方形 $ABCD$ 的邊長為 $4$，在 $\\overline{AB}$ 邊及 $\\overline{AD}$ 邊上各取一點 $E$、$F$，滿足 $\\overline{AE} = \\overline{AF}$，求四邊形 $BCFE$ 面積的最大值為何？",
+        answer: "10",
+        acceptable_answers: ["10"],
+        hint1: "四邊形 $BCFE$ 的面積不易直接計算，可利用「扣減法」：整個正方形 $ABCD$ 的面積減去兩個直角三角形 $\\triangle AEF$ 與 $\\triangle CDF$ 的面積！",
+        hint2: "設 $\\overline{AE} = \\overline{AF} = x$（$0 < x < 4$），則 $\\overline{DF} = 4 - x$。寫出 $\\triangle AEF$（面積 $\\frac{1}{2}x^2$）與 $\\triangle CDF$（面積 $\\frac{1}{2} \\cdot 4 \\cdot (4 - x)$），用 $16$ 減去兩者後配方求最大值。"
+        ,
+        explanation: "設 $\\overline{AE} = \\overline{AF} = x$（$0 < x < 4$），則 $\\overline{DF} = 4 - x$。<br>正方形 $ABCD$ 面積為 $4 \\times 4 = 16$；<br>$\\triangle AEF$ 面積為 $\\frac{1}{2}x^2$；<br>$\\triangle CDF$ 面積為 $\\frac{1}{2} \\times 4 \\times (4 - x) = 8 - 2x$。<br>故四邊形 $BCFE$ 面積 $S(x) = 16 - \\frac{1}{2}x^2 - (8 - 2x) = -\\frac{1}{2}x^2 + 2x + 8 = -\\frac{1}{2}(x - 2)^2 + 10$。<br>當 $x = 2$ 時，四邊形 $BCFE$ 面積有最大值 $10$。"
+      }
+    ];
+
+    // =========================================================================
+    // 2. 全域狀態管理
+    // =========================================================================
+    let selectedTopic = "ALL";
+    let selectedCount = 5;
+    let currentQuiz = [];
+    let userAnswers = {}; // { questionId: answer }
+    let hintStates = {};  // { questionId: 0 | 1 | 2 }
+
+    const topicList = [
+      { id: "ALL", name: "全冊綜合抽題", desc: "涵蓋所有一次與二次函數觀念" },
+      { id: "一次函數與線性圖形", name: "一次函數與線性圖形", desc: "斜率、截距、調分與供需模型" },
+      { id: "二次函數圖形與極值", name: "二次函數圖形與極值", desc: "頂點式、對稱軸、平移與區間極值" },
+      { id: "二次函數恆正與判別式", name: "二次函數恆正與判別式", desc: "判別式條件與圖形位置關係" },
+      { id: "二次函數應用問題", name: "二次函數應用問題", desc: "收益極值、幾何面積與拋物線素養" }
+    ];
+
+    // =========================================================================
+    // 3. 初始化與首頁設定互動
+    // =========================================================================
+    function initApp() {
+      renderTopicSelector();
+      updateBankStats();
+      renderMath(document.body);
+    }
+
+    function renderTopicSelector() {
+      const container = document.getElementById("topic-selector");
+      container.innerHTML = topicList.map(t => {
+        const isSelected = selectedTopic === t.id;
+        const count = t.id === "ALL"
+          ? questionBank.length
+          : questionBank.filter(q => q.topic === t.id).length;
+
+        return `
+          <button type="button" onclick="selectTopic('${t.id}')"
+            class="p-4 rounded-2xl border-2 text-left transition-all flex flex-col justify-between ${
+              isSelected
+                ? "border-indigo-600 bg-indigo-50/70 shadow-sm"
+                : "border-slate-200 bg-white hover:border-indigo-300"
+            }">
+            <div class="flex items-center justify-between w-full mb-1">
+              <span class="font-bold text-sm sm:text-base ${isSelected ? "text-indigo-800" : "text-slate-800"}">${t.name}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${isSelected ? "bg-indigo-600 text-white" : "bg-slate-100 text-slate-600"}">${count} 題</span>
+            </div>
+            <p class="text-xs text-slate-500">${t.desc}</p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectTopic(topicId) {
+      selectedTopic = topicId;
+      renderTopicSelector();
+      updateBankStats();
+    }
+
+    function selectCount(count) {
+      selectedCount = count;
+      document.querySelectorAll(".count-btn").forEach(btn => {
+        btn.classList.remove("border-indigo-600", "bg-indigo-50/60");
+        btn.classList.add("border-slate-200", "bg-white");
+        btn.querySelector("span:first-child").classList.replace("text-indigo-700", "text-slate-800");
+        btn.querySelector("span:last-child").classList.replace("bg-indigo-600", "bg-slate-100");
+        btn.querySelector("span:last-child").classList.replace("text-white", "text-slate-600");
+      });
+
+      const activeBtn = document.getElementById(`btn-count-${count}`);
+      activeBtn.classList.remove("border-slate-200", "bg-white");
+      activeBtn.classList.add("border-indigo-600", "bg-indigo-50/60");
+      activeBtn.querySelector("span:first-child").classList.replace("text-slate-800", "text-indigo-700");
+      activeBtn.querySelector("span:last-child").classList.replace("bg-slate-100", "bg-indigo-600");
+      activeBtn.querySelector("span:last-child").classList.replace("text-slate-600", "text-white");
+    }
+
+    function updateBankStats() {
+      const pool = selectedTopic === "ALL"
+        ? questionBank
+        : questionBank.filter(q => q.topic === selectedTopic);
+
+      const easyCount = pool.filter(q => q.difficulty === "easy").length;
+      const medCount = pool.filter(q => q.difficulty === "medium").length;
+      const hardCount = pool.filter(q => q.difficulty === "hard").length;
+
+      document.getElementById("available-count").textContent = pool.length;
+      document.getElementById("difficulty-breakdown").innerHTML = `
+        <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">易：${easyCount}</span>
+        <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">中：${medCount}</span>
+        <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">難：${hardCount}</span>
+      `;
+    }
+
+    // =========================================================================
+    // 4. 自適應抽題與黃金難度配比演算法 (Fisher-Yates + 50% / 30% / 20% 遞補)
+    // =========================================================================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function generateAdaptiveQuiz(topicId, totalCount) {
+      const pool = topicId === "ALL"
+        ? [...questionBank]
+        : questionBank.filter(q => q.topic === topicId);
+
+      // 若題庫總數小於等於需求題數，直接洗牌回傳全部
+      if (pool.length <= totalCount) {
+        return shuffleArray(pool);
+      }
+
+      // 黃金比例目標：5題 -> (3易, 1中, 1難)；10題 -> (5易, 3中, 2難)
+      let targetEasy = totalCount === 5 ? 3 : Math.round(totalCount * 0.5);
+      let targetMed  = totalCount === 5 ? 1 : Math.round(totalCount * 0.3);
+      let targetHard = totalCount - targetEasy - targetMed;
+
+      let easyPool = shuffleArray(pool.filter(q => q.difficulty === "easy"));
+      let medPool  = shuffleArray(pool.filter(q => q.difficulty === "medium"));
+      let hardPool = shuffleArray(pool.filter(q => q.difficulty === "hard"));
+
+      const selected = [];
+      const usedIds = new Set();
+
+      function takeFrom(sourceArr, count) {
+        let taken = 0;
+        while (taken < count && sourceArr.length > 0) {
+          const item = sourceArr.pop();
+          if (!usedIds.has(item.id)) {
+            selected.push(item);
+            usedIds.add(item.id);
+            taken++;
+          }
+        }
+        return count - taken; // 回傳不足的缺額
+      }
+
+      // 第一輪依目標抽取
+      let deficitEasy = takeFrom(easyPool, targetEasy);
+      let deficitMed  = takeFrom(medPool, targetMed);
+      let deficitHard = takeFrom(hardPool, targetHard);
+
+      // 相近難度自動遞補機制
+      if (deficitEasy > 0) {
+        deficitEasy = takeFrom(medPool, deficitEasy);
+        if (deficitEasy > 0) takeFrom(hardPool, deficitEasy);
+      }
+      if (deficitMed > 0) {
+        deficitMed = takeFrom(easyPool, deficitMed);
+        if (deficitMed > 0) takeFrom(hardPool, deficitMed);
+      }
+      if (deficitHard > 0) {
+        deficitHard = takeFrom(medPool, deficitHard);
+        if (deficitHard > 0) takeFrom(easyPool, deficitHard);
+      }
+
+      // 確保總數精準（防呆兜底）
+      if (selected.length < totalCount) {
+        const remaining = shuffleArray(pool.filter(q => !usedIds.has(q.id)));
+        takeFrom(remaining, totalCount - selected.length);
+      }
+
+      return shuffleArray(selected);
+    }
+
+    // =========================================================================
+    // 5. 測驗進行與作答介面渲染
+    // =========================================================================
+    function startQuiz() {
+      currentQuiz = generateAdaptiveQuiz(selectedTopic, selectedCount);
+      userAnswers = {};
+      hintStates = {};
+      currentQuiz.forEach(q => {
+        hintStates[q.id] = 0;
+        if (q.type === "multiple") userAnswers[q.id] = [];
+        else userAnswers[q.id] = "";
+      });
+
+      switchView("view-quiz");
+      document.getElementById("nav-status").textContent = `測驗進行中（共 ${currentQuiz.length} 題）`;
+      renderQuizQuestions();
+      updateProgressUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function redrawQuiz() {
+      if (confirm("確定要重新抽取一組新題目嗎？目前的作答紀錄將會清除。")) {
+        startQuiz();
+      }
+    }
+
+    function confirmExit() {
+      if (confirm("確定要放棄本次測驗並返回設定頁嗎？")) {
+        goHome();
+      }
+    }
+
+    function goHome() {
+      switchView("view-setup");
+      document.getElementById("nav-status").textContent = "準備開始測驗";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchView(viewId) {
+      ["view-setup", "view-quiz", "view-result"].forEach(id => {
+        document.getElementById(id).classList.add("hidden");
+      });
+      document.getElementById(viewId).classList.remove("hidden");
+    }
+
+    function getDifficultyBadge(diff) {
+      if (diff === "easy") return `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">基礎・易</span>`;
+      if (diff === "medium") return `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">進階・中</span>`;
+      return `<span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200">挑戰・難</span>`;
+    }
+
+    function getTypeLabel(type) {
+      if (type === "single") return "單選題";
+      if (type === "multiple") return "多選題（全對給分）";
+      return "填充題";
+    }
+
+    function renderQuizQuestions() {
+      const container = document.getElementById("questions-list");
+      container.innerHTML = currentQuiz.map((q, idx) => {
+        const qNum = idx + 1;
+        let inputHTML = "";
+
+        if (q.type === "single") {
+          const letters = ["A", "B", "C", "D", "E"];
+          inputHTML = `
+            <div class="space-y-2.5 mt-4">
+              ${q.options.map((opt, optIdx) => {
+                const letter = letters[optIdx];
+                return `
+                  <label class="flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 cursor-pointer transition-all">
+                    <input type="radio" name="q_${q.id}" value="${letter}" onchange="handleSingleChange('${q.id}', '${letter}')"
+                      class="w-4 h-4 text-indigo-600 focus:ring-indigo-500 border-slate-300" />
+                    <span class="ml-3 text-slate-800 text-sm sm:text-base">${opt}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else if (q.type === "multiple") {
+          const letters = ["A", "B", "C", "D", "E"];
+          inputHTML = `
+            <div class="space-y-2.5 mt-4">
+              ${q.options.map((opt, optIdx) => {
+                const letter = letters[optIdx];
+                return `
+                  <label class="flex items-center p-3.5 rounded-xl border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/30 cursor-pointer transition-all">
+                    <input type="checkbox" name="q_${q.id}" value="${letter}" onchange="handleMultipleChange('${q.id}', '${letter}', this.checked)"
+                      class="w-4 h-4 text-indigo-600 rounded focus:ring-indigo-500 border-slate-300" />
+                    <span class="ml-3 text-slate-800 text-sm sm:text-base">${opt}</span>
+                  </label>
+                `;
+              }).join("")}
+            </div>
+          `;
+        } else {
+          inputHTML = `
+            <div class="mt-4">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+                <input type="text" id="input_${q.id}" oninput="handleFillChange('${q.id}', this.value)"
+                  placeholder="請在此輸入答案（例如：18、-5/3、2x^2-4x+5 或 (2,4)）"
+                  class="w-full sm:max-w-md px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-slate-800 font-medium text-base transition-all" />
+                <span class="text-xs text-slate-400">支援分數（如 <code>15/4</code>）與多項式（如 <code>2x^2-4x+5</code>）</span>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div id="card_${q.id}" class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/90 transition-all">
+            <!-- Header Tags -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-lg bg-slate-800 text-white font-black text-sm">第 ${qNum} 題</span>
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">${q.topic}</span>
+                ${getDifficultyBadge(q.difficulty)}
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-medium bg-slate-100 text-slate-600">${getTypeLabel(q.type)}</span>
+              </div>
+              <span class="text-xs text-slate-400 font-medium">[${q.source}]</span>
+            </div>
+
+            <!-- Question Stem -->
+            <div class="text-slate-800 text-base sm:text-lg leading-relaxed font-medium">
+              ${q.question}
+            </div>
+
+            <!-- Answer Inputs -->
+            ${inputHTML}
+
+            <!-- Two-Stage Hints Section -->
+            <div class="mt-6 pt-4 border-t border-slate-100">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="toggleHint('${q.id}', 1)" id="btn_hint1_${q.id}"
+                  class="inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition-all">
+                  💡 提示一：觀念引導
+                </button>
+                <button type="button" onclick="toggleHint('${q.id}', 2)" id="btn_hint2_${q.id}"
+                  class="hidden inline-flex items-center px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 hover:bg-sky-100 transition-all">
+                  🧭 提示二：步驟指引
+                </button>
+              </div>
+
+              <div id="hint1_box_${q.id}" class="hidden mt-3 p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs sm:text-sm text-amber-950 leading-relaxed">
+                <strong class="text-amber-800">【觀念引導】</strong>${q.hint1}
+              </div>
+
+              <div id="hint2_box_${q.id}" class="hidden mt-2.5 p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 text-xs sm:text-sm text-sky-950 leading-relaxed">
+                <strong class="text-sky-800">【步驟指引】</strong>${q.hint2}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderMath(container);
+    }
+
+    function toggleHint(qId, stage) {
+      if (stage === 1) {
+        const box1 = document.getElementById(`hint1_box_${qId}`);
+        const btn2 = document.getElementById(`btn_hint2_${qId}`);
+        box1.classList.remove("hidden");
+        btn2.classList.remove("hidden");
+        renderMath(box1);
+      } else if (stage === 2) {
+        const box2 = document.getElementById(`hint2_box_${qId}`);
+        box2.classList.remove("hidden");
+        renderMath(box2);
+      }
+    }
+
+    function handleSingleChange(qId, val) {
+      userAnswers[qId] = val;
+      updateProgressUI();
+    }
+
+    function handleMultipleChange(qId, val, checked) {
+      let arr = userAnswers[qId] || [];
+      if (checked) {
+        if (!arr.includes(val)) arr.push(val);
+      } else {
+        arr = arr.filter(item => item !== val);
+      }
+      arr.sort();
+      userAnswers[qId] = arr;
+      updateProgressUI();
+    }
+
+    function handleFillChange(qId, val) {
+      userAnswers[qId] = val;
+      updateProgressUI();
+    }
+
+    function isQuestionAnswered(q) {
+      const ans = userAnswers[q.id];
+      if (q.type === "multiple") return Array.isArray(ans) && ans.length > 0;
+      return typeof ans === "string" && ans.trim().length > 0;
+    }
+
+    function updateProgressUI() {
+      const answeredCount = currentQuiz.filter(isQuestionAnswered).length;
+      document.getElementById("progress-text").textContent = `${answeredCount} / ${currentQuiz.length}`;
+
+      const pillsContainer = document.getElementById("question-pills");
+      pillsContainer.innerHTML = currentQuiz.map((q, idx) => {
+        const done = isQuestionAnswered(q);
+        return `
+          <a href="#card_${q.id}"
+            class="w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center transition-all ${
+              done
+                ? "bg-indigo-600 text-white shadow-sm"
+                : "bg-slate-100 text-slate-500 hover:bg-slate-200"
+            }">
+            ${idx + 1}
+          </a>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 6. 答案正規化比對與交卷診斷儀表板
+    // =========================================================================
+    function normalizeString(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)) // 全形轉半形
+        .replace(/\u3000/g, " ")
+        .replace(/\s+/g, "") // 去除所有空白
+        .replace(/²/g, "^2")
+        .replace(/³/g, "^3")
+        .replace(/−/g, "-")  // 統一減號
+        .toLowerCase();
+    }
+
+    function checkAnswer(q) {
+      const userAns = userAnswers[q.id];
+      if (q.type === "single") {
+        return userAns === q.answer;
+      }
+      if (q.type === "multiple") {
+        if (!Array.isArray(userAns) || userAns.length !== q.answer.length) return false;
+        const sortedUser = [...userAns].sort().join("");
+        const sortedCorrect = [...q.answer].sort().join("");
+        return sortedUser === sortedCorrect;
+      }
+      if (q.type === "fill") {
+        const normUser = normalizeString(userAns);
+        if (!normUser) return false;
+        return q.acceptable_answers.some(acc => normalizeString(acc) === normUser);
+      }
+      return false;
+    }
+
+    function submitQuiz() {
+      const unanswered = currentQuiz.filter(q => !isQuestionAnswered(q));
+      if (unanswered.length > 0) {
+        if (!confirm(`您還有 ${unanswered.length} 題尚未作答，確定要直接交卷嗎？`)) {
+          return;
+        }
+      }
+
+      let correctTotal = 0;
+      const topicStats = {};
+      const diffStats = {
+        easy: { label: "基礎題（易）", correct: 0, total: 0, color: "bg-emerald-500" },
+        medium: { label: "進階題（中）", correct: 0, total: 0, color: "bg-amber-500" },
+        hard: { label: "挑戰題（難）", correct: 0, total: 0, color: "bg-rose-500" }
+      };
+
+      const evaluatedList = currentQuiz.map(q => {
+        const isCorrect = checkAnswer(q);
+        if (isCorrect) correctTotal++;
+
+        // 統計單元
+        if (!topicStats[q.topic]) topicStats[q.topic] = { correct: 0, total: 0 };
+        topicStats[q.topic].total++;
+        if (isCorrect) topicStats[q.topic].correct++;
+
+        // 統計難度
+        diffStats[q.difficulty].total++;
+        if (isCorrect) diffStats[q.difficulty].correct++;
+
+        return { ...q, isCorrect, userAns: userAnswers[q.id] };
+      });
+
+      const score = Math.round((correctTotal / currentQuiz.length) * 100);
+
+      // 更新總成績面板
+      document.getElementById("result-score").textContent = `${score} 分`;
+      document.getElementById("result-correct-count").textContent = `${correctTotal} / ${currentQuiz.length}`;
+      document.getElementById("nav-status").textContent = `測驗完成｜得分 ${score} 分`;
+
+      if (score === 100) {
+        document.getElementById("result-headline").textContent = "太神啦！滿分制霸！🎉";
+        document.getElementById("result-subtext").textContent = "您已完全掌握一次與二次函數的核心觀念與進階應用！";
+      } else if (score >= 80) {
+        document.getElementById("result-headline").textContent = "表現非常優異！👏";
+        document.getElementById("result-subtext").textContent = "觀念十分紮實，針對少數失誤題目檢視詳解即可更臻完美。";
+      } else if (score >= 60) {
+        document.getElementById("result-headline").textContent = "順利過關，繼續精進！💪";
+        document.getElementById("result-subtext").textContent = "基礎概念已具備，建議多加練習進階變形與應用題型。";
+      } else {
+        document.getElementById("result-headline").textContent = "別氣餒，這是最佳的診斷起點！📚";
+        document.getElementById("result-subtext").textContent = "透過下方的弱點分析與逐題詳解，逐步釐清核心公式吧！";
+      }
+
+      // 渲染各單元答對率進度條
+      const topicContainer = document.getElementById("topic-analytics");
+      topicContainer.innerHTML = Object.entries(topicStats).map(([topicName, st]) => {
+        const pct = Math.round((st.correct / st.total) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-700 mb-1">
+              <span>${topicName}</span>
+              <span>${st.correct} / ${st.total} 題 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 渲染各難度答對率進度條
+      const diffContainer = document.getElementById("difficulty-analytics");
+      diffContainer.innerHTML = Object.values(diffStats).map(st => {
+        if (st.total === 0) return "";
+        const pct = Math.round((st.correct / st.total) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-700 mb-1">
+              <span>${st.label}</span>
+              <span>${st.correct} / ${st.total} 題 (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${st.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // 動態生成個人化學習建議
+      generateDiagnosticAdvice(evaluatedList, topicStats, diffStats);
+
+      // 渲染逐題檢視與詳解
+      renderReviewList(evaluatedList);
+
+      switchView("view-result");
+      renderMath(document.getElementById("view-result"));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function generateDiagnosticAdvice(evaluatedList, topicStats, diffStats) {
+      const adviceBox = document.getElementById("diagnostic-advice");
+      const wrongItems = evaluatedList.filter(item => !item.isCorrect);
+
+      if (wrongItems.length === 0) {
+        adviceBox.innerHTML = `<p>本次測驗全數答對！建議您可以切換至「<strong>全冊綜合抽題（10 題）</strong>」挑戰更多名校段考與素養混合題，維持解題手感。</p>`;
+        return;
+      }
+
+      const lines = [];
+      // 找出答對率最低的單元
+      const weakTopics = Object.entries(topicStats)
+        .filter(([_, st]) => st.correct < st.total)
+        .sort((a, b) => (a[1].correct / a[1].total) - (b[1].correct / b[1].total));
+
+      if (weakTopics.length > 0) {
+        const names = weakTopics.map(([name, st]) => `「<strong>${name}</strong>」（答對 ${st.correct}/${st.total} 題）`).join("、");
+        lines.push(`<p>• <strong>重點複習單元：</strong>本次在 ${names} 有失分情形，建議優先檢視該單元的錯題詳解。</p>`);
+      }
+
+      // 針對難度分布給建議
+      if (diffStats.easy.total > 0 && diffStats.easy.correct < diffStats.easy.total) {
+        lines.push(`<p>• <strong>基礎觀念鞏固：</strong>基礎題型仍有失誤，請務必熟練直線斜率公式 $m = \\frac{y_2 - y_1}{x_2 - x_1}$、配方法求頂點 $(h, k)$ 以及對稱軸判斷。</p>`);
+      }
+      if (diffStats.medium.total > 0 && diffStats.medium.correct < diffStats.medium.total) {
+        lines.push(`<p>• <strong>進階解題技巧：</strong>中階題目常結合「對稱性找頂點」、「聯立求係數」與「判別式 $D = b^2 - 4ac$」，列式前先畫出簡圖標示頂點與開口方向能大幅降低錯誤率。</p>`);
+      }
+      if (diffStats.hard.total > 0 && diffStats.hard.correct < diffStats.hard.total) {
+        lines.push(`<p>• <strong>素養與極值挑戰：</strong>應用題與挑戰題（如收益最大化、拱橋幾何、限制範圍極值）需特別留意<strong>變數的定義域限制</strong>（例如人數上限、長度正負、頂點是否落在區間內）。</p>`);
+      }
+
+      adviceBox.innerHTML = lines.join("");
+    }
+
+    function formatDisplayAnswer(q, ans) {
+      if (q.type === "multiple") {
+        if (!ans || ans.length === 0) return "<span class='text-slate-400 italic'>未作答</span>";
+        return ans.map(l => `(${l})`).join("");
+      }
+      if (q.type === "single") {
+        if (!ans) return "<span class='text-slate-400 italic'>未作答</span>";
+        return `(${ans})`;
+      }
+      // fill
+      if (!ans || !ans.trim()) return "<span class='text-slate-400 italic'>未作答</span>";
+      return escapeHTML(ans);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderReviewList(evaluatedList) {
+      const container = document.getElementById("review-list");
+      container.innerHTML = evaluatedList.map((q, idx) => {
+        const statusBadge = q.isCorrect
+          ? `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">✔ 答對</span>`
+          : `<span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">✘ 答錯</span>`;
+
+        const borderClass = q.isCorrect ? "border-emerald-200" : "border-rose-200";
+        const optionsHTML = q.options
+          ? `<div class="mt-3 space-y-1 text-sm text-slate-600 bg-slate-50 p-3.5 rounded-xl">${q.options.map(o => `<div>${o}</div>`).join("")}</div>`
+          : "";
+
+        return `
+          <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border-2 ${borderClass}">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-black text-slate-800 text-base">第 ${idx + 1} 題</span>
+                ${statusBadge}
+                <span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700">${q.topic}</span>
+                ${getDifficultyBadge(q.difficulty)}
+              </div>
+              <span class="text-xs text-slate-400">[${q.source}]</span>
+            </div>
+
+            <div class="text-slate-800 text-base leading-relaxed font-medium">
+              ${q.question}
+            </div>
+
+            ${optionsHTML}
+
+            <!-- User Answer vs Correct Answer -->
+            <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <div class="p-3 rounded-xl ${q.isCorrect ? "bg-emerald-50/70 border border-emerald-200" : "bg-rose-50/70 border border-rose-200"}">
+                <span class="text-xs font-bold text-slate-500 block mb-0.5">你的作答</span>
+                <span class="font-bold text-base ${q.isCorrect ? "text-emerald-800" : "text-rose-800"}">${formatDisplayAnswer(q, q.userAns)}</span>
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                <span class="text-xs font-bold text-slate-500 block mb-0.5">正確答案</span>
+                <span class="font-bold text-base text-indigo-800">${formatDisplayAnswer(q, q.answer)}</span>
+              </div>
+            </div>
+
+            <!-- Full Explanation -->
+            <div class="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-sm text-slate-700 leading-relaxed">
+              <div class="font-bold text-slate-900 mb-1 flex items-center">
+                <svg class="w-4 h-4 text-indigo-600 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                詳細解析
+              </div>
+              <div>${q.explanation}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function retrySameConfig() {
+      startQuiz();
+    }
+
+    // =========================================================================
+    // 7. KaTeX 數學公式自動渲染輔助函式
+    // =========================================================================
+    function renderMath(element) {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(element, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // 確保 KaTeX script 載入完成後執行初始化
+    window.addEventListener("DOMContentLoaded", () => {
+      const checkKatex = setInterval(() => {
+        if (typeof renderMathInElement === "function") {
+          clearInterval(checkKatex);
+          initApp();
+        }
+      }, 50);
+    });
+  </script>
+</body>
+</html>
