@@ -1,0 +1,2635 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三次函數互動實驗室與線上測驗｜108課綱高中數學</title>
+  
+  <!-- Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- KaTeX CSS & JS for Crisp Math Rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  
+  <!-- Official GeoGebra Deploy Script -->
+  <script src="https://www.geogebra.org/apps/deployggb.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Custom Range Slider Styling with Tick Marks */
+    input[type="range"].custom-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].custom-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #2563eb;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"].custom-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1d4ed8;
+    }
+
+    /* A4 Sheet Screen Preview & Print Rules */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+      margin: 0 auto;
+      padding: 12mm 14mm;
+      box-sizing: border-box;
+      border-radius: 8px;
+    }
+
+    @media screen and (max-width: 840px) {
+      .a4-sheet {
+        width: 100%;
+        min-height: auto;
+        padding: 16px;
+      }
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #tab-notes {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .a4-sheet {
+        width: 100% !important;
+        min-height: auto !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 2mm 4mm !important;
+        margin: 0 !important;
+        page-break-after: avoid;
+      }
+    }
+
+    /* Smooth Tab Transition */
+    .tab-panel {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Banner (Replaces alert) -->
+  <div id="toast-banner" class="no-print fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-3 max-w-sm border border-slate-700">
+      <span id="toast-icon" class="text-xl">💡</span>
+      <p id="toast-text" class="text-sm font-medium leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="no-print bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between py-3 gap-3">
+        <!-- Brand & Course Info -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-black text-lg shadow-md">
+              $x^3$
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">108課綱・高一數學</span>
+                <span class="hidden sm:inline-block text-xs text-slate-500">多項式函數單元</span>
+              </div>
+              <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight mt-0.5">三次函數圖形與代數互動實驗室</h1>
+            </div>
+          </div>
+          
+          <!-- Video Reference Link (Mobile) -->
+          <a href="https://youtu.be/6yvQwhVphpw" target="_blank" rel="noopener noreferrer"
+             class="md:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-semibold transition">
+            <span>▶</span> Stepp學院影片
+          </a>
+        </div>
+
+        <!-- Navigation Tabs & Video Button -->
+        <div class="flex items-center justify-between md:justify-end gap-2 overflow-x-auto pb-1 md:pb-0">
+          <nav class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 w-full md:w-auto" role="tablist">
+            <button onclick="switchTab('lab')" id="btn-tab-lab" role="tab" aria-selected="true"
+              class="flex-1 md:flex-initial px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all bg-white text-blue-700 shadow-sm flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span>📐</span> <span>互動圖形實驗室</span>
+            </button>
+            <button onclick="switchTab('quiz')" id="btn-tab-quiz" role="tab" aria-selected="false"
+              class="flex-1 md:flex-initial px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span>✍️</span> <span>觀念檢核測驗</span>
+              <span id="nav-quiz-badge" class="ml-1 px-1.5 py-0.2 text-[11px] rounded-full bg-blue-100 text-blue-700 font-bold">0/10</span>
+            </button>
+            <button onclick="switchTab('notes')" id="btn-tab-notes" role="tab" aria-selected="false"
+              class="flex-1 md:flex-initial px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span>📄</span> <span>A4重點筆記</span>
+            </button>
+          </nav>
+
+          <a href="https://youtu.be/6yvQwhVphpw" target="_blank" rel="noopener noreferrer"
+             class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 text-xs font-bold transition whitespace-nowrap shadow-xs">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            <span>Stepp學院教學影片</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main id="main-content-container" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 transition-all duration-200">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: GEOGEBRA & SUPERPOSITION SIMULATION LAB                        -->
+    <!-- ===================================================================== -->
+    <section id="tab-lab" class="tab-panel space-y-4">
+      <!-- Lab Top Sub-bar -->
+      <div id="lab-top-subbar" class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Preset Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-bold text-slate-500 mr-1">影片經典預設：</span>
+          <button onclick="applyPreset(1, 1, 0, 0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">\(x^3+x\)</button>
+          <button onclick="applyPreset(1, -1, 0, 0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition">\(x^3-x\)</button>
+          <button onclick="applyPreset(-1, -1, 0, 0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition">\(-x^3-x\)</button>
+          <button onclick="applyPreset(-1, 1, 0, 0)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition">\(-x^3+x\)</button>
+          <button onclick="applyPreset(2, -3, 1, -5)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition">範例 \(2x^3-6x^2+3x-4\)</button>
+        </div>
+
+        <!-- Engine Switcher & Collapsible Panel Toggle -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button id="engine-btn-canvas" onclick="setGraphEngine('canvas')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-900 shadow-sm transition">直接拖曳畫布</button>
+            <button id="engine-btn-ggb" onclick="setGraphEngine('ggb')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">GeoGebra 引擎</button>
+            <button id="engine-btn-split" onclick="setGraphEngine('split')" class="hidden sm:inline-block px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">雙視窗對照</button>
+          </div>
+
+          <!-- Collapsible Control Drawer Toggle -->
+          <button id="toggle-controls-btn" onclick="toggleControlPanel()" title="快捷鍵：按 C 鍵切換" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-900 text-white hover:bg-indigo-800 transition flex items-center gap-1.5 shadow-sm">
+            <span id="toggle-controls-icon">◀</span>
+            <span id="toggle-controls-text">收合控制面板 (C)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Workspace Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left Parameter Control Panel -->
+        <aside id="lab-control-panel" class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4 transition-all duration-200">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+            <h2 class="font-bold text-slate-900 text-sm sm:text-base flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-700"></span>
+              參數微調與疊加拆解
+            </h2>
+            <button onclick="resetLabParams()" class="text-xs text-slate-500 hover:text-indigo-700 font-medium underline">重設 \((1, -1, 0, 0)\)</button>
+          </div>
+
+          <!-- Live LaTeX Equation Display -->
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2">
+            <div class="text-xs font-semibold text-slate-500">當前標準中心式與展開式：</div>
+            <div id="live-standard-latex" class="text-sm sm:text-base font-bold text-indigo-950 overflow-x-auto py-0.5"></div>
+            <div id="live-expanded-latex" class="text-xs sm:text-sm text-slate-700 overflow-x-auto border-t border-slate-200 pt-1.5"></div>
+          </div>
+
+          <!-- Sliders with Tick Marks (step="0.1" for smooth dragging sync) -->
+          <div class="space-y-3.5">
+            <!-- Parameter a -->
+            <div>
+              <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                <span class="text-slate-700">領導係數 \(a\)（拖曳藍色控點 \(P_a\) 或滑桿）</span>
+                <span id="val-a" class="font-mono-code px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">1.0</span>
+              </div>
+              <input id="slider-a" type="range" min="-3" max="3" step="0.1" value="1" oninput="onSliderChange()" class="w-full" />
+              <div class="tick-marks">
+                <span class="major"></span><span></span><span></span><span></span><span></span><span></span>
+                <span class="major"></span>
+                <span></span><span></span><span></span><span></span><span></span><span class="major"></span>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono-code mt-0.5">
+                <span>-3</span><span>-1.5</span><span>0</span><span>1.5</span><span>3</span>
+              </div>
+            </div>
+
+            <!-- Parameter p -->
+            <div>
+              <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                <span class="text-slate-700">一次特徵係數 \(p\)（拖曳橘色斜率點 \(P_p\)）</span>
+                <span id="val-p" class="font-mono-code px-2 py-0.5 rounded bg-orange-50 text-orange-800 border border-orange-200">-1.0</span>
+              </div>
+              <input id="slider-p" type="range" min="-5" max="5" step="0.1" value="-1" oninput="onSliderChange()" class="w-full" />
+              <div class="tick-marks">
+                <span class="major"></span><span></span><span></span><span></span><span></span>
+                <span class="major"></span>
+                <span></span><span></span><span></span><span></span><span class="major"></span>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono-code mt-0.5">
+                <span>-5</span><span>-2.5</span><span>0</span><span>2.5</span><span>5</span>
+              </div>
+            </div>
+
+            <!-- Parameter h -->
+            <div>
+              <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                <span class="text-slate-700">對稱中心橫坐標 \(h = -\frac{b}{3a}\)</span>
+                <span id="val-h" class="font-mono-code px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">0.0</span>
+              </div>
+              <input id="slider-h" type="range" min="-4" max="4" step="0.1" value="0" oninput="onSliderChange()" class="w-full" />
+              <div class="tick-marks">
+                <span class="major"></span><span></span><span></span><span></span>
+                <span class="major"></span>
+                <span></span><span></span><span></span><span class="major"></span>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono-code mt-0.5">
+                <span>-4</span><span>-2</span><span>0</span><span>2</span><span>4</span>
+              </div>
+            </div>
+
+            <!-- Parameter k -->
+            <div>
+              <div class="flex justify-between items-center text-xs font-semibold mb-1">
+                <span class="text-slate-700">對稱中心縱坐標 \(k = f(h)\)</span>
+                <span id="val-k" class="font-mono-code px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">0.0</span>
+              </div>
+              <input id="slider-k" type="range" min="-6" max="6" step="0.1" value="0" oninput="onSliderChange()" class="w-full" />
+              <div class="tick-marks">
+                <span class="major"></span><span></span><span></span><span></span><span></span><span></span>
+                <span class="major"></span>
+                <span></span><span></span><span></span><span></span><span></span><span class="major"></span>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 font-mono-code mt-0.5">
+                <span>-6</span><span>-3</span><span>0</span><span>3</span><span>6</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layer Visibility Checkboxes -->
+          <div class="border-t border-slate-100 pt-3 space-y-2">
+            <div class="text-xs font-bold text-slate-700">疊加圖層顯示控制（對應影片 06:38）：</div>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="chk-show-f" type="checkbox" checked onchange="renderCanvasGraph(); syncGeoGebra();" class="rounded text-blue-600 focus:ring-blue-500">
+              <span class="inline-block w-5 border-t-2 border-dashed border-blue-600"></span>
+              <span>基準三次項 \(f(x) = a(x-h)^3\)</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="chk-show-g" type="checkbox" checked onchange="renderCanvasGraph(); syncGeoGebra();" class="rounded text-orange-500 focus:ring-orange-500">
+              <span class="inline-block w-5 border-t-2 border-dashed border-orange-500"></span>
+              <span>對稱中心切線 \(g(x) = p(x-h) + k\)</span>
+            </label>
+            <label class="flex items-center gap-2 text-xs font-semibold text-indigo-950 cursor-pointer">
+              <input id="chk-show-F" type="checkbox" checked onchange="renderCanvasGraph(); syncGeoGebra();" class="rounded text-indigo-900 focus:ring-indigo-800">
+              <span class="inline-block w-5 border-t-[3px] border-indigo-900"></span>
+              <span>合成三次函數 \(F(x) = a(x-h)^3 + p(x-h) + k\)</span>
+            </label>
+          </div>
+
+          <!-- Dynamic Property Diagnostics -->
+          <div id="lab-diagnostics" class="bg-indigo-50/70 border border-indigo-200 rounded-xl p-3 space-y-1.5 text-xs">
+            <!-- Dynamically updated via JS -->
+          </div>
+        </aside>
+
+        <!-- Right Interactive Visualization Area -->
+        <div id="lab-canvas-wrapper" class="lg:col-span-8 space-y-3 transition-all duration-200">
+          <!-- Floating Mini-Pill HUD when Control Panel is Collapsed -->
+          <div id="collapsed-mini-hud" class="hidden bg-indigo-950 text-white rounded-2xl px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2 border border-indigo-800">
+            <div class="flex items-center gap-2.5 overflow-x-auto">
+              <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 text-[11px] font-black shrink-0">全視野演示模式</span>
+              <div id="mini-hud-latex" class="text-xs sm:text-sm font-bold whitespace-nowrap"></div>
+            </div>
+            <button onclick="toggleControlPanel()" class="px-3 py-1 rounded-xl bg-white text-indigo-950 hover:bg-indigo-50 text-xs font-bold shrink-0 transition">
+              ▶ 展開參數面板 (C)
+            </button>
+          </div>
+
+          <div id="graph-containers-grid" class="grid grid-cols-1 gap-4">
+            <!-- Built-in High-Speed Interactive HTML5 Canvas -->
+            <div id="canvas-panel-box" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span class="text-xs font-bold text-slate-800">直接拖曳互動畫布（可拖曳 <span class="text-amber-600">I(h,k)</span>、<span class="text-blue-700">P<sub>a</sub> 調 a</span>、<span class="text-orange-600">P<sub>p</sub> 調 p</span>）</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <label class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 bg-white px-2 py-0.5 rounded border border-slate-300 cursor-pointer select-none">
+                    <input id="chk-snap-grid" type="checkbox" checked class="rounded text-indigo-700 focus:ring-indigo-500">
+                    <span>0.1 吸附</span>
+                  </label>
+                  <button onclick="zoomCanvas(1.2)" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-xs font-bold hover:bg-slate-100" title="放大">+</button>
+                  <button onclick="zoomCanvas(0.8)" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-xs font-bold hover:bg-slate-100" title="縮小">−</button>
+                  <button onclick="resetCanvasView()" class="px-2 py-0.5 rounded bg-white border border-slate-300 text-xs font-medium hover:bg-slate-100">視野置中</button>
+                </div>
+              </div>
+              <div id="canvas-viewport-box" class="relative w-full h-[430px] sm:h-[500px] bg-white select-none transition-all duration-200">
+                <canvas id="cubic-canvas" class="w-full h-full block cursor-grab"></canvas>
+                <!-- Live Dragging Tooltip HUD -->
+                <div id="canvas-drag-hud" class="hidden absolute top-3 right-3 bg-slate-900/92 text-white backdrop-blur px-3 py-1.5 rounded-xl text-xs font-mono-code shadow-lg pointer-events-none border border-slate-700">
+                </div>
+                <!-- Floating Legend -->
+                <div class="absolute bottom-3 left-3 bg-white/92 backdrop-blur px-3 py-2 rounded-xl border border-slate-200 shadow-sm text-[11px] space-y-1 pointer-events-none">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-amber-500 border-2 border-white shadow inline-block"></span>
+                    <span class="font-bold text-amber-800">拖曳 \(I(h, k)\)：平移對稱中心</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-blue-600 border-2 border-white shadow inline-block"></span>
+                    <span class="font-bold text-blue-800">拖曳 \(P_a\) (\(x=h+1\))：改變領導係數 \(a\)</span>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-orange-500 border-2 border-white shadow inline-block"></span>
+                    <span class="font-bold text-orange-800">拖曳 \(P_p\) (切線控點)：改變一次係數 \(p\)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Official GeoGebra Graphing Calculator Panel -->
+            <div id="ggb-panel-box" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+              <div class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                  <span class="text-xs font-bold text-slate-800">GeoGebra 官方互動視窗（可直接拖曳點 <span class="text-red-600">I</span> 與 <span class="text-blue-700">P<sub>a</sub></span> 同步更新參數）</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="toggle-ggb-algebra-btn" onclick="toggleGgbAlgebraBar()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-indigo-900 border border-slate-300 text-xs font-semibold transition flex items-center gap-1">
+                    <span id="ggb-algebra-icon">▲</span>
+                    <span id="ggb-algebra-text">收合 GGB 輸入列</span>
+                  </button>
+                </div>
+              </div>
+              <div id="ggb-element-wrapper" class="w-full h-[460px] sm:h-[510px] bg-slate-50 flex items-center justify-center relative transition-all duration-200">
+                <div id="ggb-loading-msg" class="text-xs text-slate-500">正在載入 GeoGebra 互動引擎...</div>
+                <div id="ggb-applet-container" class="w-full h-full"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: 10-QUESTION INTERACTIVE QUIZ (50/30/20 DIFFICULTY)             -->
+    <!-- ===================================================================== -->
+    <section id="tab-quiz" class="tab-panel hidden space-y-5">
+      
+      <!-- Quiz Dashboard Header -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-xs">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">基礎 50% (5題)</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">進階 30% (3題)</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800">挑戰 20% (2題)</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1.5">三次函數核心觀念與計算檢核（滿分 100 分）</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">每題均附有「兩階段鷹架提示」與「Stepp學院影片時間軸對照」，作答後立即提供診斷解析。</p>
+          </div>
+
+          <!-- Score & Progress Card -->
+          <div class="flex items-center gap-4 bg-slate-50 px-4 py-3 rounded-2xl border border-slate-200">
+            <div>
+              <div class="text-xs text-slate-500 font-semibold">目前得分</div>
+              <div class="text-2xl font-black text-blue-700"><span id="quiz-score">0</span> <span class="text-sm font-normal text-slate-400">/ 100</span></div>
+            </div>
+            <div class="h-10 w-px bg-slate-200"></div>
+            <div>
+              <div class="text-xs text-slate-500 font-semibold">已完成題數</div>
+              <div class="text-2xl font-black text-slate-800"><span id="quiz-completed">0</span> <span class="text-sm font-normal text-slate-400">/ 10</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar & Filters -->
+        <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-bold text-slate-500 mr-1">篩選難度：</span>
+            <button onclick="filterQuiz('all')" id="filter-all" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white">全部 (10)</button>
+            <button onclick="filterQuiz('easy')" id="filter-easy" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">基礎 (5)</button>
+            <button onclick="filterQuiz('medium')" id="filter-medium" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">進階 (3)</button>
+            <button onclick="filterQuiz('hard')" id="filter-hard" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">挑戰 (2)</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="retryWrongQuestions()" id="btn-retry-wrong" class="hidden px-3 py-1.5 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 text-xs font-bold transition">
+              🔄 僅重練答錯題目
+            </button>
+            <button onclick="resetAllQuiz()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-semibold transition">
+              全部重新作答
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Cards Container -->
+      <div id="quiz-container" class="space-y-4">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Bottom Summary Banner -->
+      <div class="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-2xl p-5 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-md">
+        <div>
+          <h3 class="font-bold text-base sm:text-lg">完成測驗了嗎？將診斷結果同步至 A4 重點筆記！</h3>
+          <p class="text-xs sm:text-sm text-blue-100 mt-0.5">系統已自動記錄您的答題狀況與待加強觀念，可一鍵匯出專屬複習講義。</p>
+        </div>
+        <button onclick="switchTab('notes')" class="px-5 py-2.5 rounded-xl bg-white text-blue-700 font-bold text-sm hover:bg-blue-50 transition shadow-sm whitespace-nowrap">
+          前往查看 A4 重點筆記 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: DOWNLOADABLE ONE-PAGE A4 SUMMARY NOTES                         -->
+    <!-- ===================================================================== -->
+    <section id="tab-notes" class="tab-panel hidden space-y-4">
+      
+      <!-- Export Toolbar (Hidden when printing) -->
+      <div class="no-print bg-white rounded-2xl p-4 border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900">一頁式 A4 重點總整理與個人診斷單</h2>
+          <p class="text-xs sm:text-sm text-slate-600">專為單頁 A4 排版設計，可一鍵下載為離線獨立 HTML 筆記檔保存與離線閱讀。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="downloadStandaloneNotes()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-sm transition">
+            <span>⬇️</span> <span>下載獨立 HTML 筆記檔</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- A4 Printable Sheet -->
+      <div id="a4-printable-area" class="a4-sheet border border-slate-300 text-slate-900">
+        
+        <!-- A4 Header -->
+        <div class="flex items-end justify-between border-b-2 border-slate-900 pb-2 mb-3">
+          <div>
+            <div class="text-[10px] font-bold tracking-widest text-blue-700 uppercase">Taiwan 108 Curriculum • Senior High School Mathematics</div>
+            <h1 class="text-xl font-black text-slate-900 tracking-tight">高中數學（108課綱）重點總整理：三次函數</h1>
+          </div>
+          <div class="text-right text-[11px] text-slate-600 leading-tight">
+            <div>對照課程：Stepp學院《三次函數(108課綱)》</div>
+            <div>列印日期：<span id="note-date"></span></div>
+          </div>
+        </div>
+
+        <!-- Section 1: Basic Form y = ax^3 -->
+        <div class="mb-3">
+          <h2 class="text-xs font-black bg-slate-900 text-white px-2.5 py-1 rounded-sm mb-1.5 flex justify-between">
+            <span>一、三次函數定義與基本型 $y = ax^3$（$a \neq 0$）四大特徵</span>
+            <span class="font-normal text-slate-300">影片 00:01–06:37</span>
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-[11.5px] leading-relaxed">
+            <div class="bg-slate-50 p-2 rounded border border-slate-200">
+              <p class="font-bold text-slate-800 mb-0.5">1. 一般式定義與圖形外觀：</p>
+              <p>$f(x) = ax^3 + bx^2 + cx + d$（$a \neq 0$）。在原點 $(0,0)$ 附近較<strong>扁平</strong>（因 $|x|<1$ 時 $|x|^3 \ll |x|$），遠離原點後則快速變陡。$|a|$ 越大圖形越向 $y$ 軸集中；$a$ 變號則圖形對稱於 $x$ 軸。</p>
+            </div>
+            <div class="bg-slate-50 p-2 rounded border border-slate-200">
+              <p class="font-bold text-slate-800 mb-0.5">2. $f(x) = ax^3$ 的四大核心性質：</p>
+              <ul class="list-disc pl-4 space-y-0.5">
+                <li><strong>必過原點</strong> $(0,0)$，且原點為圖形的對稱中心。</li>
+                <li><strong>單調性</strong>：$a > 0$ 時全體實數嚴格遞增；$a < 0$ 時嚴格遞減。</li>
+                <li><strong>極值</strong>：向兩端無限延伸，<strong>無</strong>全域最大值與最小值。</li>
+                <li><strong>奇函數對稱性</strong>：滿足 $f(-x) = -f(x)$，圖形對稱於原點。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Superposition Table -->
+        <div class="mb-3">
+          <h2 class="text-xs font-black bg-slate-900 text-white px-2.5 py-1 rounded-sm mb-1.5 flex justify-between">
+            <span>二、奇函數疊加原理：$f(x) = ax^3 + px$ 的四種圖形分類</span>
+            <span class="font-normal text-slate-300">影片 06:38–16:09</span>
+          </h2>
+          <p class="text-[11px] text-slate-700 mb-1.5">
+            將三次項 $ax^3$ 與一次項 $px$ 疊加，因兩者皆為奇函數，疊加後仍對稱於原點 $(0,0)$，且原點處切線斜率即為 $p$：
+          </p>
+          <table class="w-full border-collapse border border-slate-300 text-[11px] text-center">
+            <thead>
+              <tr class="bg-slate-100 font-bold text-slate-800">
+                <th class="border border-slate-300 py-1 px-1.5">領導係數 $a$</th>
+                <th class="border border-slate-300 py-1 px-1.5">一次係數 $p$</th>
+                <th class="border border-slate-300 py-1 px-1.5">代表範例</th>
+                <th class="border border-slate-300 py-1 px-1.5">圖形走勢與局部極值</th>
+                <th class="border border-slate-300 py-1 px-1.5">與 $x$ 軸交點數</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="border border-slate-300 py-1 font-bold text-blue-700">$a > 0$</td>
+                <td class="border border-slate-300 py-1 font-bold text-emerald-700">$p \ge 0$</td>
+                <td class="border border-slate-300 py-1">$A(x) = x^3 + x$</td>
+                <td class="border border-slate-300 py-1 text-left px-2"><strong>嚴格遞增</strong>，無波峰與波谷（$ap \ge 0$ 同號相助）</td>
+                <td class="border border-slate-300 py-1"><strong>1 個</strong>（僅原點）</td>
+              </tr>
+              <tr class="bg-slate-50/70">
+                <td class="border border-slate-300 py-1 font-bold text-blue-700">$a > 0$</td>
+                <td class="border border-slate-300 py-1 font-bold text-rose-700">$p < 0$</td>
+                <td class="border border-slate-300 py-1">$B(x) = x^3 - x$</td>
+                <td class="border border-slate-300 py-1 text-left px-2">先升 $\rightarrow$ <strong>波峰(極大)</strong> $\rightarrow$ 降 $\rightarrow$ <strong>波谷(極小)</strong> $\rightarrow$ 升</td>
+                <td class="border border-slate-300 py-1"><strong>3 個</strong>（$0, \pm\sqrt{-p/a}$）</td>
+              </tr>
+              <tr>
+                <td class="border border-slate-300 py-1 font-bold text-indigo-700">$a < 0$</td>
+                <td class="border border-slate-300 py-1 font-bold text-rose-700">$p \le 0$</td>
+                <td class="border border-slate-300 py-1">$C(x) = -x^3 - x$</td>
+                <td class="border border-slate-300 py-1 text-left px-2"><strong>嚴格遞減</strong>，無波峰與波谷（$ap \ge 0$ 同號相助）</td>
+                <td class="border border-slate-300 py-1"><strong>1 個</strong>（僅原點）</td>
+              </tr>
+              <tr class="bg-slate-50/70">
+                <td class="border border-slate-300 py-1 font-bold text-indigo-700">$a < 0$</td>
+                <td class="border border-slate-300 py-1 font-bold text-emerald-700">$p > 0$</td>
+                <td class="border border-slate-300 py-1">$D(x) = -x^3 + x$</td>
+                <td class="border border-slate-300 py-1 text-left px-2">先降 $\rightarrow$ <strong>波谷(極小)</strong> $\rightarrow$ 升 $\rightarrow$ <strong>波峰(極大)</strong> $\rightarrow$ 降</td>
+                <td class="border border-slate-300 py-1"><strong>3 個</strong>（$0, \pm\sqrt{-p/a}$）</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Section 3: Standard Form & Symmetry Center -->
+        <div class="mb-3">
+          <h2 class="text-xs font-black bg-slate-900 text-white px-2.5 py-1 rounded-sm mb-1.5 flex justify-between">
+            <span>三、一般式化為標準式與對稱中心公式</span>
+            <span class="font-normal text-slate-300">影片 16:10–22:43</span>
+          </h2>
+          <div class="bg-blue-50/60 border border-blue-200 rounded p-2.5 text-[11.5px] space-y-1.5">
+            <div class="font-bold text-blue-950">
+              ★ 核心定理：任何三次函數 $f(x) = ax^3 + bx^2 + cx + d$ 皆可配三次方改寫為標準式：
+              $$f(x) = a(x - h)^3 + p(x - h) + k$$
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-slate-800">
+              <div>
+                <p><strong>1. 對稱中心（反曲點）座標 $(h, k)$：</strong></p>
+                <p class="mt-0.5">比較 $x^2$ 項係數 $-3ah = b \implies \mathbf{h = -\dfrac{b}{3a}}$，且 $\mathbf{k = f(h)}$。</p>
+                <p class="mt-0.5 text-[11px] text-slate-600">對稱性質：對任意實數 $t$，皆滿足 $f(h+t) + f(h-t) = 2k$。</p>
+              </div>
+              <div>
+                <p><strong>2. 局部特徵與一次近似：</strong></p>
+                <p class="mt-0.5">• 圖形由 $y = ax^3 + px$ 平移 $(h, k)$ 而得，形狀完全由 $(a, p)$ 決定。</p>
+                <p class="mt-0.5">• 當 $x \approx h$ 時，一次近似直線為 $y = p(x-h) + k$（即反曲點切線）。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: Synthetic Division & Worked Example -->
+        <div class="mb-3">
+          <h2 class="text-xs font-black bg-slate-900 text-white px-2.5 py-1 rounded-sm mb-1.5 flex justify-between">
+            <span>四、連續綜合除法（泰勒展開）與經典範例</span>
+            <span class="font-normal text-slate-300">影片 22:44–28:07</span>
+          </h2>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 text-[11px] leading-relaxed">
+            <div class="md:col-span-5 bg-slate-50 p-2 rounded border border-slate-200">
+              <p class="font-bold text-slate-900 mb-1">解題雙路線口訣：</p>
+              <ol class="list-decimal pl-4 space-y-1 text-slate-700">
+                <li>先算對稱中心 $x$ 座標：$h = -\frac{b}{3a}$。</li>
+                <li>將 $f(x)$ 的係數對 $(x - h)$ 進行<strong>連續綜合除法</strong>（由下往上讀取餘數，即為 $a, 0, p, k$）。</li>
+                <li>若只需 $k$ 值，亦可直接代入 $k = f(h)$ 驗算。</li>
+              </ol>
+            </div>
+            <div class="md:col-span-7 bg-slate-50 p-2 rounded border border-slate-200">
+              <p class="font-bold text-slate-900 mb-0.5">【影片經典範例】將 $f(x) = 2x^3 - 6x^2 + 3x - 4$ 化為標準式：</p>
+              <p class="text-slate-700">
+                <strong>Step 1：</strong> $h = -\dfrac{-6}{3 \times 2} = 1$。<br>
+                <strong>Step 2：</strong> 以 $x = 1$ 做連續綜合除法（係數 $2, -6, 3, -4$）：<br>
+                • 第一次除得商 $2x^2 - 4x - 1$，餘數 $\mathbf{k = -5}$；<br>
+                • 第二次除得商 $2x - 2$，餘數 $\mathbf{p = -3}$；第三次除得商 $2$，餘數 $0$。<br>
+                <strong>結論：</strong> $f(x) = 2(x-1)^3 - 3(x-1) - 5$，對稱中心 $(1, -5)$，且 $h+p+k = -7$。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 5: Personalized Student Diagnostic Summary -->
+        <div class="border-t-2 border-dashed border-slate-300 pt-2">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-xs font-black text-slate-800">五、個人線上測驗學習診斷紀錄</span>
+            <span class="text-[11px] font-bold text-blue-700">測驗總分：<span id="note-score">尚未作答</span> / 100 分</span>
+          </div>
+          <div id="note-diagnostic-box" class="bg-slate-50 border border-slate-200 rounded p-2 text-[11px] text-slate-700">
+            尚未完成線上測驗。建議切換至「觀念檢核測驗」分頁完成 10 題練習，系統將自動在此產生專屬弱點分析與複習建議！
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                            -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // 1. GLOBAL STATE & KATEX HELPER
+    // =========================================================================
+    const state = {
+      activeTab: 'lab',
+      graphEngine: 'canvas', // 'canvas' | 'ggb' | 'split'
+      controlsCollapsed: false,
+      ggbAlgebraVisible: true,
+      isSyncingFromGgb: false,
+      params: { a: 1, p: -1, h: 0, k: 0 },
+      canvasView: {
+        offsetX: 0,
+        offsetY: 0,
+        scale: 42 // pixels per unit
+      },
+      dragState: {
+        mode: null, // null | 'pan' | 'center' | 'handleA' | 'handleP'
+        hovered: null, // null | 'center' | 'handleA' | 'handleP'
+        startX: 0,
+        startY: 0
+      },
+      ggbReady: false,
+      ggbApi: null,
+      quizFilter: 'all',
+      quizProgress: {}
+    };
+
+    function renderAllMath(rootEl = document.body) {
+      if (typeof renderMathInElement === 'function' && rootEl) {
+        try {
+          renderMathInElement(rootEl, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false },
+              { left: '\\(', right: '\\)', display: false },
+              { left: '\\[', right: '\\]', display: true }
+            ],
+            throwOnError: false
+          });
+        } catch (err) {
+          console.warn('KaTeX render warning:', err);
+        }
+      }
+    }
+    const renderMath = renderAllMath;
+
+    function toggleControlPanel() {
+      state.controlsCollapsed = !state.controlsCollapsed;
+      const mainContainer = document.getElementById('main-content-container');
+      const topSubbar = document.getElementById('lab-top-subbar');
+      const panel = document.getElementById('lab-control-panel');
+      const wrapper = document.getElementById('lab-canvas-wrapper');
+      const miniHud = document.getElementById('collapsed-mini-hud');
+      const canvasViewport = document.getElementById('canvas-viewport-box');
+      const ggbWrapper = document.getElementById('ggb-element-wrapper');
+      const icon = document.getElementById('toggle-controls-icon');
+      const text = document.getElementById('toggle-controls-text');
+
+      if (state.controlsCollapsed) {
+        // Expand main container & graph heights for true full-viewport presentation
+        if (mainContainer) {
+          mainContainer.classList.remove('max-w-7xl', 'px-4', 'sm:px-6', 'lg:px-8', 'py-5');
+          mainContainer.classList.add('max-w-full', 'px-2', 'sm:px-4', 'py-2.5');
+        }
+        if (topSubbar) topSubbar.classList.add('hidden');
+        panel.classList.add('hidden');
+        miniHud.classList.remove('hidden');
+        wrapper.classList.remove('lg:col-span-8');
+        wrapper.classList.add('lg:col-span-12');
+
+        if (canvasViewport) {
+          canvasViewport.classList.remove('h-[430px]', 'sm:h-[500px]');
+          canvasViewport.classList.add('h-[74vh]', 'min-h-[520px]');
+        }
+        if (ggbWrapper) {
+          ggbWrapper.classList.remove('h-[460px]', 'sm:h-[510px]');
+          ggbWrapper.classList.add('h-[76vh]', 'min-h-[540px]');
+        }
+
+        // Maximize GeoGebra graphics view by hiding algebra input bar in full-view mode
+        if (state.ggbReady && state.ggbApi && typeof state.ggbApi.setPerspective === 'function') {
+          try {
+            state.ggbApi.setPerspective('G');
+            document.getElementById('ggb-algebra-text').textContent = '展開 GGB 輸入列';
+            document.getElementById('ggb-algebra-icon').textContent = '▼';
+          } catch (err) {
+            console.warn('GeoGebra full-view perspective warning:', err);
+          }
+        }
+
+        icon.textContent = '▶';
+        text.textContent = '展開控制面板 (C)';
+      } else {
+        // Restore standard boxed layout
+        if (mainContainer) {
+          mainContainer.classList.remove('max-w-full', 'px-2', 'sm:px-4', 'py-2.5');
+          mainContainer.classList.add('max-w-7xl', 'px-4', 'sm:px-6', 'lg:px-8', 'py-5');
+        }
+        if (topSubbar) topSubbar.classList.remove('hidden');
+        panel.classList.remove('hidden');
+        miniHud.classList.add('hidden');
+        wrapper.classList.remove('lg:col-span-12');
+        wrapper.classList.add('lg:col-span-8');
+
+        if (canvasViewport) {
+          canvasViewport.classList.remove('h-[74vh]', 'min-h-[520px]');
+          canvasViewport.classList.add('h-[430px]', 'sm:h-[500px]');
+        }
+        if (ggbWrapper) {
+          ggbWrapper.classList.remove('h-[76vh]', 'min-h-[540px]');
+          ggbWrapper.classList.add('h-[460px]', 'sm:h-[510px]');
+        }
+
+        // Restore GeoGebra algebra input bar if previously visible
+        if (state.ggbAlgebraVisible && state.ggbReady && state.ggbApi && typeof state.ggbApi.setPerspective === 'function') {
+          try {
+            state.ggbApi.setPerspective('AG');
+            document.getElementById('ggb-algebra-text').textContent = '收合 GGB 輸入列';
+            document.getElementById('ggb-algebra-icon').textContent = '▲';
+          } catch (err) {
+            console.warn('GeoGebra restore perspective warning:', err);
+          }
+        }
+
+        icon.textContent = '◀';
+        text.textContent = '收合控制面板 (C)';
+      }
+      setTimeout(() => {
+        resizeCanvas();
+        renderCanvasGraph();
+        resizeGeoGebraApplet();
+      }, 90);
+    }
+
+    function toggleGgbAlgebraBar() {
+      state.ggbAlgebraVisible = !state.ggbAlgebraVisible;
+      const btnText = document.getElementById('ggb-algebra-text');
+      const btnIcon = document.getElementById('ggb-algebra-icon');
+      if (state.ggbAlgebraVisible) {
+        btnText.textContent = '收合 GGB 輸入列';
+        btnIcon.textContent = '▲';
+      } else {
+        btnText.textContent = '展開 GGB 輸入列';
+        btnIcon.textContent = '▼';
+      }
+      if (state.ggbReady && state.ggbApi && typeof state.ggbApi.setPerspective === 'function') {
+        try {
+          // 'AG' = Algebra + Graphics, 'G' = Full Graphics View only
+          state.ggbApi.setPerspective(state.ggbAlgebraVisible ? 'AG' : 'G');
+        } catch (err) {
+          console.warn('GeoGebra perspective toggle fallback:', err);
+        }
+      }
+    }
+
+    function resizeGeoGebraApplet() {
+      if (!state.ggbReady || !state.ggbApi) return;
+      const wrapper = document.getElementById('ggb-element-wrapper');
+      if (wrapper && typeof state.ggbApi.setSize === 'function') {
+        const w = wrapper.clientWidth;
+        const h = wrapper.clientHeight;
+        if (w > 0 && h > 0) {
+          state.ggbApi.setSize(w, h);
+        }
+      }
+    }
+
+    // Keyboard shortcut 'C' to toggle control panel in Lab tab
+    window.addEventListener('keydown', (e) => {
+      if (state.activeTab !== 'lab') return;
+      const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea') return;
+      if (e.key === 'c' || e.key === 'C') {
+        toggleControlPanel();
+      }
+    });
+
+    function setGraphEngine(engine) {
+      state.graphEngine = engine;
+      const canvasBox = document.getElementById('canvas-panel-box');
+      const ggbBox = document.getElementById('ggb-panel-box');
+      const grid = document.getElementById('graph-containers-grid');
+
+      ['canvas', 'ggb', 'split'].forEach(key => {
+        const btn = document.getElementById(`engine-btn-${key}`);
+        if (!btn) return;
+        if (key === engine) {
+          btn.classList.add('bg-white', 'text-indigo-900', 'shadow-sm');
+          btn.classList.remove('text-slate-600');
+        } else {
+          btn.classList.remove('bg-white', 'text-indigo-900', 'shadow-sm');
+          btn.classList.add('text-slate-600');
+        }
+      });
+
+      if (engine === 'canvas') {
+        canvasBox.classList.remove('hidden');
+        ggbBox.classList.add('hidden');
+        grid.classList.remove('lg:grid-cols-2');
+      } else if (engine === 'ggb') {
+        canvasBox.classList.add('hidden');
+        ggbBox.classList.remove('hidden');
+        grid.classList.remove('lg:grid-cols-2');
+        initGeoGebraIfNeeded();
+      } else if (engine === 'split') {
+        canvasBox.classList.remove('hidden');
+        ggbBox.classList.remove('hidden');
+        grid.classList.add('lg:grid-cols-2');
+        initGeoGebraIfNeeded();
+      }
+
+      setTimeout(() => {
+        resizeCanvas();
+        renderCanvasGraph();
+        resizeGeoGebraApplet();
+        syncGeoGebra();
+      }, 80);
+    }
+
+    // =========================================================================
+    // 3. INTERACTIVE LAB: PARAMETERS, LATEX EQUATIONS & DIRECT DRAG CANVAS
+    // =========================================================================
+    function formatNum(n) {
+      const rounded = Math.round(n * 10) / 10;
+      return Number.isInteger(rounded) ? rounded.toString() : rounded.toFixed(1);
+    }
+
+    function clampAndSnap(val, min, max) {
+      const snap = document.getElementById('chk-snap-grid')?.checked;
+      let v = Math.max(min, Math.min(max, val));
+      if (snap) {
+        v = Math.round(v * 10) / 10;
+      } else {
+        v = Math.round(v * 100) / 100;
+      }
+      return v;
+    }
+
+    function applyParamsProgrammatically(newA, newP, newH, newK, skipGgbSync = false) {
+      let a = clampAndSnap(newA, -3, 3);
+      if (Math.abs(a) < 0.1) a = newA >= 0 ? 0.1 : -0.1;
+      const p = clampAndSnap(newP, -5, 5);
+      const h = clampAndSnap(newH, -4, 4);
+      const k = clampAndSnap(newK, -6, 6);
+
+      state.params = { a, p, h, k };
+
+      document.getElementById('slider-a').value = a;
+      document.getElementById('slider-p').value = p;
+      document.getElementById('slider-h').value = h;
+      document.getElementById('slider-k').value = k;
+
+      document.getElementById('val-a').textContent = formatNum(a);
+      document.getElementById('val-p').textContent = formatNum(p);
+      document.getElementById('val-h').textContent = formatNum(h);
+      document.getElementById('val-k').textContent = formatNum(k);
+
+      updateLiveEquationsAndDiagnostics();
+      renderCanvasGraph();
+      if (!skipGgbSync) {
+        syncGeoGebra();
+      }
+    }
+
+    function applyPreset(a, p, h, k) {
+      resetCanvasView();
+      applyParamsProgrammatically(a, p, h, k, false);
+    }
+
+    function resetLabParams() {
+      applyPreset(1, -1, 0, 0);
+    }
+
+    function onSliderChange() {
+      let a = parseFloat(document.getElementById('slider-a').value);
+      if (Math.abs(a) < 0.1) {
+        a = 0.1;
+        document.getElementById('slider-a').value = 0.1;
+      }
+      const p = parseFloat(document.getElementById('slider-p').value);
+      const h = parseFloat(document.getElementById('slider-h').value);
+      const k = parseFloat(document.getElementById('slider-k').value);
+
+      applyParamsProgrammatically(a, p, h, k, false);
+    }
+
+    function updateLiveEquationsAndDiagnostics() {
+      const { a, p, h, k } = state.params;
+
+      // Build Standard Center Form LaTeX: F(x) = a(x-h)^3 + p(x-h) + k
+      const aStr = Math.abs(a - 1) < 1e-6 ? '' : (Math.abs(a + 1) < 1e-6 ? '-' : formatNum(a));
+      const xShift = Math.abs(h) < 1e-6 ? 'x' : (h > 0 ? `(x - ${formatNum(h)})` : `(x + ${formatNum(Math.abs(h))})`);
+      const xShiftCube = Math.abs(h) < 1e-6 ? 'x^3' : `${xShift}^3`;
+
+      let pPart = '';
+      if (Math.abs(p) >= 1e-6) {
+        const absP = Math.abs(Math.abs(p) - 1) < 1e-6 ? '' : formatNum(Math.abs(p));
+        pPart = p > 0 ? ` + ${absP}${xShift}` : ` - ${absP}${xShift}`;
+      }
+      let kPart = '';
+      if (Math.abs(k) >= 1e-6) {
+        kPart = k > 0 ? ` + ${formatNum(k)}` : ` - ${formatNum(Math.abs(k))}`;
+      }
+      const standardTex = `\\(F(x) = ${aStr}${xShiftCube}${pPart}${kPart}\\)`;
+
+      // Expand to ax^3 + bx^2 + cx + d
+      const b = -3 * a * h;
+      const c = 3 * a * h * h + p;
+      const d = -a * h * h * h - p * h + k;
+
+      const formatTerm = (coef, varPart, isFirst = false) => {
+        if (Math.abs(coef) < 1e-4) return '';
+        const sign = coef > 0 ? (isFirst ? '' : ' + ') : (isFirst ? '-' : ' - ');
+        const absVal = Math.abs(coef);
+        const numStr = (varPart !== '' && Math.abs(absVal - 1) < 1e-4) ? '' : formatNum(absVal);
+        return `${sign}${numStr}${varPart}`;
+      };
+
+      const expandedBody =
+        formatTerm(a, 'x^3', true) +
+        formatTerm(b, 'x^2', false) +
+        formatTerm(c, 'x', false) +
+        formatTerm(d, '', false);
+
+      const expandedTex = `展開一般式：\\(F(x) = ${expandedBody}\\)`;
+
+      const stdEl = document.getElementById('live-standard-latex');
+      const expEl = document.getElementById('live-expanded-latex');
+      const miniHudEl = document.getElementById('mini-hud-latex');
+      stdEl.innerHTML = standardTex;
+      expEl.innerHTML = expandedTex;
+      if (miniHudEl) {
+        miniHudEl.innerHTML = `${standardTex} &nbsp;｜&nbsp; 對稱中心 \\(I(${formatNum(h)}, ${formatNum(k)})\\)`;
+        renderAllMath(miniHudEl);
+      }
+
+      // Diagnostics Panel
+      const sameSignOrZero = (a * p >= 0);
+      const directionText = a > 0
+        ? '領導係數 \\(a > 0\\)：左下至右上走勢（\\(x\\to\\infty\\) 時 \\(F(x)\\to\\infty\\)）'
+        : '領導係數 \\(a < 0\\)：左上至右下走勢（\\(x\\to\\infty\\) 時 \\(F(x)\\to-\\infty\\)）';
+
+      let extremumText = '';
+      if (sameSignOrZero) {
+        extremumText = a > 0
+          ? '因 \\(a, p\\) 同正（或 \\(p=0\\)），全體實數<strong>嚴格遞增</strong>，無波峰波谷極值。'
+          : '因 \\(a, p\\) 同負（或 \\(p=0\\)），全體實數<strong>嚴格遞減</strong>，無波峰波谷極值。';
+      } else {
+        const dx = Math.sqrt(-p / (3 * a));
+        const x1 = h - dx;
+        const x2 = h + dx;
+        const y1 = a * Math.pow(x1 - h, 3) + p * (x1 - h) + k;
+        const y2 = a * Math.pow(x2 - h, 3) + p * (x2 - h) + k;
+        extremumText = `因 \\(a, p\\) <strong>異號</strong>，產生局部極值點：\\((${x1.toFixed(2)}, ${y1.toFixed(2)})\\) 與 \\((${x2.toFixed(2)}, ${y2.toFixed(2)})\\)。`;
+      }
+
+      const diagEl = document.getElementById('lab-diagnostics');
+      diagEl.innerHTML = `
+        <div class="font-bold text-indigo-950">📊 即時幾何性質判讀：</div>
+        <div class="text-slate-700">• <strong>對稱中心（反曲點）：</strong> \\(I(${formatNum(h)}, ${formatNum(k)})\\)</div>
+        <div class="text-slate-700">• ${directionText}</div>
+        <div class="text-slate-700">• ${extremumText}</div>
+      `;
+
+      renderAllMath(document.getElementById('lab-control-panel'));
+    }
+
+    // HTML5 Canvas Setup & High-Contrast Rendering with Direct Draggable Handles
+    const canvas = document.getElementById('cubic-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function getCanvasMetrics() {
+      const width = canvas.parentElement.clientWidth;
+      const height = canvas.parentElement.clientHeight;
+      const { offsetX, offsetY, scale } = state.canvasView;
+      const originX = width / 2 + offsetX;
+      const originY = height / 2 + offsetY;
+      return {
+        width,
+        height,
+        originX,
+        originY,
+        scale,
+        toScreenX: (x) => originX + x * scale,
+        toScreenY: (y) => originY - y * scale,
+        toMathX: (sx) => (sx - originX) / scale,
+        toMathY: (sy) => (originY - sy) / scale
+      };
+    }
+
+    function getHandlePositions() {
+      const { a, p, h, k } = state.params;
+      const m = getCanvasMetrics();
+
+      // 1. Symmetry Center I(h, k)
+      const center = {
+        id: 'center',
+        mx: h,
+        my: k,
+        sx: m.toScreenX(h),
+        sy: m.toScreenY(k)
+      };
+
+      // 2. Curve Shape Handle Pa at x = h + 1 => y = a(1)^3 + p(1) + k = a + p + k
+      const paX = h + 1;
+      const paY = a + p + k;
+      const handleA = {
+        id: 'handleA',
+        mx: paX,
+        my: paY,
+        sx: m.toScreenX(paX),
+        sy: m.toScreenY(paY)
+      };
+
+      // 3. Tangent Slope Handle Pp on tangent line at x = h + 0.8 => y = p*(0.8) + k
+      const ppX = h + 0.8;
+      const ppY = p * 0.8 + k;
+      const handleP = {
+        id: 'handleP',
+        mx: ppX,
+        my: ppY,
+        sx: m.toScreenX(ppX),
+        sy: m.toScreenY(ppY)
+      };
+
+      return { center, handleA, handleP };
+    }
+
+    function resizeCanvas() {
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function resetCanvasView() {
+      state.canvasView.offsetX = 0;
+      state.canvasView.offsetY = 0;
+      state.canvasView.scale = 42;
+      renderCanvasGraph();
+    }
+
+    function zoomCanvas(factor) {
+      state.canvasView.scale = Math.max(15, Math.min(140, state.canvasView.scale * factor));
+      renderCanvasGraph();
+    }
+
+    function renderCanvasGraph() {
+      if (!canvas || !ctx) return;
+      const m = getCanvasMetrics();
+      const { width, height, originX, originY, scale, toScreenX, toScreenY, toMathX } = m;
+      if (width === 0 || height === 0) return;
+
+      ctx.clearRect(0, 0, width, height);
+
+      const { a, p, h, k } = state.params;
+
+      // 1. Draw Grid Lines
+      const minX = Math.floor(toMathX(0)) - 1;
+      const maxX = Math.ceil(toMathX(width)) + 1;
+      const minY = Math.floor((originY - height) / scale) - 1;
+      const maxY = Math.ceil(originY / scale) + 1;
+
+      ctx.lineWidth = 1;
+      ctx.font = '11px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#64748b';
+
+      for (let gx = minX; gx <= maxX; gx++) {
+        const sx = toScreenX(gx);
+        ctx.strokeStyle = gx === 0 ? '#334155' : '#e2e8f0';
+        ctx.lineWidth = gx === 0 ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.moveTo(sx, 0);
+        ctx.lineTo(sx, height);
+        ctx.stroke();
+
+        if (gx !== 0 && scale >= 24) {
+          ctx.fillText(gx.toString(), sx - 4, Math.min(height - 6, Math.max(14, originY + 14)));
+        }
+      }
+
+      for (let gy = minY; gy <= maxY; gy++) {
+        const sy = toScreenY(gy);
+        ctx.strokeStyle = gy === 0 ? '#334155' : '#e2e8f0';
+        ctx.lineWidth = gy === 0 ? 1.8 : 1;
+        ctx.beginPath();
+        ctx.moveTo(0, sy);
+        ctx.lineTo(width, sy);
+        ctx.stroke();
+
+        if (gy !== 0 && scale >= 24) {
+          ctx.fillText(gy.toString(), Math.min(width - 22, Math.max(6, originX + 6)), sy + 4);
+        }
+      }
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('0', originX + 5, originY + 14);
+
+      const showF = document.getElementById('chk-show-f').checked;
+      const showG = document.getElementById('chk-show-g').checked;
+      const showSum = document.getElementById('chk-show-F').checked;
+
+      // Helper to plot smooth function
+      const plotCurve = (fn, color, lineWidth, dashed = []) => {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.setLineDash(dashed);
+        ctx.beginPath();
+        let started = false;
+        for (let sx = 0; sx <= width; sx += 2) {
+          const x = toMathX(sx);
+          const y = fn(x);
+          const sy = toScreenY(y);
+          if (sy < -500 || sy > height + 500 || Number.isNaN(sy)) {
+            started = false;
+            continue;
+          }
+          if (!started) {
+            ctx.moveTo(sx, sy);
+            started = true;
+          } else {
+            ctx.lineTo(sx, sy);
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      // 2. Plot f(x) = a(x-h)^3 (Blue Dashed)
+      if (showF) {
+        plotCurve((x) => a * Math.pow(x - h, 3), '#2563eb', 2, [6, 5]);
+      }
+
+      // 3. Plot Tangent Line g(x) = p(x-h) + k (Orange Dashed)
+      if (showG) {
+        plotCurve((x) => p * (x - h) + k, '#f97316', 2, [6, 5]);
+      }
+
+      // 4. Plot Composite Cubic F(x) = a(x-h)^3 + p(x-h) + k (Deep Indigo Solid)
+      if (showSum) {
+        plotCurve((x) => a * Math.pow(x - h, 3) + p * (x - h) + k, '#1e1b4b', 3.4, []);
+      }
+
+      // 5. Plot Local Extrema if a*p < 0
+      if (a * p < 0 && showSum) {
+        const dx = Math.sqrt(-p / (3 * a));
+        [h - dx, h + dx].forEach(ex => {
+          const ey = a * Math.pow(ex - h, 3) + p * (ex - h) + k;
+          const sx = toScreenX(ex);
+          const sy = toScreenY(ey);
+          ctx.fillStyle = '#059669';
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        });
+      }
+
+      // 6. Render Tactile Draggable Handles & Vertical Guide Rails
+      const handles = getHandlePositions();
+      const activeId = state.dragState.mode || state.dragState.hovered;
+
+      // Vertical dotted guide rail for Pa (x = h + 1)
+      ctx.save();
+      ctx.strokeStyle = activeId === 'handleA' ? 'rgba(37, 99, 235, 0.55)' : 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = activeId === 'handleA' ? 2 : 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(handles.handleA.sx, toScreenY(k));
+      ctx.lineTo(handles.handleA.sx, handles.handleA.sy);
+      ctx.stroke();
+      ctx.restore();
+
+      // Helper to draw glowing control point
+      const drawControlHandle = (pt, fillColor, ringColor, labelText, textColor) => {
+        const isHighlighted = activeId === pt.id;
+        const radius = isHighlighted ? 8.5 : 6.5;
+
+        ctx.save();
+        if (isHighlighted) {
+          ctx.fillStyle = ringColor;
+          ctx.beginPath();
+          ctx.arc(pt.sx, pt.sy, radius + 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = fillColor;
+        ctx.beginPath();
+        ctx.arc(pt.sx, pt.sy, radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+
+        // Tag label
+        ctx.font = 'bold 11.5px "Noto Sans TC", sans-serif';
+        const tw = ctx.measureText(labelText).width;
+        const lx = pt.sx + 10;
+        const ly = pt.sy - 8;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.fillRect(lx - 3, ly - 12, tw + 6, 16);
+        ctx.fillStyle = textColor;
+        ctx.fillText(labelText, lx, ly);
+        ctx.restore();
+      };
+
+      // Draw Handle Pp (Tangent slope p)
+      drawControlHandle(
+        handles.handleP,
+        '#f97316',
+        'rgba(249, 115, 22, 0.25)',
+        `Pp (p=${formatNum(p)})`,
+        '#c2410c'
+      );
+
+      // Draw Handle Pa (Leading coefficient a at x = h + 1)
+      drawControlHandle(
+        handles.handleA,
+        '#2563eb',
+        'rgba(37, 99, 235, 0.25)',
+        `Pa (a=${formatNum(a)})`,
+        '#1d4ed8'
+      );
+
+      // Draw Center Handle I(h, k)
+      drawControlHandle(
+        handles.center,
+        '#f59e0b',
+        'rgba(245, 158, 11, 0.30)',
+        `I(${formatNum(h)}, ${formatNum(k)})`,
+        '#b45309'
+      );
+    }
+
+    function hitTestHandle(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const handles = getHandlePositions();
+      const hitRadius = 15;
+
+      // Priority: center -> handleA -> handleP
+      for (const key of ['center', 'handleA', 'handleP']) {
+        const pt = handles[key];
+        const dist = Math.hypot(px - pt.sx, py - pt.sy);
+        if (dist <= hitRadius) {
+          return key;
+        }
+      }
+      return null;
+    }
+
+    function updateDragHud(visible, text = '') {
+      const hud = document.getElementById('canvas-drag-hud');
+      if (!hud) return;
+      if (!visible) {
+        hud.classList.add('hidden');
+      } else {
+        hud.textContent = text;
+        hud.classList.remove('hidden');
+      }
+    }
+
+    function handlePointerDown(clientX, clientY) {
+      const hit = hitTestHandle(clientX, clientY);
+      if (hit) {
+        state.dragState.mode = hit;
+        canvas.style.cursor = 'grabbing';
+        renderCanvasGraph();
+      } else {
+        state.dragState.mode = 'pan';
+        state.dragState.startX = clientX - state.canvasView.offsetX;
+        state.dragState.startY = clientY - state.canvasView.offsetY;
+        canvas.style.cursor = 'grabbing';
+      }
+    }
+
+    function handlePointerMove(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const m = getCanvasMetrics();
+
+      if (!state.dragState.mode) {
+        const hovered = hitTestHandle(clientX, clientY);
+        if (hovered !== state.dragState.hovered) {
+          state.dragState.hovered = hovered;
+          canvas.style.cursor = hovered ? 'pointer' : 'grab';
+          renderCanvasGraph();
+        }
+        return;
+      }
+
+      if (state.dragState.mode === 'pan') {
+        state.canvasView.offsetX = clientX - state.dragState.startX;
+        state.canvasView.offsetY = clientY - state.dragState.startY;
+        renderCanvasGraph();
+        return;
+      }
+
+      const mathX = m.toMathX(px);
+      const mathY = m.toMathY(py);
+      const { a, p, h, k } = state.params;
+
+      if (state.dragState.mode === 'center') {
+        // Dragging I(h, k) translates the entire curve
+        const newH = clampAndSnap(mathX, -4, 4);
+        const newK = clampAndSnap(mathY, -6, 6);
+        applyParamsProgrammatically(a, p, newH, newK, false);
+        updateDragHud(true, `平移對稱中心 I(h, k) = (${formatNum(newH)}, ${formatNum(newK)})`);
+      } else if (state.dragState.mode === 'handleA') {
+        // Pa is at x = h + 1, where F(h+1) = a + p + k => a = y - p - k
+        const rawA = mathY - p - k;
+        let newA = clampAndSnap(rawA, -3, 3);
+        if (Math.abs(newA) < 0.1) newA = rawA >= 0 ? 0.1 : -0.1;
+        applyParamsProgrammatically(newA, p, h, k, false);
+        updateDragHud(true, `調整領導係數 a = ${formatNum(newA)}（開口陡峭度與方向）`);
+      } else if (state.dragState.mode === 'handleP') {
+        // Pp is at x = h + 0.8 on tangent line g(h+0.8) = 0.8*p + k => p = (y - k) / 0.8
+        const rawP = (mathY - k) / 0.8;
+        const newP = clampAndSnap(rawP, -5, 5);
+        applyParamsProgrammatically(a, newP, h, k, false);
+        updateDragHud(true, `調整中心切線斜率 p = ${formatNum(newP)}`);
+      }
+    }
+
+    function handlePointerUp() {
+      if (state.dragState.mode) {
+        state.dragState.mode = null;
+        canvas.style.cursor = state.dragState.hovered ? 'pointer' : 'grab';
+        updateDragHud(false);
+        renderCanvasGraph();
+      }
+    }
+
+    // Canvas Mouse & Touch Events
+    canvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+    window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+    window.addEventListener('mouseup', handlePointerUp);
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      zoomCanvas(factor);
+    }, { passive: false });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        const hit = hitTestHandle(e.touches[0].clientX, e.touches[0].clientY);
+        if (hit) e.preventDefault();
+        handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 1 && state.dragState.mode) {
+        if (state.dragState.mode !== 'pan') e.preventDefault();
+        handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', handlePointerUp);
+
+    // =========================================================================
+    // 4. OFFICIAL GEOGEBRA INTEGRATION (BI-DIRECTIONAL DRAG SYNC)
+    // =========================================================================
+    function initGeoGebraIfNeeded() {
+      if (state.ggbReady || typeof GGBApplet === 'undefined') return;
+      const wrapper = document.getElementById('ggb-element-wrapper');
+      const w = wrapper.clientWidth || 640;
+      const h = wrapper.clientHeight || 480;
+
+      const ggbParams = {
+        appName: 'graphing',
+        width: w,
+        height: h,
+        showToolBar: false,
+        showAlgebraInput: true,
+        showMenuBar: false,
+        enableRightClick: false,
+        enableLabelDrags: false,
+        showResetIcon: true,
+        language: 'zh-TW',
+        appletOnLoad: function (api) {
+          state.ggbApi = api;
+          state.ggbReady = true;
+          const msg = document.getElementById('ggb-loading-msg');
+          if (msg) msg.style.display = 'none';
+
+          // Setup draggable points I and Pa in GeoGebra
+          setupGeoGebraObjects();
+
+          // Listen for user dragging points I or Pa inside GeoGebra
+          api.registerObjectUpdateListener('I', () => {
+            if (state.isSyncingFromGgb) return;
+            state.isSyncingFromGgb = true;
+            try {
+              const newH = api.getXcoord('I');
+              const newK = api.getYcoord('I');
+              const { a, p } = state.params;
+              applyParamsProgrammatically(a, p, newH, newK, true);
+              // Update dependent GGB objects without moving I
+              api.evalCommand(`h = ${state.params.h}`);
+              api.evalCommand(`k = ${state.params.k}`);
+              api.setCoords('Pa', state.params.h + 1, state.params.a + state.params.p + state.params.k);
+            } finally {
+              state.isSyncingFromGgb = false;
+            }
+          });
+
+          api.registerObjectUpdateListener('Pa', () => {
+            if (state.isSyncingFromGgb) return;
+            state.isSyncingFromGgb = true;
+            try {
+              const py = api.getYcoord('Pa');
+              const { p, h, k } = state.params;
+              const newA = py - p - k;
+              applyParamsProgrammatically(newA, p, h, k, true);
+              api.evalCommand(`a = ${state.params.a}`);
+              // Lock Pa's x-coordinate to h + 1
+              api.setCoords('Pa', h + 1, state.params.a + p + k);
+            } finally {
+              state.isSyncingFromGgb = false;
+            }
+          });
+        }
+      };
+
+      try {
+        const applet = new GGBApplet(ggbParams, true);
+        applet.inject('ggb-applet-container');
+      } catch (err) {
+        console.warn('GeoGebra injection fallback:', err);
+      }
+    }
+
+    function setupGeoGebraObjects() {
+      if (!state.ggbReady || !state.ggbApi) return;
+      const { a, p, h, k } = state.params;
+      const api = state.ggbApi;
+      state.isSyncingFromGgb = true;
+      try {
+        api.evalCommand(`a = ${a}`);
+        api.evalCommand(`p = ${p}`);
+        api.evalCommand(`h = ${h}`);
+        api.evalCommand(`k = ${k}`);
+        api.evalCommand(`f(x) = a*(x - h)^3`);
+        api.evalCommand(`g(x) = p*(x - h) + k`);
+        api.evalCommand(`F(x) = a*(x - h)^3 + p*(x - h) + k`);
+        api.evalCommand(`I = (${h}, ${k})`);
+        api.evalCommand(`Pa = (${h + 1}, ${a + p + k})`);
+
+        api.setColor('f', 37, 99, 235);
+        api.setLineStyle('f', 1);
+        api.setColor('g', 249, 115, 22);
+        api.setLineStyle('g', 1);
+        api.setColor('F', 30, 27, 75);
+        api.setLineThickness('F', 5);
+
+        api.setColor('I', 245, 158, 11);
+        api.setPointSize('I', 7);
+        api.setFixed('I', false, true);
+
+        api.setColor('Pa', 37, 99, 235);
+        api.setPointSize('Pa', 6);
+        api.setFixed('Pa', false, true);
+      } finally {
+        state.isSyncingFromGgb = false;
+      }
+      syncGeoGebraVisibility();
+    }
+
+    function syncGeoGebraVisibility() {
+      if (!state.ggbReady || !state.ggbApi) return;
+      const api = state.ggbApi;
+      const showF = document.getElementById('chk-show-f').checked;
+      const showG = document.getElementById('chk-show-g').checked;
+      const showSum = document.getElementById('chk-show-F').checked;
+      api.setVisible('f', showF);
+      api.setVisible('g', showG);
+      api.setVisible('F', showSum);
+    }
+
+    function syncGeoGebra() {
+      if (!state.ggbReady || !state.ggbApi || state.isSyncingFromGgb) return;
+      const { a, p, h, k } = state.params;
+      const api = state.ggbApi;
+      state.isSyncingFromGgb = true;
+      try {
+        api.evalCommand(`a = ${a}`);
+        api.evalCommand(`p = ${p}`);
+        api.evalCommand(`h = ${h}`);
+        api.evalCommand(`k = ${k}`);
+        api.setCoords('I', h, k);
+        api.setCoords('Pa', h + 1, a + p + k);
+        syncGeoGebraVisibility();
+      } catch (e) {
+        console.warn('GeoGebra command sync error:', e);
+      } finally {
+        state.isSyncingFromGgb = false;
+      }
+    }
+
+    // Non-blocking toast notification
+    let toastTimer = null;
+    function showToast(message, icon = '💡') {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = message;
+      document.getElementById('toast-icon').textContent = icon;
+      banner.classList.remove('translate-y-24', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add('translate-y-24', 'opacity-0');
+      }, 3200);
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. NAVIGATION TABS
+    // -------------------------------------------------------------------------
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      if (tabName !== 'lab' && state.controlsCollapsed) {
+        toggleControlPanel();
+      }
+      ['lab', 'quiz', 'notes'].forEach(t => {
+        const panel = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`btn-tab-${t}`);
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-blue-700', 'shadow-sm', 'font-bold');
+          btn.classList.remove('text-slate-600', 'font-semibold');
+          btn.setAttribute('aria-selected', 'true');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-blue-700', 'shadow-sm', 'font-bold');
+          btn.classList.add('text-slate-600', 'font-semibold');
+          btn.setAttribute('aria-selected', 'false');
+        }
+      });
+
+      if (tabName === 'lab') {
+        resizeCanvas();
+        renderCanvasGraph();
+        resizeGeoGebraApplet();
+      } else if (tabName === 'notes') {
+        updateA4DiagnosticSummary();
+      }
+      renderAllMath(document.getElementById(`tab-${tabName}`));
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. TAB 2: 10-QUESTION INTERACTIVE QUIZ DATA & ENGINE (50/30/20 SPLIT)
+    // -------------------------------------------------------------------------
+    const quizQuestions = [
+      // --- EASY (5 Questions: 50%) ---
+      {
+        id: 'CUBIC-01',
+        difficulty: 'easy',
+        diffLabel: '基礎題',
+        points: 10,
+        type: 'single',
+        typeLabel: '單選題',
+        conceptTag: '基本圖形與a值',
+        timestamp: '00:01–04:28',
+        prompt: '關於基本三次函數 $f(x) = ax^3$（$a \\neq 0$）的圖形特徵，下列敘述何者**正確**？',
+        options: [
+          { key: 'A', text: '在原點 $(0,0)$ 附近較陡峭，遠離原點後趨於平緩' },
+          { key: 'B', text: '當 $a = 2$ 時的圖形比 $a = \\frac{1}{2}$ 時更靠近 $y$ 軸（上升或下降更快）' },
+          { key: 'C', text: '當 $a < 0$ 時，圖形會全部落在 $x$ 軸下方' },
+          { key: 'D', text: '圖形對稱於 $y$ 軸，滿足 $f(-x) = f(x)$' }
+        ],
+        answer: 'B',
+        hints: [
+          '提示 1（觀念引導）：試著比較 $x = 0.5$ 與 $x = 2$ 時，$x^3$ 的數值變化幅度；同時比較 $2x^3$ 與 $\\frac{1}{2}x^3$ 在相同 $x$ 值下的高度差異。',
+          '提示 2（關鍵判斷）：$|x| < 1$ 時 $|x|^3 < |x|$，故原點附近較扁平；而 $|a|$ 越大，相同的 $x$ 對應到的 $|y| = |a||x|^3$ 越大，圖形越向 $y$ 軸集中。'
+        ],
+        explanation: '正確答案為 **(B)**。$|a|$ 越大，函數值隨 $|x|$ 增減的速率越快，圖形越向 $y$ 軸集中。選項 (A) 剛好相反（原點附近扁平）；(C) $a<0$ 時在第二象限為正、第四象限為負；(D) $f(x)=ax^3$ 為奇函數，對稱於原點。',
+        wrongDiagnostics: {
+          'A': '注意！當 $|x|<1$（如 $x=0.1$）時，$x^3 = 0.001$ 非常小，因此原點附近反而是「扁平」的喔！',
+          'C': '當 $a < 0$ 且 $x < 0$ 時（例如 $a=-1, x=-2$），$y = -(-2)^3 = +8 > 0$，圖形在第二象限是在 $x$ 軸上方的。',
+          'D': '二次函數 $ax^2$ 才對稱於 $y$ 軸；三次函數滿足 $f(-x) = -f(x)$，是對稱於「原點」的奇函數。'
+        }
+      },
+      {
+        id: 'CUBIC-02',
+        difficulty: 'easy',
+        diffLabel: '基礎題',
+        points: 10,
+        type: 'truefalse',
+        typeLabel: '是非題',
+        conceptTag: '基本圖形與a值',
+        timestamp: '04:30–06:37',
+        prompt: '是非題：三次函數 $f(x) = -3x^3$ 在全體實數範圍內為**嚴格遞減**函數，且在實數線上**沒有**全域最大值與最小值。',
+        options: [
+          { key: 'T', text: '⭕ 正確（O）' },
+          { key: 'F', text: '❌ 錯誤（X）' }
+        ],
+        answer: 'T',
+        hints: [
+          '提示 1（觀念引導）：回想影片歸納 $f(x) = ax^3$ 的四大特徵：過原點、單調性、極值存在性、原點對稱。',
+          '提示 2（關鍵判斷）：當 $a = -3 < 0$ 時，$x$ 越大則 $x^3$ 越大，乘上 $-3$ 後函數值反而越小，且可無限延伸至 $+\\infty$ 與 $-\\infty$。'
+        ],
+        explanation: '正確答案為 **⭕ 正確（O）**。凡是 $f(x)=ax^3$ 且 $a<0$，圖形由左上向右下延伸，在全體實數上嚴格遞減，且因兩端無限延伸，不存在全域最大值與最小值。',
+        wrongDiagnostics: {
+          'F': '別把二次函數與三次函數混淆囉！三次函數兩端會分別趨向 $+\\infty$ 與 $-\\infty$，不像拋物線有頂點作為全域極值。'
+        }
+      },
+      {
+        id: 'CUBIC-03',
+        difficulty: 'easy',
+        diffLabel: '基礎題',
+        points: 10,
+        type: 'single',
+        typeLabel: '單選題',
+        conceptTag: '奇函數與疊加原理',
+        timestamp: '06:38–16:09',
+        prompt: '比較影片中介紹的兩個三次函數 $A(x) = x^3 + x$ 與 $B(x) = x^3 - x$，下列關於它們圖形的敘述何者**正確**？',
+        options: [
+          { key: 'A', text: '$A(x)$ 與 $B(x)$ 皆有波峰（局部極大）與波谷（局部極小）' },
+          { key: 'B', text: '$A(x)$ 嚴格遞增且與 $x$ 軸只有 1 個交點；$B(x)$ 有局部極值且與 $x$ 軸有 3 個交點' },
+          { key: 'C', text: '$A(x)$ 與 $x$ 軸有 3 個交點；$B(x)$ 與 $x$ 軸只有 1 個交點' },
+          { key: 'D', text: '$B(x)$ 的圖形不對稱於原點 $(0,0)$' }
+        ],
+        answer: 'B',
+        hints: [
+          '提示 1（觀念引導）：觀察 $x^3$ 與一次項 $px$ 是「同號相助」還是「異號拉扯」，也可以直接解 $A(x)=0$ 與 $B(x)=0$ 找 $x$ 軸交點。',
+          '提示 2（關鍵判斷）：$x^3 + x = x(x^2+1) = 0$ 只有實根 $x=0$；而 $x^3 - x = x(x-1)(x+1) = 0$ 有三個實根 $0, 1, -1$。'
+        ],
+        explanation: '正確答案為 **(B)**。$A(x)=x^3+x$ 中 $a=1>0, p=1>0$ 同號，全體遞增無起伏，僅交 $x$ 軸於 $(0,0)$；$B(x)=x^3-x$ 中 $a=1>0, p=-1<0$ 異號，在原點附近往下拉扯形成波峰與波谷，並交 $x$ 軸於 $(-1,0), (0,0), (1,0)$ 三點。',
+        wrongDiagnostics: {
+          'A': '$A(x) = x^3 + x$ 是兩個遞增函數相加，只會「越加越增」，不會產生波峰或波谷喔！',
+          'C': '把 $A(x)$ 和 $B(x)$ 的性質弄反了！$x^3 + x = 0$ 因為 $x^2+1 > 0$，所以只有 $x=0$ 一個實根。',
+          'D': '$B(-x) = (-x)^3 - (-x) = -x^3 + x = -B(x)$，它依然是奇函數，完全對稱於原點！'
+        }
+      },
+      {
+        id: 'CUBIC-04',
+        difficulty: 'easy',
+        diffLabel: '基礎題',
+        points: 10,
+        type: 'fill',
+        typeLabel: '填充計算題',
+        conceptTag: '對稱中心公式',
+        timestamp: '16:10–22:43',
+        prompt: '已知三次函數 $f(x) = 3x^3 - 18x^2 + 25x - 7$，則此函數圖形對稱中心的 **$x$ 座標**（即標準式中的 $h$ 值）為何？',
+        placeholder: '請輸入整數，例如：-3',
+        answer: '2',
+        hints: [
+          '提示 1（觀念引導）：回想將 $f(x) = ax^3 + bx^2 + cx + d$ 配成 $a(x-h)^3 + p(x-h) + k$ 時，二次項係數來自 $-3ah = b$。',
+          '提示 2（關鍵算式）：代入公式 $h = -\\frac{b}{3a}$，本題中 $a = 3$，$b = -18$，注意分母是 $3a$ 而非 $2a$！'
+        ],
+        explanation: '正確答案為 **$2$**。利用對稱中心公式 $h = -\\frac{b}{3a} = -\\frac{-18}{3 \\times 3} = \\frac{18}{9} = 2$。',
+        wrongDiagnostics: {
+          'default': '計算時請特別檢查：三次函數對稱中心的公式是 $h = -\\frac{b}{3a}$（分母是 $3a$，不是二次函數頂點的 $2a$），且要留意 $b = -18$ 的負號抵銷！'
+        }
+      },
+      {
+        id: 'CUBIC-05',
+        difficulty: 'easy',
+        diffLabel: '基礎題',
+        points: 10,
+        type: 'single',
+        typeLabel: '單選題',
+        conceptTag: '對稱中心公式',
+        timestamp: '16:10–22:43',
+        prompt: '若三次函數已寫成標準式 $y = 2(x - 3)^3 - 5(x - 3) + 4$，則此函數圖形的**對稱中心**座標為何？',
+        options: [
+          { key: 'A', text: '$(3, 4)$' },
+          { key: 'B', text: '$(-3, 4)$' },
+          { key: 'C', text: '$(3, -5)$' },
+          { key: 'D', text: '$(2, -5)$' }
+        ],
+        answer: 'A',
+        hints: [
+          '提示 1（觀念引導）：標準式 $y = a(x - h)^3 + p(x - h) + k$ 是由 $y = ax^3 + px$ 向右平移 $h$ 單位、向上平移 $k$ 單位而得。',
+          '提示 2（關鍵判斷）：對照 $y = 2(x - 3)^3 - 5(x - 3) + 4$ 與 $y = a(x - h)^3 + p(x - h) + k$，直接讀出 $h$ 與 $k$ 的數值。'
+        ],
+        explanation: '正確答案為 **(A) $(3, 4)$**。對照標準式 $y = a(x - h)^3 + p(x - h) + k$，可得 $h = 3, k = 4$，因此對稱中心為 $(3, 4)$。',
+        wrongDiagnostics: {
+          'B': '注意標準式中是 $(x - h)$，當括號內是 $(x - 3)$ 時，$h = +3$ 而不是 $-3$ 喔！',
+          'C': '$-5$ 是局部一次項係數 $p$（對稱中心處的切線斜率），常數項 $+4$ 才是對稱中心的 $y$ 座標 $k$！',
+          'D': '$2$ 是三次項係數 $a$，$-5$ 是一次項係數 $p$，兩者都不是對稱中心座標。'
+        }
+      },
+
+      // --- MEDIUM (3 Questions: 30%) ---
+      {
+        id: 'CUBIC-06',
+        difficulty: 'medium',
+        diffLabel: '進階題',
+        points: 10,
+        type: 'single',
+        typeLabel: '單選題',
+        conceptTag: '單調性與極值判別',
+        timestamp: '06:38–16:09',
+        prompt: '考慮三次函數 $f(x) = -2x^3 + 6x$，關於其圖形特徵的敘述，下列何者**正確**？',
+        options: [
+          { key: 'A', text: '當 $x$ 從負無窮大遞增至正無窮大時，圖形「先降 $\\rightarrow$ 波谷 $\\rightarrow$ 升 $\\rightarrow$ 波峰 $\\rightarrow$ 降」，且與 $x$ 軸交於 3 點' },
+          { key: 'B', text: '當 $x$ 從負無窮大遞增至正無窮大時，圖形「先升 $\\rightarrow$ 波峰 $\\rightarrow$ 降 $\\rightarrow$ 波谷 $\\rightarrow$ 升」，且與 $x$ 軸交於 3 點' },
+          { key: 'C', text: '在全體實數上嚴格遞減，與 $x$ 軸僅交於原點 $(0,0)$' },
+          { key: 'D', text: '在全體實數上嚴格遞增，與 $x$ 軸僅交於原點 $(0,0)$' }
+        ],
+        answer: 'A',
+        hints: [
+          '提示 1（觀念引導）：將 $f(x)$ 看成 $-2x^3$ 與 $+6x$ 的疊加（屬於影片中的 $D(x) = -x^3 + x$ 類型），先判斷原點處的斜率正負與左右兩端走向。',
+          '提示 2（關鍵算式）：$a = -2 < 0$ 代表最左端從 $+\\infty$ 下降、最右端往 $-\\infty$ 下降；但原點處切線斜率 $p = +6 > 0$（向上爬升），因此必須「先降到波谷，再往上爬過原點到波峰，最後再下降」。'
+        ],
+        explanation: '正確答案為 **(A)**。因 $a = -2 < 0$ 且 $p = 6 > 0$（$ap < 0$ 異號拉扯），圖形走勢為「先降 $\\rightarrow$ 波谷 $\\rightarrow$ 升 $\\rightarrow$ 波峰 $\\rightarrow$ 降」；令 $-2x^3 + 6x = -2x(x^2 - 3) = 0$，可得 $x = 0, \\pm\\sqrt{3}$ 共 3 個交點。',
+        wrongDiagnostics: {
+          'B': '「先升 $\\rightarrow$ 波峰 $\\rightarrow$ 降 $\\rightarrow$ 波谷 $\\rightarrow$ 升」是 $a > 0, p < 0$ 的情形，本題領導係數 $a = -2 < 0$，最左端是由高處往下降喔！',
+          'C': '若一次項是 $-6x$ 才會嚴格遞減；本題一次項為 $+6x > 0$，在原點附近會把圖形往上推升而產生波谷與波峰。',
+          'D': '領導係數 $a = -2 < 0$，當 $x$ 很大時函數值會趨近 $-\\infty$，不可能全體遞增。'
+        }
+      },
+      {
+        id: 'CUBIC-07',
+        difficulty: 'medium',
+        diffLabel: '進階題',
+        points: 10,
+        type: 'single',
+        typeLabel: '單選題',
+        conceptTag: '單調性與極值判別',
+        timestamp: '16:10–22:43',
+        prompt: '已知三次函數 $f(x) = a(x - 2)^3 + p(x - 2) + 5$ 的圖形在全體實數上**嚴格遞增**（沒有波峰與波谷），且在對稱中心 $(2, 5)$ 附近的切線斜率為 $3$，則下列敘述何者**正確**？',
+        options: [
+          { key: 'A', text: '$a > 0$ 且 $p = 3$' },
+          { key: 'B', text: '$a < 0$ 且 $p = 3$' },
+          { key: 'C', text: '$a > 0$ 且 $p = -3$' },
+          { key: 'D', text: '$a$ 可正可負，只要 $p = 3$ 即可' }
+        ],
+        answer: 'A',
+        hints: [
+          '提示 1（觀念引導）：標準式 $y = a(x-h)^3 + p(x-h) + k$ 在對稱中心 $(h, k)$ 處的一次近似直線為 $y = p(x-h) + k$，因此 $p$ 就是該點切線斜率。',
+          '提示 2（關鍵判斷）：題目給定圖形「嚴格遞增」，代表當 $x \\to +\\infty$ 時 $y \\to +\\infty$，由此可唯一確定 $a$ 的正負號。'
+        ],
+        explanation: '正確答案為 **(A)**。在對稱中心 $(2, 5)$ 處的切線斜率即為一次項係數 $p = 3$；又函數在全體實數嚴格遞增，必須領導係數 $a > 0$（此時 $a>0, p=3>0$ 恰滿足全體嚴格遞增）。',
+        wrongDiagnostics: {
+          'B': '若 $a < 0$ 且 $p = 3 > 0$，圖形會在遠離中心處往 $-\\infty$ 下降，並產生波谷與波峰，不是嚴格遞增喔！',
+          'C': '若 $p = -3 < 0$，對稱中心處的斜率為負，圖形在中心附近會往下掉，必定出現波峰與波谷。',
+          'D': '三次函數的整體走向由領導係數 $a$ 決定，嚴格遞增必須保證 $a > 0$。'
+        }
+      },
+      {
+        id: 'CUBIC-08',
+        difficulty: 'medium',
+        diffLabel: '進階題',
+        points: 10,
+        type: 'fill',
+        typeLabel: '填充計算題',
+        conceptTag: '連續綜合除法與泰勒展開',
+        timestamp: '22:44–28:07',
+        prompt: '仿照影片例題，若將三次函數 $f(x) = x^3 - 6x^2 + 8x + 5$ 改寫為標準式 $f(x) = a(x - h)^3 + p(x - h) + k$，請求出 **$h + p + k$** 的值。',
+        placeholder: '請輸入整數，例如：-2',
+        answer: '3',
+        hints: [
+          '提示 1（觀念引導）：先用公式 $h = -\\frac{b}{3a}$ 求出對稱中心 $x$ 座標，再利用連續綜合除法或直接代入求係數。',
+          '提示 2（關鍵算式）：$h = -\\frac{-6}{3(1)} = 2$。以 $x = 2$ 做連續綜合除法（係數 $1, -6, 8, 5$）：第一次餘數得 $k = f(2) = 8 - 24 + 16 + 5 = 5$；再繼續除一次求 $p$ 值。'
+        ],
+        explanation: '正確答案為 **$3$**。<br>1. $h = -\\frac{-6}{3 \\times 1} = 2$。<br>2. 對係數 $1, -6, 8, 5$ 以 $2$ 做連續綜合除法：<br>• 第一次：$1, -4, 0$，餘數 $k = 5$；<br>• 第二次：$1, -2$，餘數 $p = -4$；<br>• 第三次：商 $1$，餘數 $0$。<br>故 $f(x) = (x-2)^3 - 4(x-2) + 5$，因此 $h + p + k = 2 + (-4) + 5 = 3$。',
+        wrongDiagnostics: {
+          'default': '請分三步核對：(1) $h = -\\frac{-6}{3} = 2$；(2) $k = f(2) = 2^3 - 6(2^2) + 8(2) + 5 = 5$；(3) 用綜合除法除 $(x-2)$ 兩次可得 $p = -4$，最後將 $h+p+k$ 相加！'
+        }
+      },
+
+      // --- HARD (2 Questions: 20%) ---
+      {
+        id: 'CUBIC-09',
+        difficulty: 'hard',
+        diffLabel: '挑戰題',
+        points: 10,
+        type: 'multi',
+        typeLabel: '多選題（全對才給分）',
+        conceptTag: '對稱中心公式',
+        timestamp: '16:10–28:07',
+        prompt: '【多選題】設三次函數 $f(x) = x^3 - 3x^2 + 4x + 1$，關於此函數的性質，下列哪些選項是**正確**的？（請勾選所有正確選項）',
+        options: [
+          { key: 'A', text: '圖形的對稱中心為 $(1, 3)$' },
+          { key: 'B', text: '改寫為標準式後為 $f(x) = (x - 1)^3 + (x - 1) + 3$' },
+          { key: 'C', text: '圖形具有波峰（局部極大值）與波谷（局部極小值）' },
+          { key: 'D', text: '對任意實數 $t$，皆滿足 $f(1 + t) + f(1 - t) = 6$' }
+        ],
+        answer: ['A', 'B', 'D'],
+        hints: [
+          '提示 1（觀念引導）：先求 $h = -\\frac{b}{3a}$，再將 $f(x)$ 表為 $(x-h)$ 的泰勒多項式，檢查一次項係數 $p$ 的正負號以判斷是否有極值。',
+          '提示 2（關鍵算式）：$h = -\\frac{-3}{3(1)} = 1$，$k = f(1) = 1 - 3 + 4 + 1 = 3$。利用綜合除法可求得 $p = 1 > 0$。對稱中心為 $(h, k)$ 時，中心對稱公式為 $f(h+t)+f(h-t)=2k$。'
+        ],
+        explanation: '正確答案為 **(A)(B)(D)**。<br>• **(A) 正確**：$h = -\\frac{-3}{3} = 1$，$k = f(1) = 3$，對稱中心為 $(1, 3)$。<br>• **(B) 正確**：以 $x=1$ 連續綜合除法得 $f(x) = (x-1)^3 + (x-1) + 3$（展開驗證：$x^3-3x^2+3x-1+x-1+3 = x^3-3x^2+4x+1$）。<br>• **(C) 錯誤**：因 $a = 1 > 0$ 且 $p = 1 > 0$（同號），全體實數嚴格遞增，無波峰波谷。<br>• **(D) 正確**：因對稱中心為 $(1, 3)$，故 $f(1+t)+f(1-t) = 2 \\times 3 = 6$。',
+        wrongDiagnostics: {
+          'default': '請同時檢查標準式 $f(x) = (x-1)^3 + (x-1) + 3$ 中的一次項係數 $p=1>0$（代表嚴格遞增無極值），以及點對稱性質 $f(h+t)+f(h-t)=2k$。'
+        }
+      },
+      {
+        id: 'CUBIC-10',
+        difficulty: 'hard',
+        diffLabel: '挑戰題',
+        points: 10,
+        type: 'single',
+        typeLabel: '單選題',
+        conceptTag: '連續綜合除法與泰勒展開',
+        timestamp: '22:44–28:07',
+        prompt: '已知三次多項式 $f(x) = 2x^3 - 12x^2 + 21x - 7$，利用在對稱中心 $x = h$ 處的泰勒展開式（標準式），求 $f(2.01)$ 的近似值（四捨五入至小數點後第二位）為何？',
+        options: [
+          { key: 'A', text: '$2.97$' },
+          { key: 'B', text: '$3.03$' },
+          { key: 'C', text: '$3.00$' },
+          { key: 'D', text: '$2.94$' }
+        ],
+        answer: 'A',
+        hints: [
+          '提示 1（觀念引導）：先找出對稱中心 $h = -\\frac{b}{3a}$，恰好會發現 $2.01$ 非常靠近 $h$！此時 $(2.01 - h)^3 = (0.01)^3 = 0.000001$ 可忽略，直接用一次近似 $y \\approx p(x-h)+k$ 估算。',
+          '提示 2（關鍵算式）：$h = -\\frac{-12}{3 \\times 2} = 2$。用連續綜合除法將 $f(x)$ 化為 $2(x-2)^3 + p(x-2) + k$，算出 $p = -3, k = 3$，再代入 $x = 2.01$。'
+        ],
+        explanation: '正確答案為 **(A) $2.97$**。<br>1. 求對稱中心：$h = -\\frac{-12}{3 \\times 2} = 2$。<br>2. 連續綜合除法（係數 $2, -12, 21, -7$ 除以 $x-2$）：<br>• 第一次餘數 $k = f(2) = 16 - 48 + 42 - 7 = 3$；<br>• 第二次餘數 $p = -3$。<br>故 $f(x) = 2(x-2)^3 - 3(x-2) + 3$。<br>3. 代入 $x = 2.01$：$f(2.01) = 2(0.01)^3 - 3(0.01) + 3 = 0.000002 - 0.03 + 3 \\approx 2.97$。',
+        wrongDiagnostics: {
+          'B': '符號差一點點！在 $x = 2$ 處的一次項係數 $p = -3$（負斜率），所以 $x = 2.01$ 時會比 $k = 3$ 減少 $3 \\times 0.01 = 0.03$，而不是增加喔！',
+          'C': '忽略了一階項 $-3(x-2)$ 的變化量囉！雖然 $(0.01)^3$ 可忽略，但 $-3 \\times 0.01 = -0.03$ 會影響到小數點後第二位。',
+          'D': '檢查一下係數 $p$ 的數值：第二次綜合除法時，$2 \\times 2 + (-8) = -4$，$(-4) \\times 2 + 5 = -3$，所以 $p = -3$ 而非 $-6$。'
+        }
+      }
+    ];
+
+    function initQuiz() {
+      quizQuestions.forEach(q => {
+        if (!state.quizProgress[q.id]) {
+          state.quizProgress[q.id] = {
+            answered: false,
+            isCorrect: false,
+            userAnswer: q.type === 'multi' ? [] : '',
+            hintsRevealed: 0,
+            attempts: 0
+          };
+        }
+      });
+      renderQuizList();
+    }
+
+    function filterQuiz(diff) {
+      state.quizFilter = diff;
+      ['all', 'easy', 'medium', 'hard'].forEach(f => {
+        const btn = document.getElementById(`filter-${f}`);
+        if (f === diff) {
+          btn.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-white';
+        } else {
+          btn.className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200';
+        }
+      });
+      renderQuizList();
+    }
+
+    // Visual example configurations for each quiz question feedback
+    const quizVisualConfigs = {
+      'CUBIC-01': {
+        curves: [
+          { a: 2, p: 0, h: 0, k: 0, color: '#2563eb', dashed: false, label: 'y = 2x³（較陡峭）' },
+          { a: 0.5, p: 0, h: 0, k: 0, color: '#f97316', dashed: true, label: 'y = ½x³（較平緩）' }
+        ],
+        xRange: [-2.4, 2.4],
+        yRange: [-5, 5],
+        caption: '圖形範例比較：|a| 越大（藍線 a=2），曲線越向 y 軸集中；原點 (0,0) 附近皆呈扁平對稱。',
+        labPreset: { a: 2, p: 0, h: 0, k: 0 }
+      },
+      'CUBIC-02': {
+        curves: [
+          { a: -3, p: 0, h: 0, k: 0, color: '#4f46e5', dashed: false, label: 'f(x) = -3x³' }
+        ],
+        xRange: [-2.2, 2.2],
+        yRange: [-6, 6],
+        caption: '圖形範例：a = -3 < 0 時，曲線由左上向右下嚴格遞減，兩端無限延伸無全域極值。',
+        labPreset: { a: -3, p: 0, h: 0, k: 0 }
+      },
+      'CUBIC-03': {
+        curves: [
+          { a: 1, p: 1, h: 0, k: 0, color: '#2563eb', dashed: true, label: 'A(x) = x³ + x（1交點）' },
+          { a: 1, p: -1, h: 0, k: 0, color: '#d97706', dashed: false, label: 'B(x) = x³ - x（3交點）' }
+        ],
+        xRange: [-2.2, 2.2],
+        yRange: [-3, 3],
+        caption: '圖形範例對照：A(x)=x³+x 嚴格遞增僅交 x 軸於原點；B(x)=x³-x 具波峰波谷且交 x 軸於 (-1,0), (0,0), (1,0)。',
+        labPreset: { a: 1, p: -1, h: 0, k: 0 }
+      },
+      'CUBIC-04': {
+        curves: [
+          { a: 3, p: -11, h: 2, k: -13, color: '#1e1b4b', dashed: false, label: 'f(x) = 3(x-2)³ - 11(x-2) - 13' }
+        ],
+        xRange: [-1, 5],
+        yRange: [-35, 10],
+        caption: '圖形範例：對稱中心位於 I(2, -13)，整條曲線以此點為中心點對稱，故 h = 2。',
+        labPreset: { a: 3, p: -5, h: 2, k: -4 }
+      },
+      'CUBIC-05': {
+        curves: [
+          { a: 2, p: -5, h: 3, k: 4, color: '#1e1b4b', dashed: false, label: 'y = 2(x-3)³ - 5(x-3) + 4' },
+          { a: 0, p: -5, h: 3, k: 4, color: '#f97316', dashed: true, label: '中心切線 y = -5(x-3) + 4' }
+        ],
+        xRange: [0, 6],
+        yRange: [-6, 14],
+        caption: '圖形範例：標準式直接讀出對稱中心 I(3, 4)，橘色虛線為過 I 點、斜率 p = -5 的切線。',
+        labPreset: { a: 2, p: -5, h: 3, k: 4 }
+      },
+      'CUBIC-06': {
+        curves: [
+          { a: -2, p: 6, h: 0, k: 0, color: '#e11d48', dashed: false, label: 'f(x) = -2x³ + 6x' },
+          { a: 0, p: 6, h: 0, k: 0, color: '#f97316', dashed: true, label: '原點切線 y = 6x' }
+        ],
+        xRange: [-2.6, 2.6],
+        yRange: [-6, 6],
+        caption: '圖形範例：a = -2 < 0 且 p = 6 > 0，走勢為「先降 → 波谷(-1,-4) → 升 → 波峰(1,4) → 降」，交 x 軸於 3 點。',
+        labPreset: { a: -2, p: 5, h: 0, k: 0 }
+      },
+      'CUBIC-07': {
+        curves: [
+          { a: 1, p: 3, h: 2, k: 5, color: '#1e1b4b', dashed: false, label: 'f(x) = a(x-2)³ + 3(x-2) + 5 (a>0)' },
+          { a: 0, p: 3, h: 2, k: 5, color: '#f97316', dashed: true, label: '中心切線 y = 3(x-2) + 5' }
+        ],
+        xRange: [-0.5, 4.5],
+        yRange: [-4, 14],
+        caption: '圖形範例：對稱中心 I(2, 5) 處切線斜率 p = 3 > 0，搭配 a > 0 使整條曲線嚴格遞增無波峰波谷。',
+        labPreset: { a: 1, p: 3, h: 2, k: 5 }
+      },
+      'CUBIC-08': {
+        curves: [
+          { a: 1, p: -4, h: 2, k: 5, color: '#1e1b4b', dashed: false, label: 'f(x) = (x-2)³ - 4(x-2) + 5' },
+          { a: 0, p: -4, h: 2, k: 5, color: '#f97316', dashed: true, label: '中心切線 y = -4(x-2) + 5' }
+        ],
+        xRange: [-1, 5],
+        yRange: [-4, 14],
+        caption: '圖形範例：對稱中心為 I(2, 5)，中心切線斜率 p = -4（產生波峰與波谷），故 h + p + k = 2 - 4 + 5 = 3。',
+        labPreset: { a: 1, p: -4, h: 2, k: 5 }
+      },
+      'CUBIC-09': {
+        curves: [
+          { a: 1, p: 1, h: 1, k: 3, color: '#1e1b4b', dashed: false, label: 'f(x) = (x-1)³ + (x-1) + 3' },
+          { a: 0, p: 1, h: 1, k: 3, color: '#f97316', dashed: true, label: '中心切線 y = (x-1) + 3' }
+        ],
+        xRange: [-1.5, 3.5],
+        yRange: [-4, 10],
+        caption: '圖形範例：對稱中心 I(1, 3)，因 a = 1 > 0 且 p = 1 > 0，曲線嚴格遞增無極值，且對稱點高度平均恆為 3。',
+        labPreset: { a: 1, p: 1, h: 1, k: 3 }
+      },
+      'CUBIC-10': {
+        curves: [
+          { a: 2, p: -3, h: 2, k: 3, color: '#1e1b4b', dashed: false, label: 'f(x) = 2(x-2)³ - 3(x-2) + 3' },
+          { a: 0, p: -3, h: 2, k: 3, color: '#f97316', dashed: true, label: '一次近似直線 y = -3(x-2) + 3' }
+        ],
+        xRange: [0, 4],
+        yRange: [-4, 10],
+        caption: '圖形範例：在對稱中心 I(2, 3) 附近，三次曲線與橘色一次近似切線 y = -3(x-2)+3 高度貼合，代入 x=2.01 得 2.97。',
+        labPreset: { a: 2, p: -3, h: 2, k: 3 }
+      }
+    };
+
+    function buildQuizVisualExampleHtml(qId) {
+      const cfg = quizVisualConfigs[qId];
+      if (!cfg) return '';
+
+      const W = 420;
+      const H = 205;
+      const padL = 34;
+      const padR = 16;
+      const padT = 16;
+      const padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const [xMin, xMax] = cfg.xRange;
+      const [yMin, yMax] = cfg.yRange;
+      const toSvgX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toSvgY = (y) => padT + ((yMax - y) / (yMax - yMin)) * plotH;
+
+      // Grid & Axes
+      let gridSvg = '';
+      const xStep = (xMax - xMin) > 6 ? 2 : 1;
+      for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx += xStep) {
+        const sx = toSvgX(gx);
+        const isAxis = gx === 0;
+        gridSvg += `<line x1="${sx.toFixed(1)}" y1="${padT}" x2="${sx.toFixed(1)}" y2="${H - padB}" stroke="${isAxis ? '#475569' : '#e2e8f0'}" stroke-width="${isAxis ? 1.5 : 1}" />`;
+        gridSvg += `<text x="${sx.toFixed(1)}" y="${H - 8}" font-size="9" fill="#64748b" text-anchor="middle" font-family="monospace">${gx}</text>`;
+      }
+
+      const ySpan = yMax - yMin;
+      const yStep = ySpan > 25 ? 10 : (ySpan > 12 ? 5 : 2);
+      for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= Math.floor(yMax); gy += yStep) {
+        const sy = toSvgY(gy);
+        const isAxis = gy === 0;
+        gridSvg += `<line x1="${padL}" y1="${sy.toFixed(1)}" x2="${W - padR}" y2="${sy.toFixed(1)}" stroke="${isAxis ? '#475569' : '#e2e8f0'}" stroke-width="${isAxis ? 1.5 : 1}" />`;
+        if (gy !== 0) {
+          gridSvg += `<text x="${padL - 5}" y="${(sy + 3).toFixed(1)}" font-size="9" fill="#64748b" text-anchor="end" font-family="monospace">${gy}</text>`;
+        }
+      }
+
+      // Curves & Key Points
+      let curvesSvg = '';
+      let pointsSvg = '';
+      let legendHtml = '';
+
+      cfg.curves.forEach((c) => {
+        let pts = [];
+        const samples = 90;
+        for (let i = 0; i <= samples; i++) {
+          const x = xMin + (i / samples) * (xMax - xMin);
+          const y = c.a * Math.pow(x - c.h, 3) + c.p * (x - c.h) + c.k;
+          if (y >= yMin - (yMax - yMin) * 0.25 && y <= yMax + (yMax - yMin) * 0.25) {
+            pts.push(`${toSvgX(x).toFixed(1)},${toSvgY(y).toFixed(1)}`);
+          } else if (pts.length > 1) {
+            curvesSvg += `<polyline fill="none" stroke="${c.color}" stroke-width="${c.dashed ? 1.8 : 2.6}" ${c.dashed ? 'stroke-dasharray="5,4"' : ''} points="${pts.join(' ')}" />`;
+            pts = [];
+          } else {
+            pts = [];
+          }
+        }
+        if (pts.length > 1) {
+          curvesSvg += `<polyline fill="none" stroke="${c.color}" stroke-width="${c.dashed ? 1.8 : 2.6}" ${c.dashed ? 'stroke-dasharray="5,4"' : ''} points="${pts.join(' ')}" />`;
+        }
+
+        // Mark Symmetry Center I(h, k) on primary cubic curve
+        if (c.a !== 0) {
+          const cx = toSvgX(c.h);
+          const cy = toSvgY(c.k);
+          if (cx >= padL && cx <= W - padR && cy >= padT && cy <= H - padB) {
+            pointsSvg += `
+              <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5" />
+              <text x="${(cx + 7).toFixed(1)}" y="${(cy - 6).toFixed(1)}" font-size="10" font-weight="bold" fill="#b45309">I(${c.h},${c.k})</text>
+            `;
+          }
+          // Mark local extrema if a*p < 0
+          if (c.a * c.p < 0) {
+            const dx = Math.sqrt(-c.p / (3 * c.a));
+            [c.h - dx, c.h + dx].forEach((ex) => {
+              const ey = c.a * Math.pow(ex - c.h, 3) + c.p * (ex - c.h) + c.k;
+              const esx = toSvgX(ex);
+              const esy = toSvgY(ey);
+              if (esx >= padL && esx <= W - padR && esy >= padT && esy <= H - padB) {
+                pointsSvg += `<circle cx="${esx.toFixed(1)}" cy="${esy.toFixed(1)}" r="3.5" fill="#059669" stroke="#ffffff" stroke-width="1.2" />`;
+              }
+            });
+          }
+        }
+
+        legendHtml += `
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
+            <span class="w-3.5 inline-block border-t-2 ${c.dashed ? 'border-dashed' : ''}" style="border-color:${c.color}"></span>
+            <span>${c.label}</span>
+          </span>
+        `;
+      });
+
+      const preset = cfg.labPreset;
+      return `
+        <div class="mt-3 bg-white rounded-xl border border-slate-200/90 p-3 shadow-2xs">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <span>📈</span>
+              <span>函數圖形視覺範例對照</span>
+            </div>
+            <button type="button" onclick="openLabWithPreset(${preset.a}, ${preset.p}, ${preset.h}, ${preset.k})"
+              class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition flex items-center gap-1">
+              <span>📐</span>
+              <span>載入至互動實驗室操作</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+            <div class="md:col-span-7 bg-slate-50 rounded-lg border border-slate-200/80 overflow-hidden">
+              <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block">
+                <defs>
+                  <clipPath id="clip-${qId}">
+                    <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" />
+                  </clipPath>
+                </defs>
+                ${gridSvg}
+                <g clip-path="url(#clip-${qId})">
+                  ${curvesSvg}
+                  ${pointsSvg}
+                </g>
+              </svg>
+            </div>
+            <div class="md:col-span-5 space-y-2 text-xs text-slate-700">
+              <div class="flex flex-wrap gap-1.5">${legendHtml}</div>
+              <p class="leading-relaxed text-slate-600 bg-slate-50 p-2 rounded-lg border border-slate-100">${cfg.caption}</p>
+              <div class="flex items-center gap-3 text-[11px] text-slate-500">
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block"></span>對稱中心 I(h,k)</span>
+                <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>波峰／波谷</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function openLabWithPreset(a, p, h, k) {
+      switchTab('lab');
+      applyPreset(a, p, h, k);
+      showToast('已將本題函數圖形載入互動實驗室，可拖曳控點觀察變化！', '📐');
+    }
+
+    function renderQuizList() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = '';
+
+      const filtered = quizQuestions.filter(q => {
+        if (state.quizFilter === 'all') return true;
+        if (state.quizFilter === 'wrong') {
+          const p = state.quizProgress[q.id];
+          return p.answered && !p.isCorrect;
+        }
+        return q.difficulty === state.quizFilter;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200">
+            <div class="text-3xl mb-2">🎉</div>
+            <p class="font-bold text-slate-800">目前篩選條件下沒有題目！</p>
+            <button onclick="filterQuiz('all')" class="mt-3 px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">顯示全部題目</button>
+          </div>
+        `;
+        return;
+      }
+
+      filtered.forEach((q, idx) => {
+        const prog = state.quizProgress[q.id];
+        const diffBadgeColor =
+          q.difficulty === 'easy' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' :
+          q.difficulty === 'medium' ? 'bg-amber-50 text-amber-700 border-amber-200' :
+          'bg-rose-50 text-rose-700 border-rose-200';
+
+        const cardBorder = prog.answered
+          ? (prog.isCorrect ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-rose-300 ring-1 ring-rose-200')
+          : 'border-slate-200';
+
+        let inputAreaHtml = '';
+        if (q.type === 'single' || q.type === 'truefalse') {
+          inputAreaHtml = `<div class="grid grid-cols-1 ${q.type === 'truefalse' ? 'sm:grid-cols-2' : ''} gap-2.5 mt-3">
+            ${q.options.map(opt => {
+              const selected = prog.userAnswer === opt.key;
+              let optStyle = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
+              if (selected && !prog.answered) {
+                optStyle = 'border-blue-600 bg-blue-50/70 text-blue-900 ring-1 ring-blue-500';
+              } else if (prog.answered) {
+                if (opt.key === q.answer) {
+                  optStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                } else if (selected && opt.key !== q.answer) {
+                  optStyle = 'border-rose-500 bg-rose-50 text-rose-950';
+                }
+              }
+              return `
+                <button type="button" onclick="selectSingleOption('${q.id}', '${opt.key}')"
+                  class="w-full text-left p-3 rounded-xl border transition flex items-start gap-3 ${optStyle}">
+                  <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">
+                    ${opt.key}
+                  </span>
+                  <span class="text-sm leading-relaxed pt-0.5">${opt.text}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>`;
+        } else if (q.type === 'multi') {
+          inputAreaHtml = `<div class="grid grid-cols-1 gap-2.5 mt-3">
+            ${q.options.map(opt => {
+              const selected = Array.isArray(prog.userAnswer) && prog.userAnswer.includes(opt.key);
+              const isRightOpt = q.answer.includes(opt.key);
+              let optStyle = 'border-slate-200 bg-white hover:bg-slate-50 text-slate-800';
+              if (selected && !prog.answered) {
+                optStyle = 'border-blue-600 bg-blue-50/70 text-blue-900 ring-1 ring-blue-500';
+              } else if (prog.answered) {
+                if (isRightOpt) {
+                  optStyle = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                } else if (selected && !isRightOpt) {
+                  optStyle = 'border-rose-500 bg-rose-50 text-rose-950';
+                }
+              }
+              return `
+                <button type="button" onclick="toggleMultiOption('${q.id}', '${opt.key}')"
+                  class="w-full text-left p-3 rounded-xl border transition flex items-start gap-3 ${optStyle}">
+                  <span class="w-6 h-6 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 ${selected ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-700'}">
+                    ${selected ? '✓' : opt.key}
+                  </span>
+                  <span class="text-sm leading-relaxed pt-0.5">${opt.text}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>`;
+        } else if (q.type === 'fill') {
+          inputAreaHtml = `
+            <div class="mt-3 flex flex-col sm:flex-row gap-2.5">
+              <input type="text" id="input-${q.id}" value="${prog.userAnswer || ''}"
+                oninput="updateFillInput('${q.id}', this.value)"
+                onkeydown="if(event.key==='Enter') submitQuestion('${q.id}')"
+                placeholder="${q.placeholder}"
+                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-200 outline-none text-sm font-mono bg-slate-50 focus:bg-white transition" />
+            </div>
+          `;
+        }
+
+        // Hints Section
+        let hintsHtml = '';
+        if (prog.hintsRevealed > 0) {
+          hintsHtml = `<div class="mt-3 space-y-2">`;
+          for (let h = 0; h < prog.hintsRevealed; h++) {
+            hintsHtml += `
+              <div class="p-3 rounded-xl bg-amber-50/90 border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed">
+                ${q.hints[h]}
+              </div>
+            `;
+          }
+          hintsHtml += `</div>`;
+        }
+
+        // Feedback / Diagnostic Box (with Visual Graph Example)
+        let feedbackHtml = '';
+        if (prog.answered) {
+          const visualExampleHtml = buildQuizVisualExampleHtml(q.id);
+          if (prog.isCorrect) {
+            const hintBonusNote = prog.hintsRevealed > 0
+              ? '（善用提示一步步推導成功，觀念很紮實！）'
+              : (prog.attempts > 1 ? '（修正錯誤後成功答對，非常棒！）' : '（一次作答完全正確！）');
+            feedbackHtml = `
+              <div class="mt-4 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-1.5">
+                <div class="font-bold text-sm flex items-center gap-2">
+                  <span>✅ 答對了！獲得 ${q.points} 分</span>
+                  <span class="text-xs font-normal text-emerald-700">${hintBonusNote}</span>
+                </div>
+                <div class="text-xs sm:text-sm leading-relaxed text-emerald-900 pt-1 border-t border-emerald-200/70">
+                  ${q.explanation}
+                </div>
+                ${visualExampleHtml}
+              </div>
+            `;
+          } else {
+            const specificDiag = (q.wrongDiagnostics && q.wrongDiagnostics[prog.userAnswer])
+              ? q.wrongDiagnostics[prog.userAnswer]
+              : (q.wrongDiagnostics && q.wrongDiagnostics.default ? q.wrongDiagnostics.default : '');
+            feedbackHtml = `
+              <div class="mt-4 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-950 space-y-2">
+                <div class="font-bold text-sm flex items-center gap-2">
+                  <span>❌ 再檢查看看喔！</span>
+                </div>
+                ${specificDiag ? `<div class="text-xs sm:text-sm font-medium text-rose-800 bg-white/80 p-2.5 rounded-lg border border-rose-200">💡 <strong>錯誤診斷：</strong>${specificDiag}</div>` : ''}
+                <div class="text-xs sm:text-sm leading-relaxed text-rose-900 pt-1">
+                  <strong>完整解析：</strong>${q.explanation}
+                </div>
+                ${visualExampleHtml}
+              </div>
+            `;
+          }
+        }
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-4 sm:p-6 border shadow-xs transition ${cardBorder}`;
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-900 text-white">${q.id}</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${diffBadgeColor}">${q.diffLabel}（${q.points}分）</span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${q.typeLabel}</span>
+              <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700">#${q.conceptTag}</span>
+            </div>
+            <a href="https://youtu.be/6yvQwhVphpw" target="_blank" rel="noopener noreferrer"
+               class="text-xs text-slate-500 hover:text-rose-600 font-medium flex items-center gap-1 transition">
+              <span>▶ 影片對照 ${q.timestamp}</span>
+            </a>
+          </div>
+
+          <div class="mt-3.5 text-sm sm:text-base font-medium text-slate-900 leading-relaxed">
+            ${q.prompt}
+          </div>
+
+          ${inputAreaHtml}
+          ${hintsHtml}
+
+          <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="revealNextHint('${q.id}')"
+                ${prog.hintsRevealed >= q.hints.length ? 'disabled' : ''}
+                class="px-3.5 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${
+                  prog.hintsRevealed >= q.hints.length
+                    ? 'bg-slate-50 text-slate-400 border-slate-200 cursor-not-allowed'
+                    : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                }">
+                <span>💡</span>
+                <span>${prog.hintsRevealed === 0 ? '提示 1：觀念引導' : (prog.hintsRevealed === 1 ? '提示 2：關鍵算式' : '已顯示全部提示')}</span>
+              </button>
+            </div>
+
+            <button type="button" onclick="submitQuestion('${q.id}')"
+              class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold shadow-xs transition">
+              ${prog.answered ? '重新送出答案' : '送出答案'}
+            </button>
+          </div>
+
+          ${feedbackHtml}
+        `;
+        container.appendChild(card);
+      });
+
+      renderMath(container);
+      updateQuizStats();
+    }
+
+    function selectSingleOption(qId, key) {
+      state.quizProgress[qId].userAnswer = key;
+      renderQuizList();
+    }
+
+    function toggleMultiOption(qId, key) {
+      const current = state.quizProgress[qId].userAnswer || [];
+      if (current.includes(key)) {
+        state.quizProgress[qId].userAnswer = current.filter(k => k !== key);
+      } else {
+        state.quizProgress[qId].userAnswer = [...current, key].sort();
+      }
+      renderQuizList();
+    }
+
+    function updateFillInput(qId, val) {
+      state.quizProgress[qId].userAnswer = val;
+    }
+
+    function revealNextHint(qId) {
+      const q = quizQuestions.find(item => item.id === qId);
+      const prog = state.quizProgress[qId];
+      if (prog.hintsRevealed < q.hints.length) {
+        prog.hintsRevealed += 1;
+        renderQuizList();
+      }
+    }
+
+    function normalizeNumberAnswer(str) {
+      if (typeof str !== 'string') return '';
+      // Convert full-width ASCII variants (digits, signs, decimal point) to half-width
+      const halfWidth = str.replace(/[\uFF01-\uFF5E]/g, (ch) =>
+        String.fromCharCode(ch.charCodeAt(0) - 0xFEE0)
+      );
+      return halfWidth
+        .replace(/[−–—﹣]/g, '-')
+        .replace(/[＋﹢]/g, '+')
+        .replace(/[．。]/g, '.')
+        .trim()
+        .replace(/\s+/g, '')
+        .replace(/^\+/, '');
+    }
+
+    function submitQuestion(qId) {
+      const q = quizQuestions.find(item => item.id === qId);
+      const prog = state.quizProgress[qId];
+
+      if (q.type === 'fill') {
+        const inputEl = document.getElementById(`input-${qId}`);
+        if (inputEl) prog.userAnswer = inputEl.value;
+      }
+
+      // Validate non-empty answer
+      if (
+        (q.type === 'single' || q.type === 'truefalse') && !prog.userAnswer ||
+        (q.type === 'multi' && (!Array.isArray(prog.userAnswer) || prog.userAnswer.length === 0)) ||
+        (q.type === 'fill' && !normalizeNumberAnswer(prog.userAnswer))
+      ) {
+        showToast('請先選擇或輸入您的答案再送出喔！', '⚠️');
+        return;
+      }
+
+      prog.attempts += 1;
+      prog.answered = true;
+
+      if (q.type === 'multi') {
+        const sortedUser = [...prog.userAnswer].sort().join(',');
+        const sortedAns = [...q.answer].sort().join(',');
+        prog.isCorrect = sortedUser === sortedAns;
+      } else if (q.type === 'fill') {
+        const normUser = normalizeNumberAnswer(prog.userAnswer);
+        const normAns = normalizeNumberAnswer(q.answer);
+        prog.isCorrect = normUser === normAns || (parseFloat(normUser) === parseFloat(normAns) && !isNaN(parseFloat(normUser)));
+      } else {
+        prog.isCorrect = prog.userAnswer === q.answer;
+      }
+
+      renderQuizList();
+      if (prog.isCorrect) {
+        showToast(`太棒了！${q.id} 答對（+${q.points}分）`, '🎉');
+      } else {
+        showToast(`${q.id} 答錯了，請參考下方的診斷提示再試一次！`, '🔍');
+      }
+    }
+
+    function updateQuizStats() {
+      let score = 0;
+      let completed = 0;
+      let wrongCount = 0;
+
+      quizQuestions.forEach(q => {
+        const p = state.quizProgress[q.id];
+        if (p.answered) {
+          completed += 1;
+          if (p.isCorrect) {
+            score += q.points;
+          } else {
+            wrongCount += 1;
+          }
+        }
+      });
+
+      document.getElementById('quiz-score').textContent = score;
+      document.getElementById('quiz-completed').textContent = completed;
+      document.getElementById('nav-quiz-badge').textContent = `${completed}/10`;
+
+      const retryBtn = document.getElementById('btn-retry-wrong');
+      if (wrongCount > 0) {
+        retryBtn.classList.remove('hidden');
+        retryBtn.textContent = `🔄 僅重練答錯題目 (${wrongCount})`;
+      } else {
+        retryBtn.classList.add('hidden');
+      }
+    }
+
+    function retryWrongQuestions() {
+      quizQuestions.forEach(q => {
+        const p = state.quizProgress[q.id];
+        if (p.answered && !p.isCorrect) {
+          p.answered = false;
+          p.userAnswer = q.type === 'multi' ? [] : '';
+        }
+      });
+      filterQuiz('all');
+      showToast('已重置所有答錯的題目，加油！', '💪');
+    }
+
+    function resetAllQuiz() {
+      quizQuestions.forEach(q => {
+        state.quizProgress[q.id] = {
+          answered: false,
+          isCorrect: false,
+          userAnswer: q.type === 'multi' ? [] : '',
+          hintsRevealed: 0,
+          attempts: 0
+        };
+      });
+      filterQuiz('all');
+      showToast('測驗已全部重置', '🔄');
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. TAB 3: A4 SUMMARY NOTES DIAGNOSTIC SYNC & STANDALONE DOWNLOAD
+    // -------------------------------------------------------------------------
+    function updateA4DiagnosticSummary() {
+      const dateEl = document.getElementById('note-date');
+      if (dateEl) {
+        const now = new Date();
+        dateEl.textContent = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}/${String(now.getDate()).padStart(2, '0')}`;
+      }
+
+      let score = 0;
+      let completed = 0;
+      const weakConcepts = new Set();
+
+      quizQuestions.forEach(q => {
+        const p = state.quizProgress[q.id];
+        if (p && p.answered) {
+          completed += 1;
+          if (p.isCorrect) {
+            score += q.points;
+          } else {
+            weakConcepts.add(q.conceptTag);
+          }
+        }
+      });
+
+      const scoreEl = document.getElementById('note-score');
+      const diagBox = document.getElementById('note-diagnostic-box');
+
+      if (completed === 0) {
+        scoreEl.textContent = '尚未作答';
+        diagBox.innerHTML = '尚未完成線上測驗。建議切換至「觀念檢核測驗」分頁完成 10 題練習，系統將自動在此產生專屬弱點分析與複習建議！';
+      } else {
+        scoreEl.textContent = `${score}`;
+        if (weakConcepts.size === 0 && completed === 10) {
+          diagBox.innerHTML = `<strong>🌟 學習表現優異（已完成 10/10 題，全數答對！）：</strong>您已完整掌握三次函數的圖形特徵、疊加原理、對稱中心公式與連續綜合除法。建議挑戰段考跨單元素養題！`;
+        } else if (weakConcepts.size === 0) {
+          diagBox.innerHTML = `<strong>👍 目前表現良好（已完成 ${completed}/10 題，目前全對）：</strong>建議繼續完成剩餘的 ${10 - completed} 題，進行完整單元檢核。`;
+        } else {
+          const tags = Array.from(weakConcepts).map(t => `<span class="font-bold text-rose-700">【${t}】</span>`).join('、');
+          diagBox.innerHTML = `<strong>📌 個人化複習建議（已完成 ${completed}/10 題，得分 ${score} 分）：</strong>系統偵測您在 ${tags} 觀念仍有答錯紀錄，建議重新觀看 Stepp學院對應章節並搭配「互動圖形實驗室」調整參數觀察！`;
+        }
+      }
+      renderMath(document.getElementById('a4-printable-area'));
+    }
+
+    function downloadStandaloneNotes() {
+      updateA4DiagnosticSummary();
+      const noteContent = document.getElementById('a4-printable-area').innerHTML;
+      const standaloneHtml = `<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>三次函數一頁式 A4 重點總整理（108課綱）</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"><\/script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]});"><\/script>
+  <style>
+    @page { size: A4 portrait; margin: 8mm; }
+    body { font-family: 'Noto Sans TC', sans-serif; background: #f1f5f9; padding: 20px; }
+    .a4-page { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; padding: 12mm 14mm; box-shadow: 0 4px 20px rgba(0,0,0,0.1); }
+    @media print { body { background: #fff; padding: 0; } .a4-page { width: 100%; box-shadow: none; padding: 0; } .no-print { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="no-print text-center mb-4">
+    <button onclick="window.print()" style="background:#2563eb;color:#fff;padding:8px 20px;border-radius:8px;font-weight:bold;border:none;cursor:pointer;">🖨️ 列印 / 另存為 A4 PDF</button>
+  </div>
+  <div class="a4-page">${noteContent}</div>
+</body>
+</html>`;
+
+      const blob = new Blob([standaloneHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = '三次函數_108課綱_A4重點總整理.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載獨立 A4 HTML 筆記檔！', '⬇️');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. INITIALIZATION ON WINDOW LOAD
+    // -------------------------------------------------------------------------
+    window.addEventListener('resize', () => {
+      if (state.activeTab === 'lab') {
+        resizeCanvas();
+        renderCanvasGraph();
+        resizeGeoGebraApplet();
+      }
+    });
+
+    window.onload = function () {
+      resizeCanvas();
+      applyParamsProgrammatically(1, -1, 0, 0, true);
+      initQuiz();
+      updateA4DiagnosticSummary();
+      renderAllMath(document.body);
+    };
+  </script>
+</body>
+</html>
