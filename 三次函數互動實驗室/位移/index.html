@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高中數學：三次函數圖形特徵與平移 (LaTeX 升級版)</title>
+  
+  <!-- 載入 Tailwind CSS 來處理排版與樣式 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 載入 React 核心庫 -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- 載入 Babel 讓瀏覽器即時編譯 React 語法 (JSX) -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- 載入 KaTeX CSS 與 JavaScript 來呈現完美的高品質數學符號 -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: #f8fafc; /* Tailwind slate-50 */
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    
+    /* 自訂捲軸樣式 */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9; 
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1; 
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8; 
+    }
+    
+    /* 調整 KaTeX 顯示模式的預設邊距 */
+    .katex-display {
+      margin: 0 !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- React 應用程式的掛載點 -->
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    // === SVG 圖示元件 ===
+    const IconTarget = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>;
+    const IconBookOpen = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>;
+    const IconActivity = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>;
+    const IconHelpCircle = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>;
+    const IconGraduationCap = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>;
+    const IconRefreshCw = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>;
+    const IconSettings2 = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>;
+    const IconMove = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="19 9 22 12 19 15"/><polyline points="15 19 12 22 9 19"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>;
+    const IconCheckCircle = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>;
+    const IconXCircle = ({ className }) => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>;
+
+    // === LaTeX 渲染元件 ===
+    const Latex = ({ children, inline = false, className = "" }) => {
+      const html = useMemo(() => {
+        try {
+          return katex.renderToString(String(children), {
+            throwOnError: false,
+            displayMode: !inline
+          });
+        } catch (e) {
+          return String(children);
+        }
+      }, [children, inline]);
+      return <span className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+    };
+
+    // 工具函數：一般數字轉換字串 (用於 SVG 與 Slider)
+    const formatNumber = (num, absolute = false) => {
+      if (typeof num !== 'number' || isNaN(num)) return '0';
+      if (Math.abs(num) < 1e-6) return '0';
+      const rounded = Math.round(num * 10000) / 10000;
+      let sign = (!absolute && rounded < 0) ? '-' : '';
+      let absVal = Math.abs(rounded);
+      let bestNum = Math.round(absVal);
+      let bestDen = 1;
+      let minErr = Math.abs(absVal - bestNum);
+      for (let den = 1; den <= 100; den++) {
+        let n = Math.round(absVal * den);
+        let err = Math.abs(absVal - n / den);
+        if (err < minErr) {
+          minErr = err; bestNum = n; bestDen = den;
+        }
+        if (err < 1e-6) break;
+      }
+      if (bestDen === 1) return `${sign}${bestNum}`;
+      if (minErr > 1e-4) return `${sign}${absVal.toFixed(2).replace(/\.00$/, '')}`;
+      return `${sign}${bestNum}/${bestDen}`;
+    };
+
+    // 工具函數：專門生成給 LaTeX 方程式用的數字字串 (\frac 或整數)
+    const getFractionLatex = (num, absolute = false, colorHex = "") => {
+      if (typeof num !== 'number' || isNaN(num)) return '0';
+      if (Math.abs(num) < 1e-6) return '0';
+      const rounded = Math.round(num * 10000) / 10000;
+      let sign = (!absolute && rounded < 0) ? '-' : '';
+      let absVal = Math.abs(rounded);
+      let bestNum = Math.round(absVal);
+      let bestDen = 1;
+      let minErr = Math.abs(absVal - bestNum);
+      for (let den = 1; den <= 100; den++) {
+        let n = Math.round(absVal * den);
+        let err = Math.abs(absVal - n / den);
+        if (err < minErr) { minErr = err; bestNum = n; bestDen = den; }
+        if (err < 1e-6) break;
+      }
+      let valStr = "";
+      if (bestDen === 1) valStr = `${bestNum}`;
+      else if (minErr > 1e-4) valStr = `${absVal.toFixed(2).replace(/\.00$/, '')}`;
+      else valStr = `\\frac{${bestNum}}{${bestDen}}`;
+      
+      // 使用 LaTeX 的 \textcolor 語法
+      let colorTagOpen = colorHex ? `\\textcolor{${colorHex}}{` : "";
+      let colorTagClose = colorHex ? `}` : "";
+      return `${sign}${colorTagOpen}${valStr}${colorTagClose}`;
+    };
+
+    // 輔助建立方程式單一項目的 LaTeX 字串
+    const buildTermLatex = (val, variableLatex, colorHex, isFirst) => {
+      if (val === 0) return "";
+      let sign = "";
+      if (val > 0) sign = isFirst ? "" : " + ";
+      else sign = isFirst ? "-" : " - ";
+      
+      let absVal = Math.abs(val);
+      let valLatex = "";
+      if (absVal === 1 && variableLatex !== "") {
+        // 如果係數是 1 或 -1，且有變數存在，則隱藏係數「1」
+        valLatex = "";
+      } else {
+        valLatex = getFractionLatex(absVal, true, colorHex);
+      }
+      return `${sign}${valLatex}${variableLatex}`;
+    };
+
+    // 一般數值渲染 (用於 Slider UI 與 SVG)
+    const Value = ({ num, absolute = false, className = "", sizeClass = "text-[1.2em]" }) => {
+      const formatted = formatNumber(num, absolute);
+      if (formatted.includes('/')) {
+        const isNegative = formatted.startsWith('-');
+        const fractionPart = isNegative ? formatted.slice(1) : formatted;
+        const [numerator, denominator] = fractionPart.split('/');
+        return (
+          <span className={`inline-flex items-center align-middle font-black tracking-wide ${sizeClass} ${className}`}>
+            {isNegative && <span className="mr-[0.15em]">-</span>}
+            <span className="inline-flex flex-col items-center justify-center leading-none text-[0.8em] align-middle transform -translate-y-[0.1em]">
+              <span className="border-b-[0.12em] border-current px-[0.2em] pb-[0.1em]">{numerator}</span>
+              <span className="pt-[0.1em]">{denominator}</span>
+            </span>
+          </span>
+        );
+      }
+      return <span className={`font-black tracking-wide ${sizeClass} ${className}`}>{formatted}</span>;
+    };
+
+    const QuizQuestion = ({ question, options, correctAnswerIndex, explanation }) => {
+      const [selected, setSelected] = useState(null);
+      const isAnswered = selected !== null;
+      const isCorrect = selected === correctAnswerIndex;
+
+      return (
+        <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm mb-4">
+          <p className="font-bold text-slate-800 mb-4 text-lg leading-relaxed">{question}</p>
+          <div className="space-y-2">
+            {options.map((option, idx) => {
+              let btnClass = "w-full text-left p-3 rounded-lg border-2 transition-all duration-200 flex items-center justify-between ";
+              if (!isAnswered) {
+                btnClass += "border-slate-200 hover:border-indigo-400 hover:bg-indigo-50 text-slate-700";
+              } else if (idx === correctAnswerIndex) {
+                btnClass += "border-emerald-500 bg-emerald-50 text-emerald-800 font-bold";
+              } else if (idx === selected && idx !== correctAnswerIndex) {
+                btnClass += "border-rose-500 bg-rose-50 text-rose-800";
+              } else {
+                btnClass += "border-slate-100 bg-slate-50 text-slate-400 opacity-60";
+              }
+              return (
+                <button key={idx} onClick={() => !isAnswered && setSelected(idx)} disabled={isAnswered} className={btnClass}>
+                  <span className="font-medium">{option}</span>
+                  {isAnswered && idx === correctAnswerIndex && <IconCheckCircle className="text-emerald-500 w-5 h-5 shrink-0 ml-2" />}
+                  {isAnswered && idx === selected && idx !== correctAnswerIndex && <IconXCircle className="text-rose-500 w-5 h-5 shrink-0 ml-2" />}
+                </button>
+              );
+            })}
+          </div>
+          {isAnswered && (
+            <div className={`mt-4 p-4 rounded-lg flex gap-3 items-start ${isCorrect ? 'bg-emerald-100/50' : 'bg-rose-100/50'}`}>
+              <div className="mt-0.5">
+                {isCorrect ? <IconCheckCircle className="text-emerald-600" /> : <IconXCircle className="text-rose-600" />}
+              </div>
+              <div>
+                <p className={`font-bold ${isCorrect ? 'text-emerald-800' : 'text-rose-800'}`}>
+                  {isCorrect ? '答對了！' : '答錯了，請再想想。'}
+                </p>
+                <div className="text-slate-700 mt-2 text-sm leading-relaxed font-medium">
+                  {explanation}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    function Slider({ label, value, min, max, step, onChange, labelColor = "text-slate-700", accentColor = "accent-indigo-600" }) {
+      return (
+        <div className="flex flex-col gap-2 w-full">
+          <div className="flex justify-between items-end">
+            <label className={`text-sm font-bold ${labelColor}`}>{label}</label>
+            <div className={`bg-slate-100 px-3 py-1 rounded border border-slate-200 min-w-[3.5rem] text-center flex items-center justify-center ${labelColor}`}>
+              <Value num={value} sizeClass="text-[1.1em]" className="font-mono" />
+            </div>
+          </div>
+          <input 
+            type="range" min={min} max={max} step={step} value={value} 
+            onChange={(e) => onChange(parseFloat(e.target.value))}
+            className={`w-full h-2.5 bg-slate-200 rounded-lg appearance-none cursor-pointer ${accentColor} hover:bg-slate-300 transition-colors`}
+          />
+        </div>
+      );
+    }
+
+    function App() {
+      // 數學狀態
+      const [a, setA] = useState(1);
+      const [b, setB] = useState(0);
+      const [c, setC] = useState(-3);
+      const [d, setD] = useState(0);
+      const [mode, setMode] = useState('taylor');
+
+      const handleReset = () => {
+        setA(1); setB(0); setC(-3); setD(0);
+        setMode('taylor');
+      };
+
+      // 計算泰勒式參數 (h, p, k)
+      const h = a === 0 ? 0 : -b / (3 * a);
+      const p = c - 3 * a * h * h;
+      const k = a * Math.pow(h, 3) + b * Math.pow(h, 2) + c * h + d;
+
+      // 當在泰勒式模式下拖曳滑桿時的處理
+      const handleTaylorChange = (newA, newH, newP, newK) => {
+        if (newA === 0) newA = 1;
+        setA(newA);
+        setB(-3 * newA * newH);
+        setC(3 * newA * newH * newH + newP);
+        setD(-newA * Math.pow(newH, 3) - newP * newH + newK);
+      };
+
+      // 尋找極值點 (微分為 0 的點)
+      const extrema = useMemo(() => {
+        if (a === 0) return [];
+        const discriminant = 4 * b * b - 12 * a * c;
+        if (discriminant <= 0) return [];
+        const x1 = (-2 * b + Math.sqrt(discriminant)) / (6 * a);
+        const x2 = (-2 * b - Math.sqrt(discriminant)) / (6 * a);
+        const y1 = a * Math.pow(x1, 3) + b * Math.pow(x1, 2) + c * x1 + d;
+        const y2 = a * Math.pow(x2, 3) + b * Math.pow(x2, 2) + c * x2 + d;
+        return [{ x: x1, y: y1 }, { x: x2, y: y2 }];
+      }, [a, b, c, d]);
+
+      const scale = 20;
+      const center = 200;
+      const mapToSVG = (x, y) => ({ cx: center + x * scale, cy: center - y * scale });
+
+      const generatePath = () => {
+        let path = '';
+        for (let px = 0; px <= 400; px += 2) {
+          const mathX = (px - center) / scale;
+          const mathY = a * Math.pow(mathX, 3) + b * Math.pow(mathX, 2) + c * mathX + d;
+          const py = center - mathY * scale;
+          if (px === 0) path += `M ${px} ${py} `;
+          else path += `L ${px} ${py} `;
+        }
+        return path;
+      };
+
+      // 產生 LaTeX 格式的標準式
+      const buildStandardLatexStr = () => {
+        let t1 = buildTermLatex(a, "x^3", "#dc2626", true); // red-600
+        let t2 = buildTermLatex(b, "x^2", "#2563eb", t1 === ""); // blue-600
+        let t3 = buildTermLatex(c, "x", "#059669", t1 === "" && t2 === ""); // emerald-600
+        let t4 = buildTermLatex(d, "", "#d97706", t1 === "" && t2 === "" && t3 === ""); // amber-600
+        let eq = t1 + t2 + t3 + t4;
+        return eq === "" ? "0" : eq;
+      };
+
+      // 產生 LaTeX 格式的泰勒平移式
+      const buildTaylorLatexStr = () => {
+        let hStr = getFractionLatex(Math.abs(h), true, "#1e293b"); // slate-800
+        let hTerm = "x";
+        if (h > 0) hTerm = `(x - ${hStr})`;
+        else if (h < 0) hTerm = `(x + ${hStr})`;
+        
+        let t1 = buildTermLatex(a, hTerm + "^3", "#dc2626", true); // red-600
+        let t2 = buildTermLatex(p, hTerm, "#9333ea", t1 === ""); // purple-600
+        let t3 = buildTermLatex(k, "", "#d97706", t1 === "" && t2 === ""); // amber-600
+        let eq = t1 + t2 + t3;
+        return eq === "" ? "0" : eq;
+      };
+
+      return (
+        <div className="min-h-screen pb-16 text-slate-800">
+          {/* Header 區塊 */}
+          <header className="bg-indigo-900 text-white shadow-md py-6 px-4 md:px-8 mb-8 sticky top-0 z-50">
+            <div className="max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+              <div>
+                <h1 className="text-2xl md:text-3xl font-black tracking-wide flex items-center gap-3">
+                  <IconActivity className="w-8 h-8 text-indigo-300" />
+                  三次函數的圖像解碼
+                </h1>
+                <p className="text-indigo-200 mt-2 text-sm md:text-base font-medium">從代數式看見幾何之美：透視對稱中心與極值</p>
+              </div>
+              <div className="bg-indigo-800 px-4 py-2 rounded-full text-indigo-100 text-sm font-bold shadow-inner border border-indigo-700">
+                適合單元：高中數學 108課綱 多項式函數
+              </div>
+            </div>
+          </header>
+
+          <main className="max-w-5xl mx-auto px-4 md:px-8 space-y-10">
+            
+            {/* 1. 學習目標與概念引導 */}
+            <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-amber-400">
+                <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2 mb-4">
+                  <IconTarget className="text-amber-500 w-6 h-6" /> 學習目標
+                </h2>
+                <ul className="list-disc list-inside space-y-3 text-slate-600 font-medium leading-relaxed">
+                  <li>理解三次函數<strong className="text-indigo-600">標準式</strong>與<strong className="text-purple-600">平移式(泰勒式)</strong>的差異。</li>
+                  <li>觀察首項係數 <Latex inline className="text-red-600 font-bold">a</Latex> 對圖形左右走向的影響。</li>
+                  <li>掌握反曲點 <Latex inline className="text-slate-800 font-bold">{"(h, k)"}</Latex> 作為圖形對稱中心的幾何意義。</li>
+                  <li>判斷一次項係數 <Latex inline className="text-purple-600 font-bold">p</Latex> 如何決定函數是否產生極值(波峰/波谷)。</li>
+                </ul>
+              </div>
+              
+              <div className="bg-white p-6 rounded-2xl shadow-sm border-t-4 border-blue-400">
+                <h2 className="text-xl font-bold text-slate-800 flex items-center gap-2 mb-4">
+                  <IconBookOpen className="text-blue-500 w-6 h-6" /> 核心概念引導
+                </h2>
+                <p className="text-slate-600 font-medium leading-relaxed mb-3">
+                  國中所學的二次函數，我們習慣配方成頂點式 <span className="bg-slate-100 px-1.5 py-0.5 rounded text-sm"><Latex inline>{"y=a(x-h)^2+k"}</Latex></span> 來找頂點。
+                </p>
+                <div className="text-slate-600 font-medium leading-relaxed">
+                  到了高中，任何三次函數 <span className="bg-slate-100 px-1.5 py-0.5 rounded text-sm"><Latex inline>{"f(x)=ax^3+bx^2+cx+d"}</Latex></span>，都可以透過連續綜合除法（泰勒展開），改寫為以反曲點為中心的平移式：<br/>
+                  <div className="flex justify-center my-3 bg-indigo-50/70 py-3 rounded-lg border border-indigo-100 text-indigo-900 text-lg">
+                    <Latex displayMode>{"f(x) = a(x-h)^3 + p(x-h) + k"}</Latex>
+                  </div>
+                  其中 <Latex inline className="font-bold font-serif">{"(h, k)"}</Latex> 就是圖形的「點對稱中心」，我們也稱之為反曲點。
+                </div>
+              </div>
+            </section>
+
+            {/* 2. 互動探索區 */}
+            <section>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2">
+                  <IconMove className="text-indigo-600 w-7 h-7" /> 互動實驗室
+                </h2>
+                <button onClick={handleReset} className="flex items-center gap-2 px-4 py-2 bg-slate-200 text-slate-700 rounded-lg hover:bg-slate-300 transition-colors text-sm font-bold shadow-sm">
+                  <IconRefreshCw className="w-4 h-4" /> 恢復預設
+                </button>
+              </div>
+
+              <div className="flex flex-col lg:flex-row gap-6 items-stretch">
+                
+                {/* 左側：控制面板與任務 */}
+                <div className="w-full lg:w-5/12 flex flex-col space-y-4">
+                  
+                  {/* 模式切換 */}
+                  <div className="bg-white rounded-xl shadow-sm p-1.5 flex shrink-0 border border-slate-200">
+                    <button onClick={() => setMode('taylor')} className={`flex-1 py-2.5 px-4 rounded-lg font-bold text-sm transition-all flex justify-center items-center gap-2 ${mode === 'taylor' ? 'bg-indigo-600 text-white shadow' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'}`}>
+                      <IconMove className="w-5 h-5" /> 平移式 (推薦教學)
+                    </button>
+                    <button onClick={() => setMode('standard')} className={`flex-1 py-2.5 px-4 rounded-lg font-bold text-sm transition-all flex justify-center items-center gap-2 ${mode === 'standard' ? 'bg-indigo-600 text-white shadow' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'}`}>
+                      <IconSettings2 className="w-5 h-5" /> 標準式
+                    </button>
+                  </div>
+
+                  {/* 滑桿控制區 */}
+                  <div className="bg-white rounded-xl shadow-sm p-5 border border-slate-200 flex-1">
+                    <p className="text-xs text-slate-400 font-bold mb-4 uppercase tracking-wider">調整參數觀察圖形變化</p>
+                    
+                    {mode === 'taylor' ? (
+                      <div className="space-y-6">
+                        <Slider label={<>a 首項係數 (<Latex inline>a</Latex>)</>} value={a} min="-5" max="5" step="1" onChange={(v) => handleTaylorChange(v === 0 ? 1 : v, h, p, k)} labelColor="text-red-700" accentColor="accent-red-600" />
+                        <Slider label={<>h 對稱中心 X (<Latex inline>h</Latex>)</>} value={h} min="-10" max="10" step="1" onChange={(v) => handleTaylorChange(a, v, p, k)} labelColor="text-slate-700" accentColor="accent-slate-600" />
+                        <Slider label={<>k 對稱中心 Y (<Latex inline>k</Latex>)</>} value={k} min="-10" max="10" step="1" onChange={(v) => handleTaylorChange(a, h, p, v)} labelColor="text-amber-700" accentColor="accent-amber-600" />
+                        <Slider label={<>p 反曲點斜率 (<Latex inline>p</Latex>)</>} value={p} min="-10" max="10" step="1" onChange={(v) => handleTaylorChange(a, h, v, k)} labelColor="text-purple-700" accentColor="accent-purple-600" />
+                      </div>
+                    ) : (
+                      <div className="space-y-6">
+                        <Slider label={<>a 三次項係數 (<Latex inline>a</Latex>)</>} value={a} min="-5" max="5" step="1" onChange={(v) => setA(v === 0 ? 1 : v)} labelColor="text-red-700" accentColor="accent-red-600" />
+                        <Slider label={<>b 二次項係數 (<Latex inline>b</Latex>)</>} value={b} min="-10" max="10" step="1" onChange={setB} labelColor="text-blue-700" accentColor="accent-blue-600" />
+                        <Slider label={<>c 一次項係數 (<Latex inline>c</Latex>)</>} value={c} min="-10" max="10" step="1" onChange={setC} labelColor="text-emerald-700" accentColor="accent-emerald-600" />
+                        <Slider label={<>d 常數項 (<Latex inline>d</Latex>)</>} value={d} min="-10" max="10" step="1" onChange={setD} labelColor="text-amber-700" accentColor="accent-amber-600" />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 步驟式任務提示 */}
+                  {mode === 'taylor' && (
+                    <div className="bg-amber-50 rounded-xl p-5 border border-amber-200">
+                      <h3 className="font-bold text-amber-900 mb-3 flex items-center gap-2">
+                         動手試試看 (觀察任務)
+                      </h3>
+                      <ul className="text-sm text-amber-800 space-y-3 font-medium">
+                        <li className="flex items-start gap-2">
+                          <span className="bg-amber-200 text-amber-900 rounded-full w-5 h-5 flex items-center justify-center shrink-0 mt-0.5 text-xs">1</span>
+                          <span>將 <Latex inline className="text-red-700 font-bold">a</Latex> 在正負值之間切換，觀察圖形最右端的箭頭是指向上還是向下？</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="bg-amber-200 text-amber-900 rounded-full w-5 h-5 flex items-center justify-center shrink-0 mt-0.5 text-xs">2</span>
+                          <span>保持 <Latex inline className="font-bold">{"a > 0"}</Latex>，試著拉動 <Latex inline className="text-purple-700 font-bold">p</Latex>。當 <Latex inline>p</Latex> 是正數還是負數時，圖形會出現波峰和波谷？</span>
+                        </li>
+                        <li className="flex items-start gap-2">
+                          <span className="bg-amber-200 text-amber-900 rounded-full w-5 h-5 flex items-center justify-center shrink-0 mt-0.5 text-xs">3</span>
+                          <span>拉動 <Latex inline className="font-bold">h</Latex> 和 <Latex inline className="font-bold">k</Latex>，觀察綠色的點(對稱中心)如何跟著移動。</span>
+                        </li>
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                {/* 右側：方程式與圖形區 */}
+                <div className="w-full lg:w-7/12 flex flex-col gap-4">
+                  
+                  {/* 動態 LaTeX 方程式顯示區 */}
+                  <div className="bg-white rounded-xl shadow-sm p-4 md:p-6 border-t-4 border-indigo-500 flex flex-col items-center">
+                    <span className="text-sm text-indigo-500 font-bold mb-2 tracking-widest uppercase flex items-center gap-2">
+                      目前函數方程式 
+                      {mode === 'standard' && <span className="text-xs text-indigo-500 normal-case bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-100">(自動呈現平移式以凸顯反曲點)</span>}
+                    </span>
+                    <div className="text-xl md:text-2xl text-slate-800 bg-slate-50 px-6 py-4 rounded-xl border border-slate-200 shadow-inner flex items-center justify-center w-full overflow-x-auto min-h-[80px]">
+                      <Latex inline={true}>
+                        {/* 根據要求，無論在哪種模式，都不將式子展開，統一以平移式呈現以凸顯反曲點 */}
+                        {`f(x) = ${buildTaylorLatexStr()}`}
+                      </Latex>
+                    </div>
+                  </div>
+
+                  {/* 圖形渲染區 */}
+                  <div className="bg-white rounded-xl shadow-sm p-4 flex flex-col items-center justify-center flex-1 min-h-[400px] border border-slate-200">
+                    <div className="relative w-full max-w-[500px] aspect-square border-2 border-slate-200 rounded-lg overflow-hidden bg-slate-50">
+                      <svg viewBox="0 0 400 400" className="w-full h-full">
+                        {/* 網格線 */}
+                        {Array.from({ length: 21 }).map((_, i) => (
+                          <g key={`grid-${i}`}>
+                            <line x1={0} y1={i * scale} x2={400} y2={i * scale} stroke="#e2e8f0" strokeWidth={i === 10 ? 0 : 1} />
+                            <line x1={i * scale} y1={0} x2={i * scale} y2={400} stroke="#e2e8f0" strokeWidth={i === 10 ? 0 : 1} />
+                          </g>
+                        ))}
+                        {/* 座標軸 */}
+                        <line x1={0} y1={center} x2={400} y2={center} stroke="#475569" strokeWidth="2.5" />
+                        <line x1={center} y1={0} x2={center} y2={400} stroke="#475569" strokeWidth="2.5" />
+                        <text x={380} y={center - 10} className="text-sm font-black fill-slate-700 font-serif italic">x</text>
+                        <text x={center + 10} y={20} className="text-sm font-black fill-slate-700 font-serif italic">y</text>
+                        <text x={center + 5} y={center + 15} className="text-sm font-black fill-slate-600 font-serif">0</text>
+
+                        {/* 函數曲線 */}
+                        <path d={generatePath()} fill="none" stroke="#4f46e5" strokeWidth="4" className="transition-all duration-75" strokeLinecap="round" strokeLinejoin="round" />
+
+                        {/* 極值點 (紅點) */}
+                        {extrema.map((pt, i) => {
+                          const svgPt = mapToSVG(pt.x, pt.y);
+                          const labelX = svgPt.cx > 280 ? svgPt.cx - 100 : svgPt.cx + 8;
+                          const labelY = svgPt.cy < 50 ? svgPt.cy + 15 : svgPt.cy - 25;
+                          return (
+                            <g key={`ext-${i}`}>
+                              <circle cx={svgPt.cx} cy={svgPt.cy} r="6" fill="#e11d48" className="transition-all duration-75" />
+                              <foreignObject x={labelX} y={labelY} width="110" height="30">
+                                <div className="flex items-center bg-white/80 px-1 rounded text-pink-700 font-mono text-[12px] font-bold shadow-sm border border-pink-100 whitespace-nowrap h-full">
+                                  (<Value num={pt.x} sizeClass="text-[12px]" />, <Value num={pt.y} sizeClass="text-[12px]" />)
+                                </div>
+                              </foreignObject>
+                            </g>
+                          );
+                        })}
+
+                        {/* 對稱中心/反曲點 (綠點) */}
+                        {(() => {
+                          const svgPt = mapToSVG(h, k);
+                          const labelX = svgPt.cx > 260 ? svgPt.cx - 130 : svgPt.cx + 10;
+                          const labelY = svgPt.cy > 350 ? svgPt.cy - 30 : svgPt.cy + 10;
+                          return (
+                            <g>
+                              <circle cx={svgPt.cx} cy={svgPt.cy} r="7" fill="#10b981" stroke="#fff" strokeWidth="2.5" className="transition-all duration-75 shadow-lg" />
+                              <foreignObject x={labelX} y={labelY} width="140" height="30">
+                                <div className="flex items-center bg-emerald-50/90 px-1.5 rounded text-emerald-800 font-mono text-[12px] font-bold shadow-sm border border-emerald-200 whitespace-nowrap h-full">
+                                  對稱中心(<Value num={h} sizeClass="text-[12px]" />, <Value num={k} sizeClass="text-[12px]" />)
+                                </div>
+                              </foreignObject>
+                            </g>
+                          );
+                        })()}
+                      </svg>
+                    </div>
+                    
+                    {/* 圖形狀態即時回饋 */}
+                    <div className="mt-6 flex flex-wrap justify-center gap-4 w-full">
+                      <div className="bg-slate-50 px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 flex items-center gap-2 shadow-sm">
+                        <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block"></span>
+                        反曲點位置：<strong className="font-mono text-base ml-1">(<Value num={h} sizeClass="text-sm"/>, <Value num={k} sizeClass="text-sm"/>)</strong>
+                      </div>
+                      <div className="bg-slate-50 px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 flex items-center gap-2 shadow-sm">
+                        <span className="w-3 h-3 rounded-full bg-rose-500 inline-block"></span>
+                        極值數量：<strong className="text-rose-600 font-bold text-base ml-1">{extrema.length} 個</strong>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section className="border-t border-slate-200 pt-10">
+              <h2 className="text-2xl font-black text-slate-800 flex items-center gap-2 mb-6">
+                <IconHelpCircle className="text-rose-500 w-7 h-7" /> 觀念檢測站
+              </h2>
+              <p className="text-slate-600 mb-6 font-medium">操作完上方的圖形後，來測試看看你是否掌握了三次函數的幾何特徵！</p>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <QuizQuestion 
+                  question={<>1. 關於方程式 <Latex inline>{"f(x) = 2(x-3)^3 + 5(x-3) - 1"}</Latex>，下列敘述何者正確？</>}
+                  options={[
+                    <>它的對稱中心在 <Latex inline>{"(-3, -1)"}</Latex></>,
+                    "它的圖形會有兩個極值 (一高一低)",
+                    <>它的對稱中心在 <Latex inline>{"(3, -1)"}</Latex></>,
+                    <>無論 <Latex inline>x</Latex> 多大，<Latex inline>y</Latex> 值最終會趨近於負無限大</>
+                  ]}
+                  correctAnswerIndex={2}
+                  explanation={<>從平移式 <Latex inline>{"a(x-h)^3 + p(x-h) + k"}</Latex> 對照，<Latex inline>{"h=3, k=-1"}</Latex>，所以對稱中心在 <Latex inline>{"(3, -1)"}</Latex>。且 <Latex inline>{"a=2 > 0"}</Latex>, <Latex inline>{"p=5 > 0"}</Latex>，<Latex inline>{"a, p"}</Latex> 同號代表圖形嚴格遞增，無極值。</>}
+                />
+                <QuizQuestion 
+                  question={<>2. 若要讓三次函數的圖形「產生波峰與波谷(即2個極值)」，首項係數 <Latex inline>a</Latex> 與一次項係數 <Latex inline>p</Latex> 的符號必須滿足什麼條件？</>}
+                  options={[
+                    <> <Latex inline>a</Latex> 和 <Latex inline>p</Latex> 必須同號 (同正或同負)</>,
+                    <> <Latex inline>a</Latex> 和 <Latex inline>p</Latex> 必須異號 (一正一負)</>,
+                    <>只要 <Latex inline>{"p < 0"}</Latex> 就一定有極值</>,
+                    <>跟 <Latex inline>p</Latex> 無關，只要 <Latex inline>{"a > 0"}</Latex> 就有極值</>
+                  ]}
+                  correctAnswerIndex={1}
+                  explanation={<>要產生極值，代表導函數 <Latex inline>{"f'(x) = 0"}</Latex> 有相異實根。由平移式可知，微商 <Latex inline>{"f'(x) = 3a(x-h)^2 + p"}</Latex>。要讓 <Latex inline>{"3a(x-h)^2 + p = 0"}</Latex> 有解，<Latex inline>{"(x-h)^2 = -\\frac{p}{3a}"}</Latex> 必須為正數，因此 <Latex inline>a</Latex> 和 <Latex inline>p</Latex> 必須異號。</>}
+                />
+              </div>
+            </section>
+
+            {/* 4. 教師補充說明 */}
+            <section className="bg-slate-100 p-6 rounded-2xl text-slate-700 mt-8 border border-slate-200">
+              <h3 className="font-bold text-slate-800 flex items-center gap-2 mb-2">
+                <IconGraduationCap className="w-5 h-5" /> 給老師的教學建議
+              </h3>
+              <p className="text-sm leading-relaxed mb-2">
+                本網頁設計旨在解決學生對於<strong>「連續綜合除法（泰勒展開）幾何意義」</strong>的抽象化困難。國中習慣死背頂點公式，高中引入平移概念時易產生斷層。
+              </p>
+              <ul className="text-sm list-disc list-inside space-y-2 ml-1 text-slate-600">
+                <li><strong>使用時機：</strong> 適合在教授完連續綜合除法的代數運算後，作為「視覺化驗證」的總結活動；或於微積分開頭，介紹極值與反曲點概念前的前導探索。</li>
+                <li><strong>引導重點：</strong> 請務必引導學生先切換至「平移式」，固定 <Latex inline>{"a, h, k"}</Latex>，單獨抽換 <Latex inline>p</Latex> 的正負值，這是傳統黑板繪圖難以做到的動態展示，能極大化幫助學生理解為何 <Latex inline>{"a, p"}</Latex> 異號才會有極值。</li>
+              </ul>
+            </section>
+
+          </main>
+        </div>
+      );
+    }
+
+    // 啟動 React 應用
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
