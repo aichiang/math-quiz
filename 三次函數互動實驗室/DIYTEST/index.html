@@ -16,7 +16,7 @@
   <!-- KaTeX -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous" onload="if(typeof renderMath==='function'){renderMath(document.body);}"></script>
 
   <!-- html2pdf.js for Direct PDF Export -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous"></script>
@@ -132,18 +132,19 @@
         </div>
 
         <!-- Config Grid -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <!-- Scope -->
-          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Scope (Interactive Buttons for full LaTeX rendering) -->
+          <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-2 md:col-span-2">
             <label class="block text-xs font-bold text-slate-700">1. 測驗範圍</label>
-            <select id="cfg-scope" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-800 outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="all">全單元綜合（保底覆蓋 5 大核心）</option>
-              <option value="sym_basic">子單元 1：點對稱與 $y=ax^3$</option>
-              <option value="ap_shape">子單元 2：$y=ax^3+px$ 圖形判別</option>
-              <option value="shift">子單元 3：三次函數的平移</option>
-              <option value="standardize">子單元 4：一般式化標準式</option>
-              <option value="app">子單元 5：對稱中心與一次近似</option>
-            </select>
+            <input type="hidden" id="cfg-scope" value="all" />
+            <div id="scope-btn-group" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+              <button type="button" data-scope="all" onclick="selectScope('all')" class="scope-btn text-left px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold bg-indigo-900 text-white border-indigo-900 shadow-xs transition">全單元綜合（保底覆蓋 5 大核心）</button>
+              <button type="button" data-scope="sym_basic" onclick="selectScope('sym_basic')" class="scope-btn text-left px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition">子單元 1：點對稱與 $y=ax^3$</button>
+              <button type="button" data-scope="ap_shape" onclick="selectScope('ap_shape')" class="scope-btn text-left px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition">子單元 2：$y=ax^3+px$ 圖形判別</button>
+              <button type="button" data-scope="shift" onclick="selectScope('shift')" class="scope-btn text-left px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition">子單元 3：三次函數的平移</button>
+              <button type="button" data-scope="standardize" onclick="selectScope('standardize')" class="scope-btn text-left px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition">子單元 4：一般式化標準式</button>
+              <button type="button" data-scope="app" onclick="selectScope('app')" class="scope-btn text-left px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition">子單元 5：對稱中心與一次近似</button>
+            </div>
             <p class="text-[11px] text-slate-500">全單元綜合採動態 8–12 題，確保每核心子單元至少 1 題。</p>
           </div>
 
@@ -503,8 +504,8 @@
     // 2. SUBTOPIC METADATA & SVG CUBIC PLOTTER (ALIGNED WITH LAB COLORS)
     // =========================================================================
     const SUBTOPICS = {
-      sym_basic: '點對稱與 y=ax³',
-      ap_shape: 'y=ax³+px 圖形判別',
+      sym_basic: '點對稱與 $y=ax^3$',
+      ap_shape: '$y=ax^3+px$ 圖形判別',
       shift: '三次函數的平移',
       standardize: '一般式化標準式',
       app: '對稱中心與一次近似'
@@ -979,7 +980,7 @@
       const lvEl = document.getElementById('hud-level');
       lvEl.textContent = LEVEL_NAMES[q.level];
       lvEl.className = `px-3 py-1 rounded-xl border text-xs font-bold level-pill-${q.level}`;
-      document.getElementById('hud-subtopic').textContent = `#${SUBTOPICS[q.subtopic]}`;
+      document.getElementById('hud-subtopic').innerHTML = `#${SUBTOPICS[q.subtopic]}`; renderMath(document.getElementById('hud-subtopic'));
       document.getElementById('hud-type').textContent =
         q.type === 'single' ? '單選題' : (q.type === 'multi' ? '多選題（大考部分給分）' : '填充題');
       document.getElementById('hud-streak').textContent = quizState.streak;
@@ -1262,7 +1263,7 @@
           if (quizState.currentLevel > 1) {
             quizState.currentLevel -= 1;
             nextPreferredSubtopic = q.subtopic;
-            bannerText.textContent = `連續 2 題卡關，系統調降至 ${LEVEL_NAMES[quizState.currentLevel]}，優先加強「${SUBTOPICS[q.subtopic]}」基礎觀念 💪`;
+            bannerText.innerHTML = `連續 2 題卡關，系統調降至 ${LEVEL_NAMES[quizState.currentLevel]}，優先加強「${SUBTOPICS[q.subtopic]}」基礎觀念 💪`; renderMath(banner);
             banner.classList.remove('hidden');
             quizState.recentWindow = [];
           }
@@ -1466,7 +1467,21 @@
       document.getElementById('screen-start').classList.remove('hidden');
     }
 
+    function selectScope(val) {
+      document.getElementById('cfg-scope').value = val;
+      document.querySelectorAll('.scope-btn').forEach(btn => {
+        if (btn.dataset.scope === val) {
+          btn.className = 'scope-btn text-left px-3 py-2 rounded-xl border text-xs sm:text-sm font-bold bg-indigo-900 text-white border-indigo-900 shadow-xs transition';
+        } else {
+          btn.className = 'scope-btn text-left px-3 py-2 rounded-xl border text-xs sm:text-sm font-semibold bg-white text-slate-700 border-slate-300 hover:bg-slate-100 transition';
+        }
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
+      renderMath(document.body);
+    });
+    window.addEventListener('load', () => {
       renderMath(document.body);
     });
   </script>
