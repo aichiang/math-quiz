@@ -2026,7 +2026,7 @@
           </div>
 
           <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:8px; font-size:0.8rem; color:var(--text-muted);">
-            <span>💡 操作提示：可直接在圖形上<strong>滾輪縮放（切換廣域／局部視野）</strong>或<strong>按住滑鼠拖曳平移</strong>。</span>
+            <span>💡 操作提示：支援滑鼠<strong>滾輪縮放／拖曳平移</strong>，以及平板／手機<strong>雙指捏合縮放／單指拖曳平移</strong>。</span>
             <span id="cursorPos">游標座標：(0.00, 0.00)</span>
           </div>
         </div>
@@ -2251,7 +2251,7 @@
           </div>
 
           <div style="margin-top:6px; font-size:0.78rem; color:var(--text-muted);">
-            💡 提示：點擊下方<strong>圖例名稱</strong>可將該線條加粗為原來的 <strong>2 倍</strong>，點擊右側<strong>「顯示／隱藏」</strong>按鈕可控制對應圖形的顯示狀態；圖形會隨視窗大小自動調整比例，亦可直接<strong>滾輪縮放</strong>或<strong>按住拖曳平移</strong>。
+            💡 提示：點擊下方<strong>圖例名稱</strong>可將該線條加粗為原來的 <strong>2 倍</strong>，點擊右側<strong>「顯示／隱藏」</strong>按鈕可控制對應圖形的顯示狀態；圖形會隨視窗大小自動調整比例，支援<strong>滑鼠滾輪／平板雙指捏合縮放</strong>與<strong>單指／滑鼠拖曳平移</strong>。
           </div>
         </div>
       </div>
@@ -2815,7 +2815,7 @@
       document.getElementById("dispX0").innerHTML = wrapMath(htmlNum(x0));
 
       const isGlobal = radius >= 8;
-      const isLocal = radius <= 1.2;
+      const isLocal = radius <= 0.6;
 
       // 動態圖正上方雙重方程式看板（隨廣域／局部視野放大縮小與高亮主導項）
       const genHtml = buildGeneralEqHtml(isGlobal);
@@ -2877,7 +2877,7 @@
         zoomPill.textContent = "🔬 局部視野";
         zoomPill.className = "zoom-pill pill-local";
         viewBar.className = "view-bar v-local";
-        viewBarLeft.innerHTML = `🔬 局部視野（${wrapMath(`<span class="m-var">R</span><span class="m-op">=</span><span class="m-num">${dispR}</span><span class="m-op">≤</span><span class="m-num">1.2</span>`)}）：在 ${wrapMath(`<span class="m-var">x</span><span class="m-sub">0</span><span class="m-op">=</span>${htmlNum(x0)}`)} 貼近觀察，貼近一次近似直線`;
+        viewBarLeft.innerHTML = `🔬 局部視野（${wrapMath(`<span class="m-var">R</span><span class="m-op">=</span><span class="m-num">${dispR}</span><span class="m-op">≤</span><span class="m-num">0.6</span>`)}）：在 ${wrapMath(`<span class="m-var">x</span><span class="m-sub">0</span><span class="m-op">=</span>${htmlNum(x0)}`)} 貼近觀察，貼近一次近似直線`;
         viewBarRight.innerHTML = `一次近似：${lineHtml}`;
 
         innerHud.className = "svg-inner-hud hud-local";
@@ -2889,7 +2889,7 @@
         zoomPill.textContent = "⚖️ 過渡中景視野";
         zoomPill.className = "zoom-pill pill-mid";
         viewBar.className = "view-bar v-mid";
-        viewBarLeft.innerHTML = `⚖️ 過渡中景視野（${wrapMath(`<span class="m-num">1.2</span><span class="m-op">&lt;</span><span class="m-var">R</span><span class="m-op">=</span><span class="m-num">${dispR}</span><span class="m-op">&lt;</span><span class="m-num">8</span>`)}）：觀察點 ${wrapMath(`<span class="m-var">x</span><span class="m-sub">0</span><span class="m-op">=</span>${htmlNum(x0)}`)}`;
+        viewBarLeft.innerHTML = `⚖️ 過渡中景視野（${wrapMath(`<span class="m-num">0.6</span><span class="m-op">&lt;</span><span class="m-var">R</span><span class="m-op">=</span><span class="m-num">${dispR}</span><span class="m-op">&lt;</span><span class="m-num">8</span>`)}）：觀察點 ${wrapMath(`<span class="m-var">x</span><span class="m-sub">0</span><span class="m-op">=</span>${htmlNum(x0)}`)}`;
         viewBarRight.innerHTML = `對照 ${leadHtml} 與 ${lineHtml}`;
 
         innerHud.className = "svg-inner-hud";
@@ -3006,13 +3006,13 @@
         out += `<path d="${dM}" fill="none" stroke="#0f172a" stroke-width="${swM}"/>`;
       }
 
-      // 3. 在觀察點 x0 的局部一次近似直線 y = m0(x - x0) + y0（綠色虛線）
+      // 3. 觀察點 x0 一次近似直線（綠色虛線）
+      const { m0, y0 } = getObsTaylorCoeffs();
       if (appState.layers.local.visible) {
-        const { m0, y0 } = getObsTaylorCoeffs();
-        const y1 = m0 * (xMin - appState.x0) + y0;
-        const y2 = m0 * (xMax - appState.x0) + y0;
+        const yL1 = m0 * (xMin - appState.x0) + y0;
+        const yL2 = m0 * (xMax - appState.x0) + y0;
         const swL = appState.layers.local.bold ? 5.6 : 2.8;
-        out += `<line x1="${toPxX(xMin)}" y1="${toPxY(y1)}" x2="${toPxX(xMax)}" y2="${toPxY(y2)}" stroke="#059669" stroke-width="${swL}" stroke-dasharray="7 5" opacity="0.96"/>`;
+        out += `<line x1="${toPxX(xMin)}" y1="${toPxY(yL1)}" x2="${toPxX(xMax)}" y2="${toPxY(yL2)}" stroke="#059669" stroke-width="${swL}" stroke-dasharray="7 5" opacity="0.96"/>`;
       }
 
       // 4. 對稱中心 (h, k)、觀察點 (x0, f(x0)) 與波峰波谷極值點
@@ -3020,68 +3020,71 @@
         const hpx = toPxX(appState.h);
         const hpy = toPxY(appState.k);
         if (hpx >= -25 && hpx <= W + 25 && hpy >= -25 && hpy <= H + 25) {
-          const rC = appState.layers.center.bold ? 10 : 6.5;
+          const rC = appState.layers.center.bold ? 10.5 : 6.8;
           if (appState.layers.center.bold) {
-            out += `<circle cx="${hpx}" cy="${hpy}" r="16" fill="none" stroke="#10b981" stroke-width="2.5" opacity="0.5"/>`;
+            out += `<circle cx="${hpx}" cy="${hpy}" r="16.5" fill="none" stroke="#10b981" stroke-width="2.5" opacity="0.55"/>`;
           }
           out += `<circle cx="${hpx}" cy="${hpy}" r="${rC}" fill="#10b981" stroke="#064e3b" stroke-width="2"/>`;
-          out += `<text x="${hpx + 12}" y="${hpy - 10}" font-family="'Times New Roman', serif" font-size="${appState.layers.center.bold ? 14 : 12.5}" font-weight="bold" fill="#065f46">對稱中心 (${plainNum(appState.h)}, ${plainNum(appState.k)})</text>`;
+          out += `<text x="${hpx + 12}" y="${hpy - 10}" font-family="'Times New Roman', serif" font-size="${appState.layers.center.bold ? 14.5 : 13}" font-weight="bold" fill="#065f46">對稱中心 (${plainNum(appState.h)}, ${plainNum(appState.k)})</text>`;
         }
       }
 
       if (appState.layers.obs.visible) {
-        const obsY = evalPoly(appState.x0);
         const opx = toPxX(appState.x0);
-        const opy = toPxY(obsY);
+        const opy = toPxY(y0);
         if (opx >= -25 && opx <= W + 25 && opy >= -25 && opy <= H + 25) {
-          const rO = appState.layers.obs.bold ? 10.5 : 7;
+          const rO = appState.layers.obs.bold ? 10.5 : 6.8;
           if (appState.layers.obs.bold) {
             out += `<circle cx="${opx}" cy="${opy}" r="16.5" fill="none" stroke="#f59e0b" stroke-width="2.5" opacity="0.55"/>`;
           }
           out += `<circle cx="${opx}" cy="${opy}" r="${rO}" fill="#f59e0b" stroke="#92400e" stroke-width="2.2"/>`;
           const offsetY = Math.abs(appState.x0 - appState.h) < 1e-4 ? 24 : -12;
-          out += `<text x="${opx + 12}" y="${opy + offsetY}" font-family="'Times New Roman', serif" font-size="${appState.layers.obs.bold ? 14 : 12.5}" font-weight="bold" fill="#92400e">觀察點 (${plainNum(appState.x0)}, ${plainNum(obsY)})</text>`;
+          out += `<text x="${opx + 12}" y="${opy + offsetY}" font-family="'Times New Roman', serif" font-size="${appState.layers.obs.bold ? 14.5 : 13}" font-weight="bold" fill="#92400e">觀察點 (${plainNum(appState.x0)}, ${plainNum(y0)})</text>`;
         }
       }
 
       if (appState.layers.ext.visible) {
-        const ratioExt = -appState.p / (3 * appState.a);
-        if (ratioExt > 1e-6) {
-          const dxExt = Math.sqrt(ratioExt);
-          const rE = appState.layers.ext.bold ? 9 : 5.5;
-          [appState.h - dxExt, appState.h + dxExt].forEach(ex => {
-            const ey = evalPoly(ex);
-            const epx = toPxX(ex);
-            const epy = toPxY(ey);
+        const disc = appState.b * appState.b - 3 * appState.a * appState.c;
+        if (disc > 1e-8) {
+          const sq = Math.sqrt(disc);
+          const roots = [(-appState.b - sq) / (3 * appState.a), (-appState.b + sq) / (3 * appState.a)];
+          roots.forEach(xr => {
+            const yr = evalPoly(xr);
+            const epx = toPxX(xr);
+            const epy = toPxY(yr);
             if (epx >= -20 && epx <= W + 20 && epy >= -20 && epy <= H + 20) {
+              const rE = appState.layers.ext.bold ? 8.5 : 5.2;
               if (appState.layers.ext.bold) {
-                out += `<circle cx="${epx}" cy="${epy}" r="15" fill="none" stroke="#ef4444" stroke-width="2.5" opacity="0.55"/>`;
+                out += `<circle cx="${epx}" cy="${epy}" r="14" fill="none" stroke="#ef4444" stroke-width="2.2" opacity="0.55"/>`;
               }
-              out += `<circle cx="${epx}" cy="${epy}" r="${rE}" fill="#ef4444" stroke="#ffffff" stroke-width="1.8"/>`;
+              out += `<circle cx="${epx}" cy="${epy}" r="${rE}" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>`;
             }
           });
         }
       }
 
-      // 右上角視野座標區間提示
-      const scaleTag = rx > 12 ? `｜縱軸壓縮 ${yScaleBoost.toFixed(1)}×` : `｜1:1 等比例`;
-      out += `
-        <g transform="translate(${W - 266}, 12)">
-          <rect x="0" y="0" width="254" height="28" rx="8" fill="rgba(248, 250, 252, 0.94)" stroke="#cbd5e1"/>
-          <text x="12" y="18" font-size="11.5" font-weight="bold" fill="#334155">X: [${xMin.toFixed(2)}, ${xMax.toFixed(2)}]${scaleTag}</text>
-        </g>
-      `;
-
       svg.innerHTML = out;
       svg._bounds = { xMin, xMax, yMin, yMax, W, H };
     }
 
-    // 滑鼠滾輪縮放與拖曳平移
+    // 滑鼠滾輪縮放、滑鼠拖曳與平板多點觸控（雙指捏合縮放／單指拖曳平移）
     (function setupCanvasEvents() {
       const svg = document.getElementById("graphSvg");
       let dragging = false;
       let prevX = 0;
       let prevY = 0;
+
+      // 平板雙指捏合縮放與單指拖曳狀態
+      let isPinching = false;
+      let initialPinchDist = 0;
+      let initialPinchRadius = 5;
+      let touchDragging = false;
+      let prevTouchX = 0;
+      let prevTouchY = 0;
+
+      function getTouchDistance(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
 
       svg.addEventListener("wheel", e => {
         e.preventDefault();
@@ -3117,6 +3120,68 @@
 
       window.addEventListener("mouseup", () => {
         dragging = false;
+      });
+
+      // 平板觸控事件（單指拖曳平移、雙指捏合以中心點縮放）
+      svg.addEventListener("touchstart", e => {
+        if (e.touches.length === 1) {
+          isPinching = false;
+          touchDragging = true;
+          prevTouchX = e.touches[0].clientX;
+          prevTouchY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          touchDragging = false;
+          isPinching = true;
+          initialPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
+          initialPinchRadius = appState.radius;
+        }
+      }, { passive: false });
+
+      svg.addEventListener("touchmove", e => {
+        const b = svg._bounds;
+        if (!b) return;
+        const rect = svg.getBoundingClientRect();
+
+        if (e.touches.length === 2 && isPinching) {
+          e.preventDefault();
+          const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
+          if (initialPinchDist > 5 && currentDist > 5) {
+            const scale = initialPinchDist / currentDist;
+            const nextR = Math.max(0.05, Math.min(100, initialPinchRadius * scale));
+            setRadius(nextR);
+          }
+        } else if (e.touches.length === 1 && touchDragging) {
+          e.preventDefault();
+          const t = e.touches[0];
+          const dx = ((t.clientX - prevTouchX) / rect.width) * (b.xMax - b.xMin);
+          const dy = ((t.clientY - prevTouchY) / rect.height) * (b.yMax - b.yMin);
+          prevTouchX = t.clientX;
+          prevTouchY = t.clientY;
+          appState.panX -= dx;
+          appState.panY += dy;
+          const mx = b.xMin + ((t.clientX - rect.left) / rect.width) * (b.xMax - b.xMin);
+          const my = b.yMax - ((t.clientY - rect.top) / rect.height) * (b.yMax - b.yMin);
+          document.getElementById("cursorPos").innerHTML = `觸控座標：${wrapMath(`(<span class="m-num">${mx.toFixed(2)}</span>, <span class="m-num">${my.toFixed(2)}</span>)`)}`;
+          renderGraph();
+        }
+      }, { passive: false });
+
+      svg.addEventListener("touchend", e => {
+        if (e.touches.length === 0) {
+          touchDragging = false;
+          isPinching = false;
+        } else if (e.touches.length === 1) {
+          isPinching = false;
+          touchDragging = true;
+          prevTouchX = e.touches[0].clientX;
+          prevTouchY = e.touches[0].clientY;
+        }
+      });
+
+      svg.addEventListener("touchcancel", () => {
+        touchDragging = false;
+        isPinching = false;
       });
     })();
 
@@ -3355,6 +3420,18 @@
       let prevX = 0;
       let prevY = 0;
 
+      // 平板雙指捏合縮放與單指拖曳狀態
+      let isPinching = false;
+      let initialPinchDist = 0;
+      let initialPinchRadius = 5;
+      let touchDragging = false;
+      let prevTouchX = 0;
+      let prevTouchY = 0;
+
+      function getTouchDistance(t1, t2) {
+        return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      }
+
       svg.addEventListener("wheel", e => {
         e.preventDefault();
         const factor = e.deltaY > 0 ? 1.18 : 0.85;
@@ -3383,6 +3460,65 @@
 
       window.addEventListener("mouseup", () => {
         dragging = false;
+      });
+
+      // 平板觸控事件（單指拖曳平移、雙指捏合縮放）
+      svg.addEventListener("touchstart", e => {
+        if (e.touches.length === 1) {
+          isPinching = false;
+          touchDragging = true;
+          prevTouchX = e.touches[0].clientX;
+          prevTouchY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          touchDragging = false;
+          isPinching = true;
+          initialPinchDist = getTouchDistance(e.touches[0], e.touches[1]);
+          initialPinchRadius = synGraphState.radius;
+        }
+      }, { passive: false });
+
+      svg.addEventListener("touchmove", e => {
+        const b = svg._bounds;
+        if (!b) return;
+        const rect = svg.getBoundingClientRect();
+
+        if (e.touches.length === 2 && isPinching) {
+          e.preventDefault();
+          const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
+          if (initialPinchDist > 5 && currentDist > 5) {
+            const scale = initialPinchDist / currentDist;
+            synGraphState.radius = Math.max(0.05, Math.min(100, initialPinchRadius * scale));
+            renderSynGraph();
+          }
+        } else if (e.touches.length === 1 && touchDragging) {
+          e.preventDefault();
+          const t = e.touches[0];
+          const dx = ((t.clientX - prevTouchX) / rect.width) * (b.xMax - b.xMin);
+          const dy = ((t.clientY - prevTouchY) / rect.height) * (b.yMax - b.yMin);
+          prevTouchX = t.clientX;
+          prevTouchY = t.clientY;
+          synGraphState.panX -= dx;
+          synGraphState.panY += dy;
+          renderSynGraph();
+        }
+      }, { passive: false });
+
+      svg.addEventListener("touchend", e => {
+        if (e.touches.length === 0) {
+          touchDragging = false;
+          isPinching = false;
+        } else if (e.touches.length === 1) {
+          isPinching = false;
+          touchDragging = true;
+          prevTouchX = e.touches[0].clientX;
+          prevTouchY = e.touches[0].clientY;
+        }
+      });
+
+      svg.addEventListener("touchcancel", () => {
+        touchDragging = false;
+        isPinching = false;
       });
     })();
 
